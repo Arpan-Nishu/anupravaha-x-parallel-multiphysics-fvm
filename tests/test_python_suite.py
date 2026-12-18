@@ -1,0 +1,135 @@
+import csv
+import os
+import fitz  # PyMuPDF
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RESULTS_DIR = os.path.join(ROOT, "results")
+FIGURES_DIR = os.path.join(ROOT, "figures")
+REPORT_PDF = os.path.join(ROOT, "report", "AnuPravaha_X_Parallel_Multiphysics_Dossier.pdf")
+
+
+def read_csv_rows(filename):
+    path = os.path.join(RESULTS_DIR, filename)
+    assert os.path.exists(path), f"Missing CSV output: {path}"
+    with open(path, "r", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def test_mms_convergence_csv_and_second_order_accuracy():
+    rows = read_csv_rows("mms_convergence.csv")
+    corr = [r for r in rows if r["scheme"] == "NonOrtho_Corrected"]
+    uncorr = [r for r in rows if r["scheme"] == "Uncorrected_Naive"]
+    assert len(corr) >= 4 and len(uncorr) >= 4
+    fine_order = float(corr[-1]["order_l2"])
+    assert 1.90 <= fine_order <= 2.20, f"Expected ~2nd-order MMS accuracy, got {fine_order}"
+    assert float(corr[-1]["l2_error"]) < 0.05 * float(uncorr[-1]["l2_error"])
+
+
+def test_ghia_cavity_and_de_dalal_natural_convection_csvs():
+    u_rows = read_csv_rows("cavity_ghia_u_profile.csv")
+    v_rows = read_csv_rows("cavity_ghia_v_profile.csv")
+    assert len(u_rows) == 17 and len(v_rows) == 17
+
+    nc_rows = read_csv_rows("de_dalal_natural_convection.csv")
+    assert len(nc_rows) == 3
+    nus = [float(r["nu_hot"]) for r in nc_rows]
+    assert nus[0] < nus[1] < nus[2], f"Nusselt numbers must increase monotonically: {nus}"
+    for r in nc_rows:
+        assert float(r["energy_balance_rel_err"]) < 0.02
+
+
+def test_ehd_taylor_and_battery_pcm_csvs():
+    ehd_rows = read_csv_rows("ehd_taylor_summary.csv")
+    assert len(ehd_rows) == 2
+    pro = next(r for r in ehd_rows if float(r["R_cond"]) > float(r["S_perm"]))
+    obl = next(r for r in ehd_rows if float(r["R_cond"]) < float(r["S_perm"]))
+    assert float(pro["pole_radial_vel"]) > 0.0
+    assert float(obl["pole_radial_vel"]) < 0.0
+    assert float(pro["core_field_rel_err"]) < 0.06
+    assert float(obl["core_field_rel_err"]) < 0.06
+
+    bat_rows = read_csv_rows("battery_pcm_history.csv")
+    assert len(bat_rows) > 30
+    final_t = max(float(r["time_s"]) for r in bat_rows)
+    end_rows = {r["mode"]: r for r in bat_rows if abs(float(r["time_s"]) - final_t) < 1e-6}
+    t_dry = float(end_rows["DrySensibleAir"]["peak_temp_K"])
+    t_pcm = float(end_rows["PurePCM"]["peak_temp_K"])
+    t_hyb = float(end_rows["HybridPCMLiquid"]["peak_temp_K"])
+    assert t_dry > t_pcm + 3.0
+    assert t_pcm > t_hyb + 0.8
+
+
+def test_parallel_scaling_and_vtk_unstructured_outputs():
+    sc_rows = read_csv_rows("parallel_scaling.csv")
+    assert len(sc_rows) >= 4
+    speedups = {int(r["threads"]): float(r["speedup"]) for r in sc_rows}
+    assert abs(speedups[1] - 1.0) < 1e-6
+    assert max(speedups.values()) > 1.80, f"Expected multi-core speedup > 1.8x, got {speedups}"
+
+    for vtk_name in [
+        "mms_skewed_hybrid.vtk",
+        "cavity_re100_hybrid.vtk",
+        "de_dalal_ra1e5_hybrid.vtk",
+        "ehd_prolate_hybrid.vtk",
+        "battery_hybrid_pcm.vtk",
+    ]:
+        p = os.path.join(RESULTS_DIR, vtk_name)
+        assert os.path.exists(p), f"Missing VTK output {vtk_name}"
+        with open(p, "r", encoding="utf-8") as f:
+            head = f.read(512)
+        assert "DATASET UNSTRUCTURED_GRID" in head
+
+
+def test_publication_figures_geometry_typography_and_palette():
+    expected_figs = [
+        "fig1_mms_hybrid_convergence.pdf",
+        "fig2_ghia_and_de_dalal_benchmarks.pdf",
+        "fig3_ehd_and_battery_pcm_multiphysics.pdf",
+        "fig4_parallel_scaling_and_architecture.pdf",
+    ]
+    for fname in expected_figs:
+        fpath = os.path.join(FIGURES_DIR, fname)
+        assert os.path.exists(fpath), f"Missing figure PDF: {fpath}"
+        doc = fitz.open(fpath)
+        assert len(doc) == 1
+        page = doc[0]
+        assert abs(page.rect.width - 468.0) < 0.5, f"Width must be 468.0 pt, got {page.rect.width}"
+        d = page.get_text("dict")
+        spans = [
+            s
+            for b in d.get("blocks", [])
+            for l in b.get("lines", [])
+            for s in l.get("spans", [])
+            if s.get("text", "").strip()
+        ]
+        assert len(spans) >= 8
+        for s in spans:
+            pt = s["size"] * 72.27 / 72.0
+            assert pt >= 13.85, f"Sub-14pt figure text '{s['text']}' at {pt:.2f} pt in {fname}"
+            assert s["color"] != 0, f"Pure black #000000 text '{s['text']}' found in {fname}"
+        doc.close()
+
+
+def test_compiled_technical_dossier_pdf_rigor():
+    assert os.path.exists(REPORT_PDF), f"Missing compiled dossier PDF: {REPORT_PDF}"
+    doc = fitz.open(REPORT_PDF)
+    assert len(doc) >= 6, f"Expected multi-page technical dossier, got {len(doc)} pages"
+    p1_text = doc[0].get_text("text")
+    p2_text = doc[1].get_text("text")
+    assert "AnuPravaha" in p1_text
+    assert "Abstract" not in p1_text, "Page 1 must be dedicated title/author cover page"
+    assert "Abstract" in p2_text and "Index Terms" in p2_text, "Abstract & Index Terms must start on Page 2"
+
+    for pno, page in enumerate(doc, start=1):
+        d = page.get_text("dict")
+        for b in d.get("blocks", []):
+            for l in b.get("lines", []):
+                for s in l.get("spans", []):
+                    txt = s.get("text", "").strip()
+                    if not txt:
+                        continue
+                    pt = s["size"] * 72.27 / 72.0
+                    assert pt >= 13.85, f"Sub-14pt span '{txt}' ({pt:.2f} pt) on page {pno}"
+                    assert s["color"] != 0, f"Pure black #000000 span '{txt}' on page {pno}"
+    doc.close()

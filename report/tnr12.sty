@@ -1,0 +1,117 @@
+% tnr12.sty -- Strict House Rule: >= 14.0 pt Times New Roman (including ALL math subscripts/superscripts),
+% 2.0x Double Spacing (28 pt baseline), Royal Academic Palette (Zero #000000 Pure-Black Ink).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{tnr12}[2026/12/19 Strict >=14pt Times New Roman, 2.0x Double Spacing, Zero-Black Academic Palette]
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[T1]{fontenc}
+  \RequirePackage{mathptmx}
+  \DeclareFontFamily{OMX}{ztmcm}{}
+  \DeclareFontShape{OMX}{ztmcm}{m}{n}{<-> cmex10}{}
+  \renewcommand{\rmdefault}{ptm}
+  \renewcommand{\sfdefault}{ptm}
+  \renewcommand{\ttdefault}{ptm}
+\else
+  \RequirePackage{fontspec}
+  \setmainfont{Times New Roman}
+  \setsansfont{Times New Roman}
+  \setmonofont{Times New Roman}
+\fi
+\RequirePackage{setspace}
+
+\makeatletter
+\@ifpackageloaded{xcolor}{}{\RequirePackage{xcolor}}
+\@ifpackageloaded{colortbl}{}{\RequirePackage{colortbl}}
+\definecolor{docink}{RGB}{24,49,83}
+\definecolor{iitgnavy}{RGB}{27,54,93}
+\definecolor{iitgcrimson}{RGB}{138,36,56}
+\definecolor{iitgred}{RGB}{138,36,56}
+\definecolor{iitggold}{RGB}{184,124,24}
+\definecolor{iitgteal}{RGB}{13,116,104}
+\definecolor{iitgcobalt}{RGB}{29,78,176}
+\definecolor{iitgslate}{RGB}{43,76,126}
+\definecolor{iitgice}{RGB}{240,245,252}
+\definecolor{iitgmint}{RGB}{226,244,241}
+
+% --- Native Error-Free >= 14.0 pt Times New Roman Font Scale ------------------
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{14pt}{18pt}%
+  \abovedisplayskip 12\p@ \@plus3\p@ \@minus4\p@
+  \abovedisplayshortskip 2\p@ \@plus3\p@
+  \belowdisplayshortskip 7\p@ \@plus3.5\p@ \@minus3\p@
+  \belowdisplayskip \abovedisplayskip
+  \let\@listi\@listI}
+\normalsize
+\renewcommand\small{\normalsize}
+\renewcommand\footnotesize{\normalsize}
+\renewcommand\scriptsize{\normalsize}
+\renewcommand\tiny{\normalsize}
+\renewcommand\large{\@setfontsize\large{16.5pt}{21pt}}
+\renewcommand\Large{\@setfontsize\Large{19pt}{24pt}}
+\renewcommand\LARGE{\@setfontsize\LARGE{22pt}{28pt}}
+\renewcommand\huge{\@setfontsize\huge{25pt}{31pt}}
+\renewcommand\Huge{\@setfontsize\Huge{28pt}{35pt}}
+\makeatother
+
+% Strict >= 14.0 pt across ALL math scripts, subscripts, superscripts, and fractions
+\DeclareMathSizes{5}{14}{14}{14}
+\DeclareMathSizes{6}{14}{14}{14}
+\DeclareMathSizes{7}{14}{14}{14}
+\DeclareMathSizes{8}{14}{14}{14}
+\DeclareMathSizes{9}{14}{14}{14}
+\DeclareMathSizes{10}{14}{14}{14}
+\DeclareMathSizes{10.95}{14}{14}{14}
+\DeclareMathSizes{11}{14}{14}{14}
+\DeclareMathSizes{12}{14}{14}{14}
+\DeclareMathSizes{14}{14}{14}{14}
+\DeclareMathSizes{14.4}{14.4}{14}{14}
+\DeclareMathSizes{16.5}{16.5}{14}{14}
+\DeclareMathSizes{17.28}{17.28}{14}{14}
+\DeclareMathSizes{19}{19}{14.5}{14}
+\DeclareMathSizes{20.74}{20.74}{15}{14}
+\DeclareMathSizes{22}{22}{16}{14}
+\DeclareMathSizes{24.88}{24.88}{17.5}{14.5}
+\DeclareMathSizes{25}{25}{17.5}{14.5}
+\DeclareMathSizes{28}{28}{19.5}{15.5}
+
+\makeatletter
+\let\TNR@orig@arrayparboxrestore\@arrayparboxrestore
+\def\@arrayparboxrestore{%
+  \TNR@orig@arrayparboxrestore
+  \setlength{\baselineskip}{20pt}%
+  \setlength{\normalbaselineskip}{20pt}%
+  \setbox\strutbox=\hbox{\vrule height 14.0pt depth 6.0pt width 0pt}%
+  \setlength{\emergencystretch}{4.5em}%
+  \tolerance=4000%
+  \hbadness=10000%
+}
+\AtBeginDocument{%
+  {\fontencoding{T1}\fontfamily{ptm}\selectfont
+   \fontencoding{OT1}\fontfamily{ptm}\selectfont
+   \fontencoding{OMX}\fontfamily{cmex}\selectfont}%
+  \DeclareFontShape{T1}{ptm}{m}{sc}{<-> ssub * ptm/m/n}{}%
+  \DeclareFontShape{T1}{ptm}{b}{sc}{<-> ssub * ptm/b/n}{}%
+  \DeclareFontShape{T1}{ptm}{bx}{sc}{<-> ssub * ptm/bx/n}{}%
+  \DeclareFontShape{OT1}{ptm}{m}{sc}{<-> ssub * ptm/m/n}{}%
+  \DeclareFontShape{OT1}{ptm}{b}{sc}{<-> ssub * ptm/b/n}{}%
+  \DeclareFontShape{OT1}{ptm}{bx}{sc}{<-> ssub * ptm/bx/n}{}%
+  \DeclareFontShape{OMX}{cmex}{m}{n}{<-> cmex10}{}%
+  \color{docink}\global\let\default@color\current@color
+  \arrayrulecolor{iitgnavy}%
+  \let\small\normalsize
+  \let\footnotesize\normalsize
+  \let\scriptsize\normalsize
+  \let\tiny\normalsize
+  \let\scshape\upshape
+  \DeclareRobustCommand{\textsc}[1]{#1}%
+  \def\@textsuperscript#1{\raisebox{0.46ex}{\fontsize{14pt}{16pt}\selectfont #1}}%
+  \def\@textsubscript#1{\raisebox{-0.22ex}{\fontsize{14pt}{16pt}\selectfont #1}}%
+  \normalsize
+  \edef\tnr@stretch{\strip@pt\dimexpr 28pt*65536/\dimexpr\f@baselineskip\relax\relax}%
+  \let\setspace@singlespace\tnr@stretch
+  \setstretch{\tnr@stretch}%
+  \setlength{\normalbaselineskip}{28pt}%
+  \setbox\strutbox=\hbox{\vrule height 19.6pt depth 8.4pt width 0pt}%
+}
+\makeatother
+\endinput

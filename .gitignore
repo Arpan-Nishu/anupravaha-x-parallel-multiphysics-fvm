@@ -1,0 +1,12 @@
+build/
+bin/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+github_repos/
+.DS_Store

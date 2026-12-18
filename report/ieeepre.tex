@@ -1,0 +1,63 @@
+\usepackage[top=0.65in,bottom=0.68in,left=0.75in,right=0.75in]{geometry}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{array,longtable,tabularx}
+\usepackage[table]{xcolor}
+\usepackage{etoolbox}
+\usepackage[section]{placeins}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\arrayrulewidth}{0.6pt}
+\newcommand{\noheadhyph}{\hyphenpenalty=10000\exhyphenpenalty=10000}
+\newcommand{\iitgauthors}{%
+\author{\color{iitgnavy}Arpan~Nishu\textsuperscript{1,†} and Nanda~Kishore\textsuperscript{2,‡}\\[10pt]
+{\normalsize\color{docink}\textsuperscript{1}Department of Biosciences and Bioengineering, Indian Institute of Technology Guwahati, Guwahati 781039, Assam, India; $^{+}$ corresponding author's mail: \href{mailto:n.arpan@iitg.ac.in}{n.arpan@iitg.ac.in}\\[6pt]
+\textsuperscript{2}Department of Chemical Engineering, Indian Institute of Technology Guwahati, Guwahati 781039, Assam, India; $^{\#}$ corresponding author's mail: \href{mailto:nkishore@iitg.ac.in}{nkishore@iitg.ac.in}\\[6pt]
+}}}
+\setlength{\tabcolsep}{5.5pt}
+\setlength{\emergencystretch}{4.5em}
+\tolerance=4000
+\hbadness=10000
+\usepackage{tnr12}
+\usepackage[colorlinks=true,linkcolor=iitgnavy,citecolor=iitgcrimson,urlcolor=iitgcobalt]{hyperref}
+\pdfstringdefDisableCommands{%
+  \def\color#1{}%
+  \def\textsuperscript#1{#1}%
+  \def\noheadhyph{}%
+  \def\\{ }%
+}
+\setlength{\LTcapwidth}{\textwidth}
+\makeatletter
+\let\IEEE@orig@title\title
+\renewcommand{\title}[1]{\IEEE@orig@title{\bfseries\upshape\color{iitgnavy}#1}}
+\pretocmd{\maketitle}{\color{iitgnavy}}{}{}
+\apptocmd{\maketitle}{\color{docink}\clearpage}{}{}
+\def\abstract{\normalfont
+  \bgroup\par\centering{\large\bfseries\upshape\color{iitgnavy}\abstractname}\par\addvspace{0.35\baselineskip}\egroup\normalfont\normalsize\color{docink}\@IEEEgobbleleadPARNLSP}
+\def\endabstract{\par\addvspace{0.6\baselineskip}\normalfont\normalsize}
+\def\IEEEkeywords{\normalfont
+  \bgroup\par\addvspace{0.4\baselineskip}\centering{\large\bfseries\upshape\color{iitgnavy}\IEEEkeywordsname}\par\addvspace{0.3\baselineskip}\egroup\normalfont\normalsize\upshape\color{docink}\noindent\@IEEEgobbleleadPARNLSP}
+\def\endIEEEkeywords{\par\addvspace{0.8\baselineskip}\normalfont\normalsize}
+\def\section{\@startsection{section}{1}{\z@}{3.0ex plus 1.0ex minus 1.0ex}%
+  {0.8ex plus 0.6ex minus 0ex}{\normalfont\large\bfseries\upshape\centering\color{iitgnavy}}}%
+\def\subsection{\@startsection{subsection}{2}{\z@}{2.6ex plus 1.0ex minus 0.8ex}%
+  {0.6ex plus 0.4ex minus 0ex}{\normalfont\normalsize\bfseries\upshape\raggedright\color{iitgcrimson}}}%
+\def\subsubsection{\@startsection{subsubsection}{3}{\parindent}{1.2ex plus 0.4ex minus 0.2ex}%
+  {0.4ex}{\normalfont\normalsize\bfseries\upshape\color{iitgnavy}}}%
+\renewcommand{\tablename}{Table}
+\renewcommand{\figurename}{Fig.}
+\long\def\@makecaption#1#2{%
+  \ifx\@captype\@IEEEtablestring%
+    \bgroup\par\@IEEEtabletopskipstrut\noindent{\normalfont\normalsize\color{docink}\textbf{\color{iitgnavy}#1:}\nobreakspace #2}\par\addvspace{0.5\baselineskip}\egroup%
+    \@IEEEtablecaptionsepspace
+  \else
+    \@IEEEfigurecaptionsepspace
+    \bgroup\par\noindent{\normalfont\normalsize\color{docink}\textbf{\color{iitgnavy}#1:}\nobreakspace #2}\par\egroup%
+  \fi}
+\makeatother
+
+\setlength{\floatsep}{26pt plus 6pt minus 4pt}
+\setlength{\textfloatsep}{26pt plus 6pt minus 4pt}
+\setlength{\intextsep}{24pt plus 6pt minus 4pt}
+\setlength{\abovecaptionskip}{10pt}

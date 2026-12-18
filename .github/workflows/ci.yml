@@ -1,0 +1,13 @@
+name: AnuPravaha-X-C++17-Parallel-Multiphysics-CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run C++17 parallel unstructured FVM TDD verification suite
+        run: make CXX=g++ test_cpp

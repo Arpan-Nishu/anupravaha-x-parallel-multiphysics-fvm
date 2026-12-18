@@ -1,0 +1,346 @@
+#include <cmath>
+#include <cstdlib>
+#include <fstream>
+#include <iostream>
+#include <map>
+#include <string>
+#include <vector>
+
+#include "anupravaha/mesh.hpp"
+#include "anupravaha/parallel.hpp"
+#include "anupravaha/linalg.hpp"
+#include "anupravaha/gradient.hpp"
+#include "anupravaha/fvm_scalar.hpp"
+#include "anupravaha/navier_stokes.hpp"
+#include "anupravaha/multiphysics.hpp"
+
+#define ASSERT_TRUE(cond, msg)                                                      \
+    do {                                                                            \
+        if (!(cond)) {                                                              \
+            std::cerr << "[FAIL] " << __FUNCTION__ << ":" << __LINE__ << " -> "     \
+                      << (msg) << "\n";                                             \
+            std::exit(1);                                                           \
+        }                                                                           \
+    } while (0)
+
+#define ASSERT_NEAR(val, ref, tol, msg)                                             \
+    do {                                                                            \
+        double _d = std::fabs((val) - (ref));                                       \
+        if (_d > (tol) || std::isnan(_d)) {                                         \
+            std::cerr << "[FAIL] " << __FUNCTION__ << ":" << __LINE__ << " -> "     \
+                      << (msg) << " (got " << (val) << ", expected " << (ref)       \
+                      << ", diff " << _d << " > tol " << (tol) << ")\n";            \
+            std::exit(1);                                                           \
+        }                                                                           \
+    } while (0)
+
+namespace {
+
+void test_hybrid_box_gcl_and_non_orthogonality() {
+    using namespace anupravaha;
+    // Skewed 12x10 mixed Triangle + Quadrilateral unstructured mesh
+    HybridMesh mesh = HybridMesh::build_hybrid_box(12, 10, 1.0, 1.0, 0.12);
+
+    ASSERT_TRUE(mesh.num_triangles > 0 && mesh.num_quads > 0,
+                "Mesh must contain both Triangles and Quadrilaterals");
+    ASSERT_TRUE(static_cast<int>(mesh.cells.size()) == mesh.num_triangles + mesh.num_quads,
+                "Total cells must equal num_triangles + num_quads");
+
+    double total_area = 0.0;
+    double max_gcl_err = 0.0;
+    for (size_t c = 0; c < mesh.cells.size(); ++c) {
+        ASSERT_TRUE(mesh.cells[c].volume > 0.0, "Cell volume must be strictly positive");
+        total_area += mesh.cells[c].volume;
+
+        Vec2 gcl_sum{0.0, 0.0};
+        for (size_t k = 0; k < mesh.cells[c].faces.size(); ++k) {
+            int fid = mesh.cells[c].faces[k];
+            double sign = mesh.cells[c].face_signs[k];
+            gcl_sum.x += sign * mesh.faces[fid].area_vec.x;
+            gcl_sum.y += sign * mesh.faces[fid].area_vec.y;
+        }
+        double err = std::hypot(gcl_sum.x, gcl_sum.y);
+        if (err > max_gcl_err) max_gcl_err = err;
+    }
+
+    ASSERT_NEAR(total_area, 1.0, 1e-12, "Total hybrid mesh area must equal 1.0");
+    ASSERT_TRUE(max_gcl_err < 1e-13, "Geometric Conservation Law violated on skewed hybrid mesh");
+
+    // Verify over-relaxed orthogonal decomposition S_f = E_f + T_f on every interior face
+    int skewed_faces = 0;
+    for (const auto& f : mesh.faces) {
+        if (!f.is_boundary) {
+            double d_dot_S = dot(f.d_PN, f.area_vec);
+            ASSERT_TRUE(d_dot_S > 0.0, "Interior face must have positive d_PN . S_f");
+            ASSERT_NEAR(f.E_vec.x + f.T_vec.x, f.area_vec.x, 1e-13, "E_f.x + T_f.x != S_f.x");
+            ASSERT_NEAR(f.E_vec.y + f.T_vec.y, f.area_vec.y, 1e-13, "E_f.y + T_f.y != S_f.y");
+            if (norm(f.T_vec) > 1e-6) ++skewed_faces;
+        }
+    }
+    ASSERT_TRUE(skewed_faces > 20, "Perturbed hybrid mesh must exhibit genuine non-orthogonal faces");
+    std::cout << "[PASS] test_hybrid_box_gcl_and_non_orthogonality (cells="
+              << mesh.cells.size() << ", tri=" << mesh.num_triangles
+              << ", quad=" << mesh.num_quads << ", max_GCL=" << max_gcl_err << ")\n";
+}
+
+void test_square_cylinder_enclosure_topology_and_vtk() {
+    using namespace anupravaha;
+    // De & Dalal (2006) outer [0,1]^2 enclosure with inner concentric 0.25x0.25 heated square cylinder
+    HybridMesh mesh = HybridMesh::build_square_cylinder_enclosure(20, 0.25);
+    ASSERT_TRUE(mesh.num_triangles > 0 && mesh.num_quads > 0,
+                "Cylinder-enclosure mesh must be mixed Tri+Quad");
+
+    double area = 0.0;
+    for (const auto& c : mesh.cells) area += c.volume;
+    ASSERT_NEAR(area, 1.0 - 0.25 * 0.25, 1e-12,
+                "Excised square cylinder fluid area must equal 1 - s^2 = 0.9375");
+
+    int inner_faces = 0, outer_faces = 0;
+    for (const auto& f : mesh.faces) {
+        if (f.is_boundary) {
+            if (f.bc_tag == BCTag::InnerHotCylinder) ++inner_faces;
+            else ++outer_faces;
+        }
+    }
+    ASSERT_TRUE(inner_faces >= 16 && outer_faces >= 60,
+                "Both inner hot cylinder and outer cold wall boundary patches must exist");
+
+    std::vector<double> dummy_scalar(mesh.cells.size(), 1.0);
+    std::string vtk_path = "results/test_hybrid_mesh.vtk";
+    mesh.write_vtk(vtk_path, {{"T", dummy_scalar}}, {});
+    std::ifstream ifs(vtk_path);
+    ASSERT_TRUE(ifs.good(), "VTK unstructured grid output must be written cleanly");
+    std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
+    ASSERT_TRUE(content.find("DATASET UNSTRUCTURED_GRID") != std::string::npos,
+                "VTK header must specify DATASET UNSTRUCTURED_GRID");
+    std::cout << "[PASS] test_square_cylinder_enclosure_topology_and_vtk (cells="
+              << mesh.cells.size() << ", inner_faces=" << inner_faces << ")\n";
+}
+
+}  // namespace
+
+namespace {
+
+void test_parallel_pool_and_subdomain_halo_exchange() {
+    using namespace anupravaha;
+    ThreadPool pool1(1);
+    ThreadPool pool4(4);
+
+    const int N = 10000;
+    std::vector<double> a(N), b(N);
+    pool4.parallel_for(N, [&](int i) {
+        a[i] = std::sin(0.01 * i);
+        b[i] = std::cos(0.01 * i);
+    });
+    double d1 = pool1.parallel_reduce_sum(N, [&](int i) { return a[i] * b[i]; });
+    double d4 = pool4.parallel_reduce_sum(N, [&](int i) { return a[i] * b[i]; });
+    ASSERT_NEAR(d1, d4, 1e-12, "1-thread and 4-thread parallel reduction must match");
+
+    HybridMesh mesh = HybridMesh::build_hybrid_box(24, 24, 1.0, 1.0, 0.10);
+    DomainPartition part = DomainPartition::build_2d_partition(mesh, 4);
+    ASSERT_TRUE(part.num_parts == 4 && part.edge_cuts > 0,
+                "4-way partition must partition mesh with positive edge cuts");
+
+    std::vector<double> global_phi(mesh.cells.size());
+    for (size_t c = 0; c < mesh.cells.size(); ++c) {
+        global_phi[c] = 2.5 * mesh.cells[c].centroid.x - 1.3 * mesh.cells[c].centroid.y + 0.7;
+    }
+    auto sub_buffers = part.extract_local_with_halos(global_phi);
+    part.exchange_halos(sub_buffers);
+
+    // Verify every subdomain's halo values exactly match owner subdomain values
+    for (int p = 0; p < part.num_parts; ++p) {
+        const auto& sp = part.subdomains[p];
+        for (size_t h = 0; h < sp.halo_global_cells.size(); ++h) {
+            int gcid = sp.halo_global_cells[h];
+            double got = sub_buffers[p][sp.owned_cells.size() + h];
+            ASSERT_NEAR(got, global_phi[gcid], 1e-14,
+                        "Halo cell value after exchange must equal owner global value");
+        }
+    }
+    std::cout << "[PASS] test_parallel_pool_and_subdomain_halo_exchange (parts=4, edge_cuts="
+              << part.edge_cuts << ")\n";
+}
+
+void test_parallel_csr_pcg_and_bicgstab() {
+    using namespace anupravaha;
+    ThreadPool pool4(4);
+    const int n = 400;
+    CSRBuilder builder(n);
+    std::vector<double> x_exact(n), rhs_sym(n, 0.0), rhs_unsym(n, 0.0);
+    for (int i = 0; i < n; ++i) x_exact[i] = std::sin(0.05 * (i + 1));
+
+    // Symmetric diagonally dominant matrix for PCG
+    for (int i = 0; i < n; ++i) {
+        builder.add(i, i, 4.0);
+        if (i > 0) builder.add(i, i - 1, -1.0);
+        if (i + 1 < n) builder.add(i, i + 1, -1.0);
+        if (i >= 20) builder.add(i, i - 20, -0.8);
+        if (i + 20 < n) builder.add(i, i + 20, -0.8);
+    }
+    CSRMatrix A_sym = builder.finalize();
+    A_sym.spmv(x_exact, rhs_sym, pool4);
+
+    std::vector<double> x_pcg(n, 0.0);
+    auto st_pcg = solve_pcg(A_sym, rhs_sym, x_pcg, 1e-11, 500, pool4);
+    ASSERT_TRUE(st_pcg.converged && st_pcg.final_residual < 1e-10, "PCG must converge");
+    for (int i = 0; i < n; ++i) {
+        ASSERT_NEAR(x_pcg[i], x_exact[i], 1e-8, "PCG solution accuracy");
+    }
+
+    // Unsymmetric convection-diffusion style matrix for BiCGSTAB
+    CSRBuilder b_unsym(n);
+    for (int i = 0; i < n; ++i) {
+        b_unsym.add(i, i, 5.0);
+        if (i > 0) b_unsym.add(i, i - 1, -1.6);
+        if (i + 1 < n) b_unsym.add(i, i + 1, -0.7);
+        if (i >= 20) b_unsym.add(i, i - 20, -1.3);
+        if (i + 20 < n) b_unsym.add(i, i + 20, -0.5);
+    }
+    CSRMatrix A_unsym = b_unsym.finalize();
+    A_unsym.spmv(x_exact, rhs_unsym, pool4);
+
+    std::vector<double> x_bi(n, 0.0);
+    auto st_bi = solve_bicgstab(A_unsym, rhs_unsym, x_bi, 1e-11, 500, pool4);
+    ASSERT_TRUE(st_bi.converged && st_bi.final_residual < 1e-10, "BiCGSTAB must converge");
+    for (int i = 0; i < n; ++i) {
+        ASSERT_NEAR(x_bi[i], x_exact[i], 1e-8, "BiCGSTAB solution accuracy");
+    }
+    std::cout << "[PASS] test_parallel_csr_pcg_and_bicgstab (PCG iters=" << st_pcg.iterations
+              << ", BiCGSTAB iters=" << st_bi.iterations << ")\n";
+}
+
+void test_wlsq_gradient_linear_exactness_on_skewed_hybrid_mesh() {
+    using namespace anupravaha;
+    ThreadPool pool4(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(16, 16, 1.0, 1.0, 0.14);
+    WLSQGradient wlsq(mesh);
+
+    std::vector<double> phi(mesh.cells.size());
+    for (size_t c = 0; c < mesh.cells.size(); ++c) {
+        const Vec2& p = mesh.cells[c].centroid;
+        phi[c] = 1.7 - 2.3 * p.x + 4.1 * p.y;
+    }
+    std::vector<Vec2> grad(mesh.cells.size());
+    wlsq.compute(phi, grad, pool4);
+
+    double max_err = 0.0;
+    for (size_t c = 0; c < mesh.cells.size(); ++c) {
+        double err = std::hypot(grad[c].x - (-2.3), grad[c].y - 4.1);
+        if (err > max_err) max_err = err;
+    }
+    ASSERT_TRUE(max_err < 1e-12,
+                "WLSQ gradient must reconstruct linear fields to machine precision on skewed Tri+Quad");
+    std::cout << "[PASS] test_wlsq_gradient_linear_exactness_on_skewed_hybrid_mesh (max_err="
+              << max_err << ")\n";
+}
+
+void test_mms_second_order_convergence_on_skewed_hybrid_mesh() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    std::vector<int> resolutions = {12, 24, 48};
+    auto mms_corr = run_mms_convergence_study(resolutions, 0.14, true, pool);
+    auto mms_uncorr = run_mms_convergence_study(resolutions, 0.14, false, pool);
+
+    ASSERT_TRUE(mms_corr.size() == 3 && mms_uncorr.size() == 3, "MMS must return 3 levels");
+    double order_fine = mms_corr.back().order_l2;
+    ASSERT_TRUE(order_fine >= 1.90 && order_fine <= 2.25,
+                "Non-orthogonal skewness-corrected MMS must achieve ~2nd-order L2 convergence");
+    ASSERT_TRUE(mms_corr.back().l2_error < 0.65 * mms_uncorr.back().l2_error,
+                "Over-relaxed non-orthogonal cross-diffusion correction must reduce error on skewed mesh");
+    std::cout << "[PASS] test_mms_second_order_convergence_on_skewed_hybrid_mesh (p_L2="
+              << order_fine << ", E_corr=" << mms_corr.back().l2_error
+              << ", E_uncorr=" << mms_uncorr.back().l2_error << ")\n";
+}
+
+void test_lid_driven_cavity_ghia_re100() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(32, 32, 1.0, 1.0, 0.04);
+    CavityResult res = solve_lid_driven_cavity(mesh, 100.0, 450, 1e-6, pool);
+    ASSERT_TRUE(res.ghia_u_rmse < 0.025 && res.ghia_v_rmse < 0.025,
+                "Rhie-Chow SIMPLE on hybrid Tri+Quad mesh must match Ghia et al. (1982) Re=100");
+    std::cout << "[PASS] test_lid_driven_cavity_ghia_re100 (u_RMSE=" << res.ghia_u_rmse
+              << ", v_RMSE=" << res.ghia_v_rmse << ", iters=" << res.outer_iters << ")\n";
+}
+
+void test_natural_convection_heated_square_cylinder_de_dalal() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_square_cylinder_enclosure(24, 0.25);
+    auto r3 = solve_natural_convection_cylinder(mesh, 1e3, 0.71, 350, 1e-5, pool);
+    auto r4 = solve_natural_convection_cylinder(mesh, 1e4, 0.71, 450, 1e-5, pool);
+    auto r5 = solve_natural_convection_cylinder(mesh, 1e5, 0.71, 550, 1e-5, pool);
+
+    ASSERT_TRUE(r3.nu_hot > 3.5 && r3.nu_hot < 8.5,
+                "Conduction-dominated Ra=1e3 cylinder Nusselt number must lie in physical range");
+    ASSERT_TRUE(r4.nu_hot > r3.nu_hot && r5.nu_hot > r4.nu_hot + 0.8,
+                "Nusselt number must increase strictly with Rayleigh number (Ra=1e3 < 1e4 < 1e5)");
+    ASSERT_TRUE(r5.energy_balance_rel_err < 0.03,
+                "Steady global heat balance |Q_hot - Q_cold|/Q_hot must be within 3%");
+    std::cout << "[PASS] test_natural_convection_heated_square_cylinder_de_dalal (Nu_1e3="
+              << r3.nu_hot << ", Nu_1e4=" << r4.nu_hot << ", Nu_1e5=" << r5.nu_hot
+              << ", balance_err=" << r5.energy_balance_rel_err << ")\n";
+}
+
+void test_leaky_dielectric_ehd_taylor_regimes() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(36, 36, 1.0, 1.0, 0.03);
+
+    // Prolate-circulation regime: R = 5.0 > S = 2.0 (Taylor discriminating function Phi_T > 0)
+    EHDResult prolate = solve_leaky_dielectric_ehd(mesh, 5.0, 2.0, 1.0, 0.20, pool);
+    // Oblate-circulation regime: R = 0.2 < S = 2.0 (Taylor discriminating function Phi_T < 0)
+    EHDResult oblate = solve_leaky_dielectric_ehd(mesh, 0.2, 2.0, 1.0, 0.20, pool);
+
+    ASSERT_TRUE(prolate.core_field_rel_err < 0.06 && oblate.core_field_rel_err < 0.06,
+                "Harmonic-conductivity unstructured FVM interior droplet E-field must match analytical cylinder law");
+    ASSERT_TRUE(prolate.taylor_phi > 0.0 && oblate.taylor_phi < 0.0,
+                "Taylor (1966) discriminating function signs must separate prolate vs oblate regimes");
+    ASSERT_TRUE(prolate.pole_radial_vel > 0.0 && oblate.pole_radial_vel < 0.0,
+                "Taylor quadrupole circulation must reverse from pole-ward (R>S) to equator-ward (R<S)");
+    std::cout << "[PASS] test_leaky_dielectric_ehd_taylor_regimes (E_err_pro="
+              << prolate.core_field_rel_err << ", v_pole_pro=" << prolate.pole_radial_vel
+              << ", v_pole_obl=" << oblate.pole_radial_vel << ")\n";
+}
+
+void test_hybrid_battery_pcm_enthalpy_porosity_cooling() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(28, 28, 0.040, 0.040, 0.03);
+
+    BatteryPCMResult dry = solve_battery_pcm_cooling(mesh, BatteryCoolingMode::DrySensibleAir,
+                                                     300.0, 10.0, pool);
+    BatteryPCMResult pcm = solve_battery_pcm_cooling(mesh, BatteryCoolingMode::PurePCM,
+                                                     300.0, 10.0, pool);
+    BatteryPCMResult hyb = solve_battery_pcm_cooling(mesh, BatteryCoolingMode::HybridPCMLiquid,
+                                                     300.0, 10.0, pool);
+
+    ASSERT_TRUE(dry.peak_temp_K > pcm.peak_temp_K + 3.0,
+                "PCM latent heat melting must clamp peak Li-ion cell temperature by > 3 K vs dry air");
+    ASSERT_TRUE(pcm.peak_temp_K > hyb.peak_temp_K + 0.8,
+                "Hybrid PCM + liquid microchannel cooling must reduce peak cell temperature below pure PCM");
+    ASSERT_TRUE(pcm.mean_melt_fraction > 0.05 && pcm.mean_melt_fraction < 0.99,
+                "PCM jacket must undergo active solid-liquid phase change during 3C discharge");
+    std::cout << "[PASS] test_hybrid_battery_pcm_enthalpy_porosity_cooling (T_dry="
+              << dry.peak_temp_K << " K, T_pcm=" << pcm.peak_temp_K
+              << " K, T_hybrid=" << hyb.peak_temp_K
+              << " K, melt_frac=" << hyb.mean_melt_fraction << ")\n";
+}
+
+}  // namespace
+
+int main() {
+    test_hybrid_box_gcl_and_non_orthogonality();
+    test_square_cylinder_enclosure_topology_and_vtk();
+    test_parallel_pool_and_subdomain_halo_exchange();
+    test_parallel_csr_pcg_and_bicgstab();
+    test_wlsq_gradient_linear_exactness_on_skewed_hybrid_mesh();
+    test_mms_second_order_convergence_on_skewed_hybrid_mesh();
+    test_lid_driven_cavity_ghia_re100();
+    test_natural_convection_heated_square_cylinder_de_dalal();
+    test_leaky_dielectric_ehd_taylor_regimes();
+    test_hybrid_battery_pcm_enthalpy_porosity_cooling();
+    std::cout << "All Cycle-1..5 TDD tests passed!\n";
+    return 0;
+}

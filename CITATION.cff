@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use AnuPravaha-X in research or solver benchmarking, please cite it as below."
+authors:
+  - family-names: "Nishu"
+    given-names: "Arpan"
+    affiliation: "Indian Institute of Technology Guwahati"
+title: "AnuPravaha-X: C++17 Parallel Cell-Centered Finite Volume Multiphysics Solver on Hybrid Unstructured Meshes"
+version: 1.0.0
+date-released: 2026-12-19
+license: MIT

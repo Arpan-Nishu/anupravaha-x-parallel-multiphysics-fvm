@@ -1,0 +1,3 @@
+regime,R_cond,S_perm,taylor_phi,core_ey_sim,core_ey_analytic,core_field_rel_err,pole_radial_vel,equator_radial_vel,max_charge_density
+Prolate_R5_S2,5,2,26.5,0.37510429,0.36381197,0.031038886,0.0061397578,-0.0061193205,45.059498
+Oblate_R0p2_S2,0.2,2,-5.66,1.5783813,1.5378334,0.02636691,-0.071789963,0.076525312,101.46243
