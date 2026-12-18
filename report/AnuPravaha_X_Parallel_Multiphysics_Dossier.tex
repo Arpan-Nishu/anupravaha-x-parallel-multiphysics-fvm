@@ -8,7 +8,7 @@
 \maketitle
 
 \begin{abstract}
-Indigenous multiphysics Computational Fluid Dynamics (CFD) solvers on hybrid unstructured meshes require strict geometric conservation, skewness-consistent gradient reconstruction, oscillation-free collocated pressure-velocity coupling, and scalable domain parallelization. We present AnuPravaha-X, a zero-dependency C++17 cell-centered Finite Volume Method (FVM) framework operating on mixed triangle and quadrilateral unstructured grids. Pre-inverted Compressed Sparse Row (CSR) Weighted Least-Squares (WLSQ) gradients reconstruct linear fields to $8.75 \times 10^{-15}$ error. Over-relaxed non-orthogonal cross-diffusion correction recovers second-order spatial convergence ($p = 1.97$) under the Method of Manufactured Solutions (MMS), lowering $L_2$ error by $318.1\times$ relative to uncorrected discretization. Majumdar-consistent Rhie--Chow Semi-Implicit Method for Pressure-Linked Equations (SIMPLE) coupling matches Ghia lid-driven cavity benchmarks within 0.0062 root-mean-square error at Reynolds number $\mathrm{Re} = 100$. Buoyancy-driven convection around an enclosed heated square cylinder yields surface-averaged Nusselt numbers rising from $4.80$ at Rayleigh number $\mathrm{Ra} = 10^3$ to $8.77$ at $\mathrm{Ra} = 10^5$ with $0.116\%$ global energy imbalance. Coupled leaky-dielectric Electrohydrodynamics (EHD) reproduces Taylor quadrupole circulation reversal within $3.10\%$ interior field error, while enthalpy-porosity Phase Change Material (PCM) hybrid cooling clamps 3C Lithium-ion (Li-ion) cell peak temperature from $313.08\,\mathrm{K}$ to $303.88\,\mathrm{K}$. Multi-core scaling across 86,400 hybrid cells reaches $2.36\times$ speedup ($41.8$ Million Cell-Updates Per Second, MCUPS) at 8 threads.
+Indigenous multiphysics Computational Fluid Dynamics (CFD) solvers on hybrid unstructured meshes require strict geometric conservation, skewness-consistent gradient reconstruction, oscillation-free collocated pressure-velocity coupling, and scalable domain parallelization. We present AnuPravaha-X, a zero-dependency C++17 cell-centered Finite Volume Method (FVM) framework operating on mixed triangle and quadrilateral unstructured grids. Pre-inverted Compressed Sparse Row (CSR) Weighted Least-Squares (WLSQ) gradients reconstruct linear fields to $8.75 \times 10^{-15}$ error. Over-relaxed non-orthogonal cross-diffusion correction recovers second-order spatial convergence ($p = 1.97$) under the Method of Manufactured Solutions (MMS), lowering $L_2$ error by $318.1\times$ relative to uncorrected discretization. Majumdar-consistent Rhie--Chow Semi-Implicit Method for Pressure-Linked Equations (SIMPLE) coupling matches Ghia lid-driven cavity benchmarks within 0.0062 root-mean-square error at Reynolds number $\mathrm{Re} = 100$. Buoyancy-driven convection around an enclosed heated square cylinder yields surface-averaged Nusselt numbers rising from $4.80$ at Rayleigh number $\mathrm{Ra} = 10^3$ to $8.77$ at $\mathrm{Ra} = 10^5$ with $0.116\%$ global energy imbalance. Coupled leaky-dielectric Electrohydrodynamics (EHD) reproduces Taylor quadrupole circulation reversal within $3.10\%$ interior field error, while enthalpy-porosity Phase Change Material (PCM) hybrid cooling clamps 3C Lithium-ion (Li-ion) cell peak temperature from $313.08\,\mathrm{K}$ to $303.88\,\mathrm{K}$. Multi-core scaling across 86,400 hybrid cells reaches $2.55\times$ speedup ($43.0$ Million Cell-Updates Per Second, MCUPS) at 8 threads.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -119,7 +119,7 @@ Parallel performance across $P$ persistent worker threads executing $N_s$ unstru
 S(P) = \dfrac{T_{\mathrm{wall}}(1)}{T_{\mathrm{wall}}(P)}, \qquad \eta(P) = \dfrac{S(P)}{P} \times 100\%, \qquad \mathrm{MCUPS} = \dfrac{2 N_s N_c}{10^6\,T_{\mathrm{wall}}(P)}
 \label{eq:scaling}
 \end{equation}
-where $T_{\mathrm{wall}}(1)$ and $T_{\mathrm{wall}}(P)$ denote single-thread and $P$-thread wall-clock execution times ($\mathrm{s}$). At $P = 8$ threads across $N_c = 86400$ cells and $N_s = 90$ two-stage sweeps, $S(8) = 2.36\times$ with throughput $41.8\,\mathrm{MCUPS}$.
+where $T_{\mathrm{wall}}(1)$ and $T_{\mathrm{wall}}(P)$ denote single-thread and $P$-thread wall-clock execution times ($\mathrm{s}$). At $P = 8$ threads across $N_c = 86400$ cells and $N_s = 90$ two-stage sweeps, $S(8) = 2.55\times$ with throughput $43.0\,\mathrm{MCUPS}$.
 
 \section{Verification, Multiphysics Benchmarks, and Parallel Scaling Results}
 
@@ -185,7 +185,7 @@ Leaky-dielectric EHD ($R=5.0$ vs. $0.2$) & Taylor \cite{taylor1966} & $v_{r,\mat
 \end{figure}
 
 \subsection{Multi-Core Strong Scaling and Subdomain Halo Synchronization}
-Fig.~\ref{fig:scaling}(a) and Table~\ref{tab:scaling} report shared-memory parallel scaling of the persistent C++17 worker thread pool across $N_c = 86,400$ hybrid cells ($158,400$ faces), while Fig.~\ref{fig:scaling}(b) depicts the Recursive Coordinate Bisection (RCB) ghost-cell halo architecture paired with Message Passing Interface (MPI) and PARAM Kamrupa Simple Linux Utility for Resource Management (SLURM) deployment scripts. Multi-core execution reaches $2.36\times$ speedup and $41.8\,\mathrm{MCUPS}$ throughput, limited at 8 threads solely by unified-memory DRAM bandwidth saturation typical of sparse unstructured stencil codes.
+Fig.~\ref{fig:scaling}(a) and Table~\ref{tab:scaling} report shared-memory parallel scaling of the persistent C++17 worker thread pool across $N_c = 86,400$ hybrid cells ($158,400$ faces), while Fig.~\ref{fig:scaling}(b) depicts the Recursive Coordinate Bisection (RCB) ghost-cell halo architecture paired with Message Passing Interface (MPI) and PARAM Kamrupa Simple Linux Utility for Resource Management (SLURM) deployment scripts. Multi-core execution reaches $2.55\times$ speedup and $43.0\,\mathrm{MCUPS}$ throughput, limited at 8 threads solely by unified-memory DRAM bandwidth saturation typical of sparse unstructured stencil codes.
 
 \begin{table}[!htbp]
 \caption{Multi-core C++17 parallel strong-scaling benchmark across 86,400 skewed hybrid unstructured cells (90 three-stage WLSQ + SpMV + dot sweeps)}
@@ -194,10 +194,10 @@ Fig.~\ref{fig:scaling}(a) and Table~\ref{tab:scaling} report shared-memory paral
 \begin{tabularx}{\textwidth}{|Y|Y|Y|Y|Y|Y|}
 \hline
 \rowcolor{iitgice}\textbf{\color{iitgnavy}Threads $P$} & \textbf{\color{iitgnavy}RCB Cut Faces} & \textbf{\color{iitgnavy}Wall Time ($\mathrm{ms}$)} & \textbf{\color{iitgnavy}Speedup $S(P)$} & \textbf{\color{iitgnavy}Efficiency $\eta$} & \textbf{\color{iitgnavy}Throughput ($\mathrm{MCUPS}$)} \\ \hline\hline
-1 & 0 & 877.5 & 1.00$\times$ & 100.0\% & 17.7 \\ \hline
-2 & 240 & 616.8 & 1.42$\times$ & 71.1\% & 25.2 \\ \hline
-4 & 480 & 431.3 & 2.03$\times$ & 50.9\% & 36.1 \\ \hline
-8 & 960 & 371.6 & 2.36$\times$ & 29.5\% & 41.8 \\ \hline
+1 & 0 & 923.2 & 1.00$\times$ & 100.0\% & 16.8 \\ \hline
+2 & 240 & 601.8 & 1.53$\times$ & 76.7\% & 25.8 \\ \hline
+4 & 480 & 457.1 & 2.02$\times$ & 50.5\% & 34.0 \\ \hline
+8 & 960 & 361.7 & 2.55$\times$ & 31.9\% & 43.0 \\ \hline
 \end{tabularx}
 \end{table}
 

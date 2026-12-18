@@ -7,6 +7,18 @@
 
 namespace anupravaha {
 
+namespace {
+
+inline void cpu_relax_pause() {
+#if defined(__aarch64__) || defined(__arm64__)
+    asm volatile("yield" ::: "memory");
+#elif defined(__x86_64__) || defined(_M_X64)
+    asm volatile("pause" ::: "memory");
+#endif
+}
+
+}  // namespace
+
 ThreadPool::ThreadPool(int num_threads) : num_threads_(std::max(1, num_threads)) {
     if (num_threads_ <= 1) return;
     workers_.reserve(static_cast<size_t>(num_threads_ - 1));
@@ -14,31 +26,31 @@ ThreadPool::ThreadPool(int num_threads) : num_threads_(std::max(1, num_threads))
         workers_.emplace_back([this, t]() {
             int local_epoch = 0;
             while (true) {
-                std::function<void(int, int, int)> task;
-                int n = 0;
-                {
-                    std::unique_lock<std::mutex> lk(mtx_);
-                    cv_start_.wait(lk, [&]() { return stop_ || epoch_ > local_epoch; });
-                    if (stop_) return;
-                    local_epoch = epoch_;
-                    task = current_task_;
-                    n = task_n_;
+                int spins = 0;
+                while (true) {
+                    if (stop_.load(std::memory_order_acquire)) return;
+                    int cur = epoch_.load(std::memory_order_acquire);
+                    if (cur > local_epoch) {
+                        local_epoch = cur;
+                        break;
+                    }
+                    if (++spins < 4096) {
+                        cpu_relax_pause();
+                    } else {
+                        std::this_thread::yield();
+                    }
                 }
 
+                int n = task_n_;
+                const auto* fn_ptr = task_ptr_;
                 int chunk = (n + num_threads_ - 1) / num_threads_;
                 int begin = std::min(n, t * chunk);
                 int end = std::min(n, begin + chunk);
-                if (begin < end) {
-                    task(t, begin, end);
+                if (begin < end && fn_ptr != nullptr) {
+                    (*fn_ptr)(t, begin, end);
                 }
 
-                {
-                    std::lock_guard<std::mutex> lk(mtx_);
-                    --active_workers_;
-                    if (active_workers_ == 0) {
-                        cv_done_.notify_one();
-                    }
-                }
+                pending_workers_.fetch_sub(1, std::memory_order_release);
             }
         });
     }
@@ -46,11 +58,7 @@ ThreadPool::ThreadPool(int num_threads) : num_threads_(std::max(1, num_threads))
 
 ThreadPool::~ThreadPool() {
     if (num_threads_ <= 1) return;
-    {
-        std::lock_guard<std::mutex> lk(mtx_);
-        stop_ = true;
-    }
-    cv_start_.notify_all();
+    stop_.store(true, std::memory_order_release);
     for (auto& w : workers_) {
         if (w.joinable()) w.join();
     }
@@ -62,24 +70,26 @@ void ThreadPool::parallel_for_chunked(int n,
         if (n > 0) chunk_fn(0, 0, n);
         return;
     }
-    {
-        std::lock_guard<std::mutex> lk(mtx_);
-        current_task_ = chunk_fn;
-        task_n_ = n;
-        active_workers_ = num_threads_ - 1;
-        ++epoch_;
-    }
-    cv_start_.notify_all();
 
-    // Master thread executes chunk 0
+    task_n_ = n;
+    task_ptr_ = &chunk_fn;
+    pending_workers_.store(num_threads_ - 1, std::memory_order_relaxed);
+    epoch_.fetch_add(1, std::memory_order_release);
+
     int chunk = (n + num_threads_ - 1) / num_threads_;
     int end0 = std::min(n, chunk);
     if (0 < end0) {
         chunk_fn(0, 0, end0);
     }
 
-    std::unique_lock<std::mutex> lk(mtx_);
-    cv_done_.wait(lk, [&]() { return active_workers_ == 0; });
+    int spins = 0;
+    while (pending_workers_.load(std::memory_order_acquire) > 0) {
+        if (++spins < 8192) {
+            cpu_relax_pause();
+        } else {
+            std::this_thread::yield();
+        }
+    }
 }
 
 namespace {

@@ -10,6 +10,7 @@
 #include "anupravaha/gradient.hpp"
 #include "anupravaha/linalg.hpp"
 #include "anupravaha/mesh.hpp"
+#include "anupravaha/mit_frontier.hpp"
 #include "anupravaha/multiphysics.hpp"
 #include "anupravaha/navier_stokes.hpp"
 #include "anupravaha/parallel.hpp"
@@ -322,6 +323,45 @@ int main(int argc, char** argv) {
                       << " | Wall=" << ms << " ms | Speedup=" << speedup
                       << "x | Throughput=" << mcups << " MCUPS\n";
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. MIT-Grade C++20 Frontier Extensions: RCM, Dual<double> AD & MUSCL HLL
+    // -------------------------------------------------------------------------
+    std::cout << "\n[6/6] Running C++20 MIT-Grade Frontier Modules (RCM, Dual-AD, MUSCL-HLL)...\n";
+    {
+        HybridMesh m_rcm = HybridMesh::build_square_cylinder_enclosure(36, 0.25);
+        RCMResult rcm = compute_rcm_reordering(m_rcm);
+        std::ofstream rfs("results/mit_rcm_bandwidth.csv");
+        rfs << "num_cells,cad_block_bandwidth,natural_bandwidth,rcm_bandwidth,compression_ratio\n"
+            << m_rcm.cells.size() << "," << rcm.original_bandwidth << ","
+            << rcm.natural_bandwidth << "," << rcm.rcm_bandwidth << ","
+            << std::setprecision(6) << rcm.compression_ratio << "\n";
+
+        HybridMesh m_ad = HybridMesh::build_hybrid_box(20, 20, 1.0, 1.0, 0.12);
+        std::ofstream afs("results/mit_dual_autodiff.csv");
+        afs << "gamma,objective_J,dJ_dgamma_dual,dJ_dgamma_fd,rel_err\n" << std::setprecision(12);
+        for (double g : {0.15, 0.25, 0.40}) {
+            auto ad = solve_differentiable_thermal_fvm(m_ad, g);
+            double eps = 1e-6;
+            auto fp = solve_differentiable_thermal_fvm(m_ad, g + eps);
+            auto fm = solve_differentiable_thermal_fvm(m_ad, g - eps);
+            double fd = (fp.objective_J - fm.objective_J) / (2.0 * eps);
+            double rerr = std::fabs(ad.dJ_dgamma - fd) / std::max(std::fabs(fd), 1e-12);
+            afs << g << "," << ad.objective_J << "," << ad.dJ_dgamma << "," << fd << "," << rerr
+                << "\n";
+        }
+
+        SodShockResult sod = solve_muscl_venkatakrishnan_sod(240, 0.20);
+        std::ofstream pfs("results/mit_sod_shock_muscl.csv");
+        pfs << "x,rho_sim,rho_exact,u_sim,p_sim\n" << std::setprecision(8);
+        for (const auto& pt : sod.profile) {
+            pfs << pt.x << "," << pt.rho_sim << "," << pt.rho_exact << "," << pt.u_sim << ","
+                << pt.p_sim << "\n";
+        }
+        std::cout << "      RCM Bandwidth: " << rcm.original_bandwidth << " -> "
+                  << rcm.rcm_bandwidth << " (" << rcm.compression_ratio
+                  << "x) | Sod MUSCL L1 err=" << sod.density_l1_err << "\n";
     }
 
     std::cout << "\nAll AnuPravaha-X multiphysics benchmarks & VTK exports completed.\n";

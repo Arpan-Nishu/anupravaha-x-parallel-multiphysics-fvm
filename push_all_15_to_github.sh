@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# One-Command GitHub Publisher — Floods Your GitHub Account with ALL 15 Verified
-# AnuPravaha-X Parallel Multiphysics CFD Repositories (Flagship C++17 + 14 Modules)
+# One-Command GitHub Flood Publisher — Publishes ALL 21 Verified MIT-Grade &
+# AnuPravaha-Aligned Multiphysics CFD Repositories to Your GitHub Account
+# (1 Flagship C++20 Parallel Unstructured Engine + 20 Specialized CFD/SciML Repos)
 # ==============================================================================
 set -euo pipefail
 
@@ -12,18 +13,18 @@ fi
 
 echo "Checking GitHub CLI authentication..."
 if ! "$GH_BIN" auth status >/dev/null 2>&1; then
-    echo "Please sign in once via browser:"
+    echo "Please authenticate once via browser:"
     "$GH_BIN" auth login --hostname github.com --git-protocol https --web --scopes workflow
 fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VISIBILITY="${1:---public}"
 
-echo "[1/15] Publishing Flagship C++17 Repo: anupravaha-x-parallel-multiphysics-fvm ..."
+echo "[1/21] Publishing Flagship C++20 Repo: anupravaha-x-parallel-multiphysics-fvm ..."
 (
     cd "$ROOT_DIR"
     "$GH_BIN" repo create "anupravaha-x-parallel-multiphysics-fvm" "$VISIBILITY" \
-        --description "C++17 Parallel Cell-Centered Finite Volume Multiphysics CFD Solver on Hybrid Unstructured Meshes (Tri+Quad, Rhie-Chow SIMPLE, CHT, EHD, Battery-PCM)" \
+        --description "MIT-Grade C++20 Parallel Hybrid-Unstructured Multiphysics FVM Solver (Tri+Quad, RCM, Dual-AD, Rhie-Chow SIMPLE, Venkatakrishnan MUSCL, EHD, Battery-PCM)" \
         --source=. --remote=origin --push || git push -u origin main --tags
 )
 
@@ -41,20 +42,26 @@ SUB_REPOS=(
     "anupravaha-11-p1-radiative-convective-fvm-solver" \
     "anupravaha-12-mhd-hartmann-lorentz-fvm-solver" \
     "anupravaha-13-viscoelastic-oldroyd-b-fvm-solver" \
-    "anupravaha-14-pod-ml-cfd-surrogate-framework"
+    "anupravaha-14-pod-ml-cfd-surrogate-framework" \
+    "anupravaha-15-fourier-neural-operator-cfd-sciml" \
+    "anupravaha-16-differentiable-fvm-discrete-adjoint-opt" \
+    "anupravaha-17-rcm-coloring-cache-spmv-hpc-bench" \
+    "anupravaha-18-muscl-venkatakrishnan-hllc-euler-fvm" \
+    "anupravaha-19-gpu-chebyshev-polynomial-multigrid-cfd" \
+    "anupravaha-20-microbial-fuel-cell-biofilm-reactive-cfd"
 )
 
 idx=2
 for slug in "${SUB_REPOS[@]}"; do
-    echo "[$idx/15] Publishing Standalone Multiphysics Repo: $slug ..."
+    echo "[$idx/21] Publishing Standalone Multiphysics/SciML Repo: $slug ..."
     (
         cd "$ROOT_DIR/github_repos/$slug"
         "$GH_BIN" repo create "$slug" "$VISIBILITY" \
-            --description "Verified Multiphysics CFD Solver Module ($slug) — Unstructured FVM / LBM / EHD / PCM / HPC Suite" \
+            --description "Verified Multiphysics CFD & SciML Solver ($slug) — Unstructured FVM / Adjoint / FNO-2D / LBM / EHD / PCM / HPC" \
             --source=. --remote=origin --push || git push -u origin main --tags
     )
     idx=$((idx + 1))
     sleep 1
 done
 
-echo "All 15 AnuPravaha-X Multiphysics CFD repositories pushed to GitHub!"
+echo "All 21 MIT-Grade AnuPravaha-X Multiphysics CFD & SciML repositories are live on GitHub!"

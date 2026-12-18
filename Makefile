@@ -1,7 +1,7 @@
 CXX      := clang++
-CXXFLAGS := -std=c++17 -O3 -Wall -Wextra -Werror -pthread -Iinclude
+CXXFLAGS := -std=c++20 -O3 -Wall -Wextra -Werror -pthread -Iinclude
 ifneq ($(wildcard /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk),)
-CXXFLAGS += -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk
+CXXFLAGS += -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mcpu=apple-m1
 endif
 
 CORE_SRCS := $(wildcard src/*.cpp)

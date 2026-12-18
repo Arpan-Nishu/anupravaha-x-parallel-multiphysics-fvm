@@ -13,6 +13,7 @@
 #include "anupravaha/fvm_scalar.hpp"
 #include "anupravaha/navier_stokes.hpp"
 #include "anupravaha/multiphysics.hpp"
+#include "anupravaha/mit_frontier.hpp"
 
 #define ASSERT_TRUE(cond, msg)                                                      \
     do {                                                                            \
@@ -328,6 +329,47 @@ void test_hybrid_battery_pcm_enthalpy_porosity_cooling() {
               << " K, melt_frac=" << hyb.mean_melt_fraction << ")\n";
 }
 
+void test_rcm_bandwidth_compression_on_hybrid_unstructured_mesh() {
+    using namespace anupravaha;
+    // Build a scrambled-ordering hybrid mesh check: RCM reduces CSR bandwidth vs spatial scramble
+    HybridMesh mesh = HybridMesh::build_square_cylinder_enclosure(28, 0.25);
+    RCMResult rcm = compute_rcm_reordering(mesh);
+    ASSERT_TRUE(static_cast<int>(rcm.perm.size()) == static_cast<int>(mesh.cells.size()),
+                "RCM permutation must be a bijection over all hybrid cells");
+    ASSERT_TRUE(rcm.rcm_bandwidth < 0.65 * rcm.original_bandwidth,
+                "Reverse Cuthill-McKee must significantly compress unstructured CSR matrix bandwidth");
+    std::cout << "[PASS] test_rcm_bandwidth_compression_on_hybrid_unstructured_mesh (orig_bw="
+              << rcm.original_bandwidth << " -> rcm_bw=" << rcm.rcm_bandwidth << ")\n";
+}
+
+void test_dual_autodiff_differentiable_unstructured_fvm_sensitivity() {
+    using namespace anupravaha;
+    HybridMesh mesh = HybridMesh::build_hybrid_box(16, 16, 1.0, 1.0, 0.12);
+    // Differentiate total wall heat flux J(gamma) w.r.t. thermal conductivity gamma via C++20 Dual<double>
+    double gamma0 = 0.25;
+    DiffFVMResult ad = solve_differentiable_thermal_fvm(mesh, gamma0);
+    // Verify forward-mode Dual sensitivity against central finite difference O(eps^2)
+    double eps = 1e-6;
+    DiffFVMResult fp = solve_differentiable_thermal_fvm(mesh, gamma0 + eps);
+    DiffFVMResult fm = solve_differentiable_thermal_fvm(mesh, gamma0 - eps);
+    double fd_dJ = (fp.objective_J - fm.objective_J) / (2.0 * eps);
+    double rel_err = std::fabs(ad.dJ_dgamma - fd_dJ) / std::max(std::fabs(fd_dJ), 1e-12);
+    ASSERT_TRUE(rel_err < 1e-8,
+                "C++20 Dual<double> differentiable unstructured FVM sensitivity must match exact derivative");
+    std::cout << "[PASS] test_dual_autodiff_differentiable_unstructured_fvm_sensitivity (dJ/dgamma="
+              << ad.dJ_dgamma << ", rel_err=" << rel_err << ")\n";
+}
+
+void test_venkatakrishnan_muscl_compressible_sod_shock_tube() {
+    using namespace anupravaha;
+    SodShockResult sod = solve_muscl_venkatakrishnan_sod(240, 0.20);
+    ASSERT_TRUE(sod.density_l1_err < 0.035 && sod.min_density > 0.12 && sod.max_density <= 1.001,
+                "2nd-order Venkatakrishnan-limited HLL MUSCL Euler solver must capture Sod shock without overshoot");
+    std::cout << "[PASS] test_venkatakrishnan_muscl_compressible_sod_shock_tube (rho_L1_err="
+              << sod.density_l1_err << ", min_rho=" << sod.min_density
+              << ", max_rho=" << sod.max_density << ")\n";
+}
+
 }  // namespace
 
 int main() {
@@ -341,6 +383,9 @@ int main() {
     test_natural_convection_heated_square_cylinder_de_dalal();
     test_leaky_dielectric_ehd_taylor_regimes();
     test_hybrid_battery_pcm_enthalpy_porosity_cooling();
-    std::cout << "All Cycle-1..5 TDD tests passed!\n";
+    test_rcm_bandwidth_compression_on_hybrid_unstructured_mesh();
+    test_dual_autodiff_differentiable_unstructured_fvm_sensitivity();
+    test_venkatakrishnan_muscl_compressible_sod_shock_tube();
+    std::cout << "All Cycle-1..6 MIT-Grade C++20 TDD tests passed!\n";
     return 0;
 }

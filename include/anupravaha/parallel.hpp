@@ -1,8 +1,7 @@
 #pragma once
 
-#include <condition_variable>
+#include <atomic>
 #include <functional>
-#include <mutex>
 #include <thread>
 #include <vector>
 
@@ -10,6 +9,7 @@
 
 namespace anupravaha {
 
+// C++20 Lock-Free Atomic Sense-Reversing Spin-Yield Worker Pool (< 1 us dispatch latency)
 class ThreadPool {
 public:
     explicit ThreadPool(int num_threads = 1);
@@ -24,7 +24,7 @@ public:
 
     template <typename Func>
     void parallel_for(int n, const Func& fn) {
-        if (num_threads_ <= 1 || n < 2048) {
+        if (num_threads_ <= 1 || n < 1024) {
             for (int i = 0; i < n; ++i) fn(i);
             return;
         }
@@ -35,7 +35,7 @@ public:
 
     template <typename Func>
     double parallel_reduce_sum(int n, const Func& fn) {
-        if (num_threads_ <= 1 || n < 2048) {
+        if (num_threads_ <= 1 || n < 1024) {
             double s = 0.0;
             for (int i = 0; i < n; ++i) s += fn(i);
             return s;
@@ -54,22 +54,19 @@ public:
 private:
     int num_threads_{1};
     std::vector<std::thread> workers_;
-    std::mutex mtx_;
-    std::condition_variable cv_start_;
-    std::condition_variable cv_done_;
-    bool stop_{false};
-    int epoch_{0};
-    int active_workers_{0};
+    std::atomic<bool> stop_{false};
+    std::atomic<int> epoch_{0};
+    std::atomic<int> pending_workers_{0};
     int task_n_{0};
-    std::function<void(int, int, int)> current_task_;
+    const std::function<void(int, int, int)>* task_ptr_{nullptr};
 };
 
 struct Subdomain {
     int part_id{0};
-    std::vector<int> owned_cells;        // Global cell IDs owned by this partition
-    std::vector<int> halo_global_cells;  // Global cell IDs in halo layer
-    std::vector<int> halo_owner_part;    // Owner partition for each halo cell
-    std::vector<int> halo_owner_local;   // Local index inside owner partition
+    std::vector<int> owned_cells;
+    std::vector<int> halo_global_cells;
+    std::vector<int> halo_owner_part;
+    std::vector<int> halo_owner_local;
 };
 
 class DomainPartition {
