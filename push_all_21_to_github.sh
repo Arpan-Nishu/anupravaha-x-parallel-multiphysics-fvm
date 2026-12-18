@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# One-Command GitHub Flood Publisher — Publishes ALL 21 Verified MIT-Grade &
-# AnuPravaha-Aligned Multiphysics CFD Repositories to Your GitHub Account
-# (1 Flagship C++20 Parallel Unstructured Engine + 20 Specialized CFD/SciML Repos)
+# One-Command GitHub Flood Publisher — Publishes ALL 50 Verified MIT-Grade &
+# Prof.-Amaresh-Dalal-Aligned Multiphysics CFD, HPC & SciML Repositories
+# (1 Flagship 2D/3D C++20 Unstructured Engine + 49 Specialized CFD/SciML Repos)
 # ==============================================================================
 set -euo pipefail
 
@@ -20,11 +20,11 @@ fi
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VISIBILITY="${1:---public}"
 
-echo "[1/21] Publishing Flagship C++20 Repo: anupravaha-x-parallel-multiphysics-fvm ..."
+echo "[01/50] Publishing Flagship 2D/3D C++20 Repo: anupravaha-x-parallel-multiphysics-fvm ..."
 (
     cd "$ROOT_DIR"
     "$GH_BIN" repo create "anupravaha-x-parallel-multiphysics-fvm" "$VISIBILITY" \
-        --description "MIT-Grade C++20 Parallel Hybrid-Unstructured Multiphysics FVM Solver (Tri+Quad, RCM, Dual-AD, Rhie-Chow SIMPLE, Venkatakrishnan MUSCL, EHD, Battery-PCM)" \
+        --description "MIT-Grade 2D & 3D C++20 Parallel Hybrid-Unstructured Multiphysics FVM Engine (Tri+Quad, Wedge+Hex, RCM, Dual-AD, SIMPLE, MUSCL-HLL, EHD, Battery-PCM)" \
         --source=. --remote=origin --push || git push -u origin main --tags
 )
 
@@ -48,20 +48,49 @@ SUB_REPOS=(
     "anupravaha-17-rcm-coloring-cache-spmv-hpc-bench" \
     "anupravaha-18-muscl-venkatakrishnan-hllc-euler-fvm" \
     "anupravaha-19-gpu-chebyshev-polynomial-multigrid-cfd" \
-    "anupravaha-20-microbial-fuel-cell-biofilm-reactive-cfd"
+    "anupravaha-20-microbial-fuel-cell-biofilm-reactive-cfd" \
+    "anupravaha-21-3d-hybrid-wedge-hex-unstructured-fvm" \
+    "anupravaha-22-immersed-boundary-ghost-cell-cfd" \
+    "anupravaha-23-micro-auv-myring-hull-drag-adjoint-opt" \
+    "anupravaha-24-boiler-esp-duct-ash-collection-cfd" \
+    "anupravaha-25-hydro-turbine-runner-cascade-cfd" \
+    "anupravaha-26-metal-hydride-coupled-h2-beds-cfd" \
+    "anupravaha-27-turbulence-sst-k-omega-loglaw-fvm" \
+    "anupravaha-28-dispersed-droplet-d2-law-evaporation" \
+    "anupravaha-29-laser-marangoni-melt-pool-solidification" \
+    "anupravaha-30-burke-schumann-diffusion-flame-cfd" \
+    "anupravaha-31-low-mach-variable-density-precond-fvm" \
+    "anupravaha-32-discontinuous-galerkin-dg-p2-conservation" \
+    "anupravaha-33-spectral-element-gll-high-order-pde" \
+    "anupravaha-34-wcsph-meshfree-free-surface-dam-break" \
+    "anupravaha-35-pinn-inverse-navier-stokes-discovery" \
+    "anupravaha-36-meshgraphnets-unstructured-gnn-cfd" \
+    "anupravaha-37-ensemble-kalman-inversion-cfd-da" \
+    "anupravaha-38-polynomial-chaos-uq-sobol-thermal-cfd" \
+    "anupravaha-39-dmd-koopman-cylinder-wake-modes" \
+    "anupravaha-40-parareal-parallel-in-time-pde-solver" \
+    "anupravaha-41-mixed-precision-fp32-fp64-krylov" \
+    "anupravaha-42-quadtree-amr-kelly-error-estimator" \
+    "anupravaha-43-cutcell-cartesian-embedded-boundary" \
+    "anupravaha-44-mrt-lbm-thermal-double-distribution" \
+    "anupravaha-45-microchannel-pinfin-pec-conjugate-opt" \
+    "anupravaha-46-cahn-hilliard-phase-field-coalescence" \
+    "anupravaha-47-poisson-boltzmann-electroosmotic-flow" \
+    "anupravaha-48-darcy-brinkman-forchheimer-porous-fvm" \
+    "anupravaha-49-awesome-unstructured-multiphysics-cfd"
 )
 
 idx=2
 for slug in "${SUB_REPOS[@]}"; do
-    echo "[$idx/21] Publishing Standalone Multiphysics/SciML Repo: $slug ..."
+    printf "[%02d/50] Publishing Standalone Multiphysics/HPC/SciML Repo: %s ...\n" "$idx" "$slug"
     (
         cd "$ROOT_DIR/github_repos/$slug"
         "$GH_BIN" repo create "$slug" "$VISIBILITY" \
-            --description "Verified Multiphysics CFD & SciML Solver ($slug) — Unstructured FVM / Adjoint / FNO-2D / LBM / EHD / PCM / HPC" \
+            --description "Verified Multiphysics CFD, Exascale HPC & SciML Solver ($slug) — Unstructured FVM / Adjoint / FNO-2D / DG / SEM / LBM / EHD / PCM / AUV" \
             --source=. --remote=origin --push || git push -u origin main --tags
     )
     idx=$((idx + 1))
     sleep 1
 done
 
-echo "All 21 MIT-Grade AnuPravaha-X Multiphysics CFD & SciML repositories are live on GitHub!"
+echo "All 50 MIT-Grade AnuPravaha-X Multiphysics CFD, HPC & SciML repositories are live on GitHub!"

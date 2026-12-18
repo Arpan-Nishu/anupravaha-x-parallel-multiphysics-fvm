@@ -14,6 +14,7 @@
 #include "anupravaha/navier_stokes.hpp"
 #include "anupravaha/multiphysics.hpp"
 #include "anupravaha/mit_frontier.hpp"
+#include "anupravaha/mesh3d.hpp"
 
 #define ASSERT_TRUE(cond, msg)                                                      \
     do {                                                                            \
@@ -370,6 +371,33 @@ void test_venkatakrishnan_muscl_compressible_sod_shock_tube() {
               << ", max_rho=" << sod.max_density << ")\n";
 }
 
+void test_3d_hybrid_wedge_hex_gcl_wlsq_and_mms() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    // True 3D mixed Wedge/Prism (VTK_WEDGE=13) + Hexahedron (VTK_HEXAHEDRON=12) skewed 3D mesh
+    HybridMesh3D m3 = HybridMesh3D::build_hybrid_box_3d(8, 8, 8, 1.0, 1.0, 1.0, 0.10);
+    ASSERT_TRUE(m3.num_wedges > 0 && m3.num_hexes > 0,
+                "3D hybrid mesh must contain both 3D Wedge prisms and Hexahedra");
+    ASSERT_NEAR(m3.total_volume(), 1.0, 1e-12, "3D hybrid mesh total volume must equal 1.0");
+    ASSERT_TRUE(m3.max_gcl_residual() < 1e-13,
+                "3D Geometric Conservation Law sum_f S_f = (0,0,0) must hold to machine precision");
+
+    // 3D WLSQ exact linear gradient reconstruction on skewed 3D hybrid cells
+    double max_grad_err = m3.verify_linear_wlsq_exactness(pool);
+    ASSERT_TRUE(max_grad_err < 1e-12,
+                "3D CSR-precomputed WLSQ must reconstruct 3D linear fields to machine precision");
+
+    // 3D Non-Orthogonal Skewed Hybrid FVM MMS 2nd-order spatial convergence (N = 6 -> 12)
+    MMS3DResult r6 = solve_3d_hybrid_mms(6, 0.10, pool);
+    MMS3DResult r12 = solve_3d_hybrid_mms(12, 0.10, pool, "results/hybrid_3d_mms_field.vtk");
+    double order3d = std::log(r6.l2_error / r12.l2_error) / std::log(r6.h / r12.h);
+    ASSERT_TRUE(order3d >= 1.88 && order3d <= 2.20,
+                "3D skewed hybrid unstructured FVM must achieve ~2nd-order MMS convergence");
+    std::cout << "[PASS] test_3d_hybrid_wedge_hex_gcl_wlsq_and_mms (3D_cells="
+              << r12.num_cells << ", max_GCL3D=" << m3.max_gcl_residual()
+              << ", WLSQ3D_err=" << max_grad_err << ", p_3D=" << order3d << ")\n";
+}
+
 }  // namespace
 
 int main() {
@@ -386,6 +414,7 @@ int main() {
     test_rcm_bandwidth_compression_on_hybrid_unstructured_mesh();
     test_dual_autodiff_differentiable_unstructured_fvm_sensitivity();
     test_venkatakrishnan_muscl_compressible_sod_shock_tube();
-    std::cout << "All Cycle-1..6 MIT-Grade C++20 TDD tests passed!\n";
+    test_3d_hybrid_wedge_hex_gcl_wlsq_and_mms();
+    std::cout << "All Cycle-1..7 2D+3D MIT-Grade C++20 TDD tests passed!\n";
     return 0;
 }

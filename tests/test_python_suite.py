@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import os
 import fitz  # PyMuPDF
 import pytest
@@ -73,6 +74,7 @@ def test_parallel_scaling_and_vtk_unstructured_outputs():
         "de_dalal_ra1e5_hybrid.vtk",
         "ehd_prolate_hybrid.vtk",
         "battery_hybrid_pcm.vtk",
+        "hybrid_3d_mms_field.vtk",
     ]:
         p = os.path.join(RESULTS_DIR, vtk_name)
         assert os.path.exists(p), f"Missing VTK output {vtk_name}"
@@ -133,3 +135,33 @@ def test_compiled_technical_dossier_pdf_rigor():
                     assert pt >= 13.85, f"Sub-14pt span '{txt}' ({pt:.2f} pt) on page {pno}"
                     assert s["color"] != 0, f"Pure black #000000 span '{txt}' on page {pno}"
     doc.close()
+
+    root_pdf = os.path.join(ROOT, "AnuPravaha_X_Parallel_Multiphysics_Dossier.pdf")
+    assert os.path.exists(root_pdf), "Missing root-synced PDF dossier"
+    with open(REPORT_PDF, "rb") as f1, open(root_pdf, "rb") as f2:
+        assert hashlib.md5(f1.read()).hexdigest() == hashlib.md5(f2.read()).hexdigest()
+
+
+def test_50_repo_ecosystem_presentation_and_web_studio():
+    repos_dir = os.path.join(ROOT, "github_repos")
+    assert os.path.isdir(repos_dir)
+    sub_repos = sorted([d for d in os.listdir(repos_dir) if d.startswith("anupravaha-")])
+    assert len(sub_repos) == 49, f"Expected 49 sub-repos (+1 root = 50), got {len(sub_repos)}"
+    for slug in sub_repos:
+        csv_p = os.path.join(repos_dir, slug, "results", "benchmark_metrics.csv")
+        tag_p = os.path.join(repos_dir, slug, ".git", "refs", "tags", "v1.0.0")
+        assert os.path.isfile(csv_p), f"Missing benchmark CSV in {slug}"
+        assert os.path.isfile(tag_p), f"Missing git v1.0.0 tag in {slug}"
+
+    pptx_src = os.path.join(ROOT, "presentation", "AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx")
+    pptx_root = os.path.join(ROOT, "AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx")
+    assert os.path.isfile(pptx_src) and os.path.isfile(pptx_root)
+    with open(pptx_src, "rb") as f1, open(pptx_root, "rb") as f2:
+        assert hashlib.md5(f1.read()).hexdigest() == hashlib.md5(f2.read()).hexdigest()
+
+    web_html = os.path.join(ROOT, "web_studio", "index.html")
+    assert os.path.isfile(web_html)
+    with open(web_html, "r", encoding="utf-8") as f:
+        html_txt = f.read()
+    assert "#000000" not in html_txt.lower(), "Pure black #000000 forbidden in Web Studio HTML"
+    assert "anupravaha-49-awesome-unstructured-multiphysics-cfd" in html_txt
