@@ -55,7 +55,10 @@ AnuPravaha-X addresses four core research pillars established by Prof. Amaresh D
 \subsection{Hybrid Topology, GCL, and Over-Relaxed Non-Orthogonal Splitting}
 Each control volume $\Omega_P$ (triangle or quadrilateral of area $V_P$ and centroid $\mathbf{x}_P$) is bounded by oriented straight faces $f \in \partial\Omega_P$ with outward area vector $\mathbf{S}_f = A_f \mathbf{n}_f$, guaranteeing the discrete Geometric Conservation Law (GCL) $\sum_{f \in \partial\Omega_P} \mathbf{S}_f = \mathbf{0}$. On skewed meshes where the centroid vector $\mathbf{d}_{PN} = \mathbf{x}_N - \mathbf{x}_P$ is not parallel to $\mathbf{S}_f$, diffusive fluxes are split via over-relaxed orthogonal decomposition \cite{jasak1996,manik2017anupravaha}:
 \begin{equation}
-\mathbf{S}_f = \mathbf{E}_f + \mathbf{T}_f, \qquad \mathbf{E}_f = \dfrac{\mathbf{S}_f \cdot \mathbf{S}_f}{\mathbf{d}_{PN} \cdot \mathbf{S}_f}\,\mathbf{d}_{PN}, \qquad (\nabla\phi)_f \cdot \mathbf{S}_f = \dfrac{\|\mathbf{E}_f\|}{\|\mathbf{d}_{PN}\|}(\phi_N - \phi_P) + \overline{\nabla\phi}_f \cdot \mathbf{T}_f
+\begin{aligned}
+\mathbf{S}_f &= \mathbf{E}_f + \mathbf{T}_f, \qquad \mathbf{E}_f = \dfrac{\mathbf{S}_f \cdot \mathbf{S}_f}{\mathbf{d}_{PN} \cdot \mathbf{S}_f}\,\mathbf{d}_{PN}, \\
+(\nabla\phi)_f \cdot \mathbf{S}_f &= \dfrac{\|\mathbf{E}_f\|}{\|\mathbf{d}_{PN}\|}(\phi_N - \phi_P) + \overline{\nabla\phi}_f \cdot \mathbf{T}_f
+\end{aligned}
 \label{eq:overrelaxed}
 \end{equation}
 where $\mathbf{S}_f$ denotes the outward face area vector ($\mathrm{m}$ in two dimensions), $\mathbf{E}_f$ denotes the implicit orthogonal vector aligned with $\mathbf{d}_{PN}$ ($\mathrm{m}$), $\mathbf{T}_f = \mathbf{S}_f - \mathbf{E}_f$ denotes the deferred cross-diffusion skewness vector ($\mathrm{m}$), $\phi_P$ and $\phi_N$ denote owner and neighbor scalar cell values, and $\overline{\nabla\phi}_f$ denotes the skewness-projected face gradient. As a concrete numerical example, for a face with $\mathbf{S}_f = (0.020, 0.005)\,\mathrm{m}$ ($\mathbf{S}_f \cdot \mathbf{S}_f = 4.25 \times 10^{-4}\,\mathrm{m^2}$) and $\mathbf{d}_{PN} = (0.020, 0.000)\,\mathrm{m}$, $\mathbf{d}_{PN}\cdot\mathbf{S}_f = 4.00 \times 10^{-4}\,\mathrm{m^2}$, yielding $\mathbf{E}_f = (0.02125, 0.000)\,\mathrm{m}$ and $\mathbf{T}_f = (-0.00125, 0.005)\,\mathrm{m}$.
@@ -63,7 +66,10 @@ where $\mathbf{S}_f$ denotes the outward face area vector ($\mathrm{m}$ in two d
 \subsection{Pre-Inverted CSR Weighted Least-Squares Gradients}
 To preserve exact linear reconstruction across corner triangles and skewed quadrilaterals without per-step matrix inversions, cell gradients minimize inverse-distance-squared residuals over vertex-sharing neighbor stencils $\mathcal{S}_v(P)$ \cite{dalal2008unstructured}:
 \begin{equation}
-\nabla\phi_P = \mathbf{G}_P^{-1} \sum_{Q \in \mathcal{S}_v(P)} w_{PQ}\,\Delta\mathbf{x}_{PQ}\,(\phi_Q - \phi_P), \qquad \mathbf{G}_P = \sum_{Q \in \mathcal{S}_v(P)} w_{PQ}\,\Delta\mathbf{x}_{PQ}\,\Delta\mathbf{x}_{PQ}^{\mathsf{T}}, \qquad w_{PQ} = \dfrac{1}{\|\Delta\mathbf{x}_{PQ}\|^2}
+\begin{aligned}
+\nabla\phi_P &= \mathbf{G}_P^{-1} \sum_{Q \in \mathcal{S}_v(P)} w_{PQ}\,\Delta\mathbf{x}_{PQ}\,(\phi_Q - \phi_P), \\
+\mathbf{G}_P &= \sum_{Q \in \mathcal{S}_v(P)} w_{PQ}\,\Delta\mathbf{x}_{PQ}\,\Delta\mathbf{x}_{PQ}^{\mathsf{T}}, \qquad w_{PQ} = \dfrac{1}{\|\Delta\mathbf{x}_{PQ}\|^2}
+\end{aligned}
 \label{eq:wlsq}
 \end{equation}
 where $\Delta\mathbf{x}_{PQ} = \mathbf{x}_Q - \mathbf{x}_P$ denotes the centroid displacement vector ($\mathrm{m}$), $w_{PQ}$ denotes the inverse-squared distance weight ($\mathrm{m^{-2}}$), and $\mathbf{G}_P \in \mathbb{R}^{2 \times 2}$ denotes the symmetric positive-definite normal matrix pre-inverted once into Compressed Sparse Row (CSR) weights $\mathbf{c}_{PQ} = \mathbf{G}_P^{-1}(w_{PQ}\Delta\mathbf{x}_{PQ})$. On a 512-cell skewed hybrid grid with $\phi(x,y) = 1.7 - 2.3x + 4.1y$, Eq.~\eqref{eq:wlsq} reproduces $\nabla\phi_P = (-2.3, 4.1)$ with maximum error $8.75 \times 10^{-15}$.
@@ -71,7 +77,10 @@ where $\Delta\mathbf{x}_{PQ} = \mathbf{x}_Q - \mathbf{x}_P$ denotes the centroid
 \subsection{Majumdar-Consistent Rhie--Chow SIMPLE and Boussinesq Buoyancy}
 To prevent checkerboard pressure decoupling on collocated unstructured grids while keeping steady solutions invariant to momentum under-relaxation $\alpha_u \in (0, 1)$, interior face volumetric fluxes $\dot{m}_f^*$ combine Rhie--Chow fourth-order pressure stabilization with Majumdar consistency \cite{rhiechow1983,majumdar1988}:
 \begin{equation}
-\dot{m}_f^* = \overline{\mathbf{u}}_f^* \cdot \mathbf{S}_f - d_f \Big((p_N - p_P) - \overline{\nabla p}_f \cdot \mathbf{d}_{PN}\Big) + (1 - \alpha_u)\Big(\dot{m}_f^{(m)} - \overline{\mathbf{u}}_f^{(m)} \cdot \mathbf{S}_f\Big), \qquad d_f = \overline{\left(\dfrac{V}{\tilde{a}_P}\right)}_f \dfrac{\|\mathbf{E}_f\|}{\|\mathbf{d}_{PN}\|}
+\begin{aligned}
+\dot{m}_f^* &= \overline{\mathbf{u}}_f^* \cdot \mathbf{S}_f - d_f \Big((p_N - p_P) - \overline{\nabla p}_f \cdot \mathbf{d}_{PN}\Big) + (1 - \alpha_u)\Big(\dot{m}_f^{(m)} - \overline{\mathbf{u}}_f^{(m)} \cdot \mathbf{S}_f\Big), \\
+d_f &= \overline{\left(\dfrac{V}{\tilde{a}_P}\right)}_f \dfrac{\|\mathbf{E}_f\|}{\|\mathbf{d}_{PN}\|}
+\end{aligned}
 \label{eq:rhiechow}
 \end{equation}
 where $\overline{\mathbf{u}}_f^*$ and $\overline{\mathbf{u}}_f^{(m)}$ denote interpolated predictor and prior-iteration velocities ($\mathrm{m\,s^{-1}}$), $p_P$ and $p_N$ denote kinematic pressures ($\mathrm{m^2\,s^{-2}}$), $\tilde{a}_P = a_P / \alpha_u$ denotes the relaxed momentum diagonal, and $d_f$ denotes the pressure-velocity coupling conductance. For $\overline{\mathbf{u}}_f^* \cdot \mathbf{S}_f = 0.012\,\mathrm{m^2\,s^{-1}}$, $d_f = 0.050\,\mathrm{s}$, $p_N - p_P = 0.24$, $\overline{\nabla p}_f \cdot \mathbf{d}_{PN} = 0.20$, and converged relaxation term $0$, $\dot{m}_f^* = 0.012 - 0.050(0.04) = 0.010\,\mathrm{m^2\,s^{-1}}$.
@@ -86,14 +95,20 @@ where $P_{\mathrm{cyl}} = 4s$ denotes the heated cylinder perimeter ($1.00$ for 
 \subsection{Leaky-Dielectric Electrohydrodynamics and Enthalpy-Porosity Phase Change}
 Across a droplet of conductivity ratio $R = \sigma_{\mathrm{in}}/\sigma_{\mathrm{out}}$ and permittivity ratio $S = \varepsilon_{\mathrm{in}}/\varepsilon_{\mathrm{out}}$, steady charge conservation $\nabla\cdot(\sigma_e \nabla\phi_e) = 0$ with harmonic face conductivity generates interfacial free charge $q_v = \nabla\cdot(\varepsilon_e \mathbf{E})$ ($\mathbf{E} = -\nabla\phi_e$) and Taylor's small-deformation law \cite{taylor1966,saville1997}:
 \begin{equation}
-D = \dfrac{L_\parallel - L_\perp}{L_\parallel + L_\perp} = \dfrac{9}{16}\,\dfrac{\mathrm{Ca}_E}{(2 + R)^2}\,\Phi_T(R, S, \lambda_\mu), \qquad \Phi_T = R^2 + 1 - 2S + \dfrac{3}{5}(R - S)\dfrac{2 + 3\lambda_\mu}{1 + \lambda_\mu}
+\begin{aligned}
+D &= \dfrac{L_\parallel - L_\perp}{L_\parallel + L_\perp} = \dfrac{9}{16}\,\dfrac{\mathrm{Ca}_E}{(2 + R)^2}\,\Phi_T(R, S, \lambda_\mu), \\
+\Phi_T &= R^2 + 1 - 2S + \dfrac{3}{5}(R - S)\dfrac{2 + 3\lambda_\mu}{1 + \lambda_\mu}
+\end{aligned}
 \label{eq:taylor}
 \end{equation}
 where $D$ denotes dimensionless prolate ($D > 0$) or oblate ($D < 0$) deformation, $L_\parallel$ and $L_\perp$ denote major/minor droplet axes parallel and perpendicular to applied field $\mathbf{E}_\infty$, $\mathrm{Ca}_E = \varepsilon_{\mathrm{out}} E_\infty^2 a / \gamma$ denotes electric capillary number, $\lambda_\mu$ denotes viscosity ratio, and $\Phi_T$ denotes Taylor's discriminating function. For $R = 5.0$, $S = 2.0$, $\lambda_\mu = 1.0$, and $\mathrm{Ca}_E = 0.20$, $\Phi_T = 25 + 1 - 4 + 0.6(3)(2.5) = +26.50$, giving prolate deformation $D = (9/16)(0.20/49)(26.50) = +0.0608$.
 
 For transient 21700 Li-ion battery thermal management with PCM melting over $[T_s, T_l]$, energy conservation and Carman--Kozeny mushy-zone momentum damping follow Brent, Voller, and Reid \cite{brent1988}:
 \begin{equation}
-\rho c_p \dfrac{\partial T}{\partial t} + \rho L_f \dfrac{\partial f_l}{\partial t} = \nabla\cdot(k \nabla T) + \dot{q}_{\mathrm{gen}}, \qquad \mathbf{S}_{\mathrm{Darcy}} = -A_{\mathrm{mush}}\,\dfrac{(1 - f_l)^2}{f_l^3 + 10^{-3}}\,\mathbf{u}
+\begin{aligned}
+\rho c_p \dfrac{\partial T}{\partial t} + \rho L_f \dfrac{\partial f_l}{\partial t} &= \nabla\cdot(k \nabla T) + \dot{q}_{\mathrm{gen}}, \\
+\mathbf{S}_{\mathrm{Darcy}} &= -A_{\mathrm{mush}}\,\dfrac{(1 - f_l)^2}{f_l^3 + 10^{-3}}\,\mathbf{u}
+\end{aligned}
 \label{eq:pcm}
 \end{equation}
 where $\rho c_p$ denotes volumetric heat capacity ($\mathrm{J\,m^{-3}\,K^{-1}}$), $L_f$ denotes latent heat of fusion ($\mathrm{J\,kg^{-1}}$), $f_l = \mathrm{clamp}((T - T_s)/(T_l - T_s), 0, 1)$ denotes liquid melt fraction, $k$ denotes thermal conductivity ($\mathrm{W\,m^{-1}\,K^{-1}}$), $\dot{q}_{\mathrm{gen}}$ denotes 3C cell volumetric heat generation ($2.45 \times 10^5\,\mathrm{W\,m^{-3}}$), and $A_{\mathrm{mush}} = 2.5 \times 10^5\,\mathrm{s^{-1}}$ denotes mushy-zone Darcy resistance. At $f_l = 0.50$, $(1 - f_l)^2 / (f_l^3 + 10^{-3}) = 0.25 / 0.126 = 1.984$.
