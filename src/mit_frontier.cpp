@@ -174,7 +174,7 @@ DiffFVMResult solve_differentiable_thermal_fvm(const HybridMesh& mesh, double ga
     }
 
     // Solve nonlinear FVM fixed-point / Gauss-Seidel over Dual<double> to machine precision
-    for (int iter = 0; iter < 420; ++iter) {
+    for (int iter = 0; iter < 2500; ++iter) {
         double max_d = 0.0;
         for (int i = 0; i < nc; ++i) {
             const Cell& cell = mesh.cells[static_cast<size_t>(i)];

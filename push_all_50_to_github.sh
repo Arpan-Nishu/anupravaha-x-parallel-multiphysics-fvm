@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# One-Command GitHub Flood Publisher — Publishes ALL 50 Verified MIT-Grade &
-# Prof.-Amaresh-Dalal-Aligned Multiphysics CFD, HPC & SciML Repositories
-# (1 Flagship 2D/3D C++20 Unstructured Engine + 49 Specialized CFD/SciML Repos)
+# One-Command GitHub Flood Publisher — Publishes ALL 100 Verified MIT-Grade &
+# Prof.-Amaresh-Dalal-Aligned Multiphysics CFD, Exascale HPC & SciML Repositories
+# (1 Flagship 2D/3D/Metal/AMG/Adjoint C++20 Engine + 99 Specialized Solvers)
 # ==============================================================================
 set -euo pipefail
 
@@ -20,11 +20,11 @@ fi
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VISIBILITY="${1:---public}"
 
-echo "[01/50] Publishing Flagship 2D/3D C++20 Repo: anupravaha-x-parallel-multiphysics-fvm ..."
+echo "[001/100] Publishing Flagship 2D/3D/Metal/AMG/Adjoint C++20 Repo: anupravaha-x-parallel-multiphysics-fvm ..."
 (
     cd "$ROOT_DIR"
     "$GH_BIN" repo create "anupravaha-x-parallel-multiphysics-fvm" "$VISIBILITY" \
-        --description "MIT-Grade 2D & 3D C++20 Parallel Hybrid-Unstructured Multiphysics FVM Engine (Tri+Quad, Wedge+Hex, RCM, Dual-AD, SIMPLE, MUSCL-HLL, EHD, Battery-PCM)" \
+        --description "MIT-Grade 2D & 3D C++20 Parallel, AMG-Preconditioned & Differentiable Hybrid-Unstructured Multiphysics FVM Engine (Metal GPU, NEON SIMD, Python C-API)" \
         --source=. --remote=origin --push || git push -u origin main --tags
 )
 
@@ -77,20 +77,70 @@ SUB_REPOS=(
     "anupravaha-46-cahn-hilliard-phase-field-coalescence" \
     "anupravaha-47-poisson-boltzmann-electroosmotic-flow" \
     "anupravaha-48-darcy-brinkman-forchheimer-porous-fvm" \
-    "anupravaha-49-awesome-unstructured-multiphysics-cfd"
+    "anupravaha-49-awesome-unstructured-multiphysics-cfd" \
+    "anupravaha-50-schnerr-sauer-hydro-cavitation-cfd" \
+    "anupravaha-51-rohsenow-zuber-nucleate-boiling-chf" \
+    "anupravaha-52-stefan-ice-frost-accretion-moving-front" \
+    "anupravaha-53-plic-youngs-geometric-vof-reconstruction" \
+    "anupravaha-54-levelset-sussman-reinitialization-eno" \
+    "anupravaha-55-electrowetting-ewod-young-lippmann" \
+    "anupravaha-56-dielectrophoresis-clausius-mossotti-cell" \
+    "anupravaha-57-lubrication-thin-film-reynolds-bearing" \
+    "anupravaha-58-capillary-lucas-washburn-porous-wick" \
+    "anupravaha-59-rayleigh-plesset-acoustic-bubble-collapse" \
+    "anupravaha-60-pem-fuel-cell-cathode-oxygen-butler-volmer" \
+    "anupravaha-61-sofc-solid-oxide-nernst-thermal-channel" \
+    "anupravaha-62-thermoelectric-peltier-seebeck-joule-fvm" \
+    "anupravaha-63-ergun-packed-bed-schumann-thermal-storage" \
+    "anupravaha-64-volumetric-solar-receiver-beer-lambert" \
+    "anupravaha-65-buongiorno-nanofluid-brownian-thermophoresis" \
+    "anupravaha-66-powerlaw-ostwald-non-newtonian-duct-fvm" \
+    "anupravaha-67-bingham-herschel-bulkley-yield-plug-flow" \
+    "anupravaha-68-discrete-ordinates-sn-radiative-transfer" \
+    "anupravaha-69-double-diffusive-thermosolutal-convection" \
+    "anupravaha-70-roe-pike-harten-entropy-fix-shock-solver" \
+    "anupravaha-71-ausm-plus-up-all-speed-mach-flux" \
+    "anupravaha-72-weno5-jiang-shu-fifth-order-conservation" \
+    "anupravaha-73-entropy-stable-tadmor-ismail-roe-euler" \
+    "anupravaha-74-ale-moving-deforming-mesh-discrete-gcl" \
+    "anupravaha-75-fsi-vortex-induced-vibration-newmark-wake" \
+    "anupravaha-76-taylor-couette-annular-centrifugal-flow" \
+    "anupravaha-77-orr-sommerfeld-chebyshev-stability-spectrum" \
+    "anupravaha-78-stokes-lid-cavity-uzawa-inf-sup-saddle" \
+    "anupravaha-79-conjugate-cht-solid-fluid-interface-fvm" \
+    "anupravaha-80-deeponet-branch-trunk-pde-operator" \
+    "anupravaha-81-kan-kolmogorov-arnold-bspline-pde-net" \
+    "anupravaha-82-sindy-sparse-regression-pde-discovery" \
+    "anupravaha-83-neural-ode-continuous-adjoint-rom" \
+    "anupravaha-84-multifidelity-cokriging-gp-cfd-fusion" \
+    "anupravaha-85-bayesian-opt-expected-improvement-mixer" \
+    "anupravaha-86-koopman-lqr-mpc-active-wake-suppression" \
+    "anupravaha-87-conformal-prediction-calibrated-cfd-uq" \
+    "anupravaha-88-equivariant-tensor-basis-reynolds-stress" \
+    "anupravaha-89-bowyer-watson-delaunay-triangulation-mesh" \
+    "anupravaha-90-advancing-front-prism-quad-boundary-layer" \
+    "anupravaha-91-winslow-elliptic-harmonic-mesh-smoother" \
+    "anupravaha-92-spectral-fiedler-graph-mesh-partitioner" \
+    "anupravaha-93-morton-hilbert-sfc-cache-mesh-ordering" \
+    "anupravaha-94-ras-restricted-additive-schwarz-ddm" \
+    "anupravaha-95-schur-complement-uzawa-block-navier-stokes" \
+    "anupravaha-96-deflated-pcg-near-nullspace-poisson" \
+    "anupravaha-97-communication-avoiding-s-step-krylov" \
+    "anupravaha-98-fas-nonlinear-full-approximation-multigrid" \
+    "anupravaha-99-master-100-repo-exascale-cfd-audit-hub"
 )
 
 idx=2
 for slug in "${SUB_REPOS[@]}"; do
-    printf "[%02d/50] Publishing Standalone Multiphysics/HPC/SciML Repo: %s ...\n" "$idx" "$slug"
+    printf "[%03d/100] Publishing Standalone Multiphysics/HPC/SciML Repo: %s ...\n" "$idx" "$slug"
     (
         cd "$ROOT_DIR/github_repos/$slug"
         "$GH_BIN" repo create "$slug" "$VISIBILITY" \
-            --description "Verified Multiphysics CFD, Exascale HPC & SciML Solver ($slug) — Unstructured FVM / Adjoint / FNO-2D / DG / SEM / LBM / EHD / PCM / AUV" \
+            --description "Verified Multiphysics CFD, Exascale HPC & MIT-SciML Solver ($slug) — Unstructured FVM / Adjoint / FNO / KAN / SINDy / DG / SEM / WENO5 / LBM / AMG" \
             --source=. --remote=origin --push || git push -u origin main --tags
     )
     idx=$((idx + 1))
     sleep 1
 done
 
-echo "All 50 MIT-Grade AnuPravaha-X Multiphysics CFD, HPC & SciML repositories are live on GitHub!"
+echo "All 100 MIT-Grade AnuPravaha-X Multiphysics CFD, Exascale HPC & SciML repositories are live on GitHub!"

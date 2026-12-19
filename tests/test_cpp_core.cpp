@@ -10,6 +10,7 @@
 #include "anupravaha/parallel.hpp"
 #include "anupravaha/linalg.hpp"
 #include "anupravaha/gradient.hpp"
+#include "anupravaha/amg_adjoint.hpp"
 #include "anupravaha/fvm_scalar.hpp"
 #include "anupravaha/navier_stokes.hpp"
 #include "anupravaha/multiphysics.hpp"
@@ -398,6 +399,101 @@ void test_3d_hybrid_wedge_hex_gcl_wlsq_and_mms() {
               << ", WLSQ3D_err=" << max_grad_err << ", p_3D=" << order3d << ")\n";
 }
 
+void test_unstructured_amg_pcg_iteration_reduction() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(40, 40, 1.0, 1.0, 0.12);
+    int nc = static_cast<int>(mesh.cells.size());
+    CSRBuilder bld(nc);
+    std::vector<double> rhs(nc, 0.0);
+    for (int f = 0; f < static_cast<int>(mesh.faces.size()); ++f) {
+        const auto& face = mesh.faces[f];
+        int P = face.owner;
+        if (!face.is_boundary) {
+            int N = face.neighbor;
+            double g = face.E_mag / std::max(face.dist_PN, 1e-12);
+            bld.add(P, P, g);
+            bld.add(N, N, g);
+            bld.add(P, N, -g);
+            bld.add(N, P, -g);
+        } else {
+            double g = face.E_mag / std::max(face.dist_PN, 1e-12);
+            bld.add(P, P, g);
+        }
+    }
+    for (int c = 0; c < nc; ++c) {
+        rhs[c] = mesh.cells[c].volume *
+                 std::sin(2.0 * M_PI * mesh.cells[c].centroid.x) *
+                 std::sin(2.0 * M_PI * mesh.cells[c].centroid.y);
+    }
+    CSRMatrix A = bld.finalize();
+
+    std::vector<double> x_jac(nc, 0.0), x_amg(nc, 0.0);
+    LinearSolveStats st_jac = solve_pcg(A, rhs, x_jac, 1e-10, 800, pool);
+    UnstructuredAMG amg = UnstructuredAMG::build(A);
+    LinearSolveStats st_amg = solve_pcg_amg(A, amg, rhs, x_amg, 1e-10, 800, pool);
+
+    ASSERT_TRUE(st_jac.converged && st_amg.converged,
+                "Both Jacobi-PCG and AMG-PCG must converge on skewed unstructured Poisson matrix");
+    ASSERT_TRUE(st_amg.iterations * 2 < st_jac.iterations,
+                "Two-level Galerkin Aggregation AMG-PCG must cut unstructured iterations by > 2x");
+    double diff = 0.0;
+    for (int i = 0; i < nc; ++i) diff = std::max(diff, std::fabs(x_jac[i] - x_amg[i]));
+    ASSERT_TRUE(diff < 1e-8, "AMG-PCG solution must match Jacobi-PCG solution");
+    std::cout << "[PASS] test_unstructured_amg_pcg_iteration_reduction (cells=" << nc
+              << ", coarse_aggs=" << amg.n_coarse << ", Jacobi_iters=" << st_jac.iterations
+              << " -> AMG_iters=" << st_amg.iterations << ")\n";
+}
+
+void test_discrete_adjoint_matches_dual_autodiff_to_machine_precision() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(16, 16, 1.0, 1.0, 0.12);
+    double gamma0 = 0.25;
+    DiffFVMResult fwd_ad = solve_differentiable_thermal_fvm(mesh, gamma0);
+    DiscreteAdjointResult adj = solve_unstructured_discrete_adjoint(mesh, gamma0, pool);
+
+    double j_err = std::fabs(fwd_ad.objective_J - adj.objective_J);
+    double sens_rel_err = std::fabs(fwd_ad.dJ_dgamma - adj.dJ_dgamma_global) /
+                          std::max(std::fabs(fwd_ad.dJ_dgamma), 1e-12);
+    ASSERT_TRUE(j_err < 1e-11 && sens_rel_err < 1e-10,
+                "Unstructured Discrete Adjoint total sensitivity must match Dual<double> AD to < 1e-10");
+    std::cout << "[PASS] test_discrete_adjoint_matches_dual_autodiff_to_machine_precision (dJ_AD="
+              << fwd_ad.dJ_dgamma << ", dJ_Adj=" << adj.dJ_dgamma_global
+              << ", rel_err=" << sens_rel_err << ")\n";
+}
+
+void test_arm64_neon_simd_ellpack_spmv_parity() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(32, 32, 1.0, 1.0, 0.10);
+    int nc = static_cast<int>(mesh.cells.size());
+    CSRBuilder bld(nc);
+    std::vector<double> x(nc, 0.0);
+    for (int c = 0; c < nc; ++c) {
+        bld.add(c, c, 4.2);
+        x[c] = std::cos(0.13 * c) + 0.5;
+    }
+    for (const auto& f : mesh.faces) {
+        if (!f.is_boundary) {
+            bld.add(f.owner, f.neighbor, -0.85);
+            bld.add(f.neighbor, f.owner, -0.75);
+        }
+    }
+    CSRMatrix csr = bld.finalize();
+    ELLPACKMatrix ell = ELLPACKMatrix::from_csr(csr);
+    std::vector<double> y_csr(nc, 0.0), y_simd(nc, 0.0);
+    csr.spmv(x, y_csr, pool);
+    ell.spmv_simd(x, y_simd, pool);
+
+    double max_diff = 0.0;
+    for (int i = 0; i < nc; ++i) max_diff = std::max(max_diff, std::fabs(y_csr[i] - y_simd[i]));
+    ASSERT_TRUE(max_diff < 1e-14,
+                "ARM64 NEON float64x2_t FMA SIMD ELLPACK SpMV must match CSR SpMV to machine precision");
+    std::cout << "[PASS] test_arm64_neon_simd_ellpack_spmv_parity (cells=" << nc
+              << ", padded_width=" << ell.max_nnz_per_row << ", max_diff=" << max_diff << ")\n";
+}
+
 }  // namespace
 
 int main() {
@@ -415,6 +511,9 @@ int main() {
     test_dual_autodiff_differentiable_unstructured_fvm_sensitivity();
     test_venkatakrishnan_muscl_compressible_sod_shock_tube();
     test_3d_hybrid_wedge_hex_gcl_wlsq_and_mms();
-    std::cout << "All Cycle-1..7 2D+3D MIT-Grade C++20 TDD tests passed!\n";
+    test_unstructured_amg_pcg_iteration_reduction();
+    test_discrete_adjoint_matches_dual_autodiff_to_machine_precision();
+    test_arm64_neon_simd_ellpack_spmv_parity();
+    std::cout << "All Cycle-1..8 (17/17) 2D+3D+AMG+Adjoint+SIMD MIT-Grade C++20 TDD tests passed!\n";
     return 0;
 }

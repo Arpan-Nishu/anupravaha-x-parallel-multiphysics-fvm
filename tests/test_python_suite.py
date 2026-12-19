@@ -1,6 +1,8 @@
 import csv
 import hashlib
 import os
+import sys
+import zipfile
 import fitz  # PyMuPDF
 import pytest
 
@@ -142,16 +144,39 @@ def test_compiled_technical_dossier_pdf_rigor():
         assert hashlib.md5(f1.read()).hexdigest() == hashlib.md5(f2.read()).hexdigest()
 
 
-def test_50_repo_ecosystem_presentation_and_web_studio():
+def test_100_repo_ecosystem_c_api_docx_presentation_and_web_studio():
     repos_dir = os.path.join(ROOT, "github_repos")
     assert os.path.isdir(repos_dir)
     sub_repos = sorted([d for d in os.listdir(repos_dir) if d.startswith("anupravaha-")])
-    assert len(sub_repos) == 49, f"Expected 49 sub-repos (+1 root = 50), got {len(sub_repos)}"
+    assert len(sub_repos) == 99, f"Expected 99 sub-repos (+1 root = 100), got {len(sub_repos)}"
     for slug in sub_repos:
         csv_p = os.path.join(repos_dir, slug, "results", "benchmark_metrics.csv")
         tag_p = os.path.join(repos_dir, slug, ".git", "refs", "tags", "v1.0.0")
         assert os.path.isfile(csv_p), f"Missing benchmark CSV in {slug}"
         assert os.path.isfile(tag_p), f"Missing git v1.0.0 tag in {slug}"
+
+    # Verify zero-copy Python ctypes C-ABI bindings to compiled libanupravaha.dylib
+    py_pkg = os.path.join(ROOT, "python")
+    if py_pkg not in sys.path:
+        sys.path.insert(0, py_pkg)
+    import anupravaha_py as ap
+    st2d = ap.analyze_hybrid_2d(20, 20, 0.12, 4)
+    assert st2d["max_gcl_residual"] < 1e-13 and st2d["linear_wlsq_error"] < 1e-13
+    assert st2d["compression_ratio"] > 10.0
+    adj = ap.compute_discrete_adjoint_numpy(12, 12, 0.10, 0.25)
+    assert abs(float(adj["cell_sensitivities"].sum()) - adj["dJ_dgamma_global"]) < 1e-12
+
+    # Verify editable 14pt Royal Academic DOCX MD5 parity & zero #000000 in OOXML
+    docx_src = os.path.join(ROOT, "report", "AnuPravaha_X_Parallel_Multiphysics_Dossier.docx")
+    docx_root = os.path.join(ROOT, "AnuPravaha_X_Parallel_Multiphysics_Dossier.docx")
+    assert os.path.isfile(docx_src) and os.path.isfile(docx_root)
+    with open(docx_src, "rb") as f1, open(docx_root, "rb") as f2:
+        assert hashlib.md5(f1.read()).hexdigest() == hashlib.md5(f2.read()).hexdigest()
+    with zipfile.ZipFile(docx_root, "r") as zf:
+        for name in zf.namelist():
+            if name.endswith(".xml"):
+                xml_txt = zf.read(name).decode("utf-8")
+                assert "000000" not in xml_txt, f"Pure black 000000 found in DOCX {name}"
 
     pptx_src = os.path.join(ROOT, "presentation", "AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx")
     pptx_root = os.path.join(ROOT, "AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx")
@@ -164,4 +189,4 @@ def test_50_repo_ecosystem_presentation_and_web_studio():
     with open(web_html, "r", encoding="utf-8") as f:
         html_txt = f.read()
     assert "#000000" not in html_txt.lower(), "Pure black #000000 forbidden in Web Studio HTML"
-    assert "anupravaha-49-awesome-unstructured-multiphysics-cfd" in html_txt
+    assert "anupravaha-99-master-100-repo-exascale-cfd-audit-hub" in html_txt

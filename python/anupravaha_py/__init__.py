@@ -1,0 +1,127 @@
+"""
+Zero-Copy Python `ctypes` Bindings to the Compiled C++20 `libanupravaha` Engine.
+Bridges Python SciML (`FNO-2D`, `PINNs`, `MeshGraphNets`, `Adjoint`) directly to
+native C++20 2D/3D Hybrid Unstructured Mesh, RCM, WLSQ, and Discrete Adjoint kernels.
+"""
+
+import ctypes
+import os
+import numpy as np
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_ROOT = os.path.abspath(os.path.join(_HERE, "..", ".."))
+_DYLIB = os.path.join(_ROOT, "lib", "libanupravaha.dylib")
+_SO = os.path.join(_ROOT, "lib", "libanupravaha.so")
+_LIB_PATH = _DYLIB if os.path.exists(_DYLIB) else _SO
+
+
+class AnuMesh2DStats(ctypes.Structure):
+    _fields_ = [
+        ("num_cells", ctypes.c_int),
+        ("num_faces", ctypes.c_int),
+        ("original_bandwidth", ctypes.c_int),
+        ("rcm_bandwidth", ctypes.c_int),
+        ("compression_ratio", ctypes.c_double),
+        ("max_gcl_residual", ctypes.c_double),
+        ("linear_wlsq_error", ctypes.c_double),
+    ]
+
+
+class AnuMesh3DStats(ctypes.Structure):
+    _fields_ = [
+        ("num_cells", ctypes.c_int),
+        ("num_wedges", ctypes.c_int),
+        ("num_hexes", ctypes.c_int),
+        ("max_gcl3d_residual", ctypes.c_double),
+        ("linear_wlsq3d_error", ctypes.c_double),
+        ("mms_l2_error", ctypes.c_double),
+    ]
+
+
+def _load_lib():
+    lib = ctypes.CDLL(_LIB_PATH)
+    lib.anu_analyze_hybrid_2d.argtypes = [
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_double,
+        ctypes.c_int,
+    ]
+    lib.anu_analyze_hybrid_2d.restype = AnuMesh2DStats
+
+    lib.anu_solve_hybrid_3d_mms.argtypes = [
+        ctypes.c_int,
+        ctypes.c_double,
+        ctypes.c_int,
+    ]
+    lib.anu_solve_hybrid_3d_mms.restype = AnuMesh3DStats
+
+    lib.anu_discrete_adjoint_sensitivities.argtypes = [
+        ctypes.c_int,
+        ctypes.c_int,
+        ctypes.c_double,
+        ctypes.c_double,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_int,
+    ]
+    lib.anu_discrete_adjoint_sensitivities.restype = ctypes.c_int
+    return lib
+
+
+def analyze_hybrid_2d(nx=24, ny=24, skew_amp=0.12, num_threads=4):
+    lib = _load_lib()
+    s = lib.anu_analyze_hybrid_2d(nx, ny, skew_amp, num_threads)
+    return {
+        "num_cells": s.num_cells,
+        "num_faces": s.num_faces,
+        "original_bandwidth": s.original_bandwidth,
+        "rcm_bandwidth": s.rcm_bandwidth,
+        "compression_ratio": s.compression_ratio,
+        "max_gcl_residual": s.max_gcl_residual,
+        "linear_wlsq_error": s.linear_wlsq_error,
+    }
+
+
+def solve_hybrid_3d_mms(n_sub=8, skew_amp=0.10, num_threads=4):
+    lib = _load_lib()
+    s = lib.anu_solve_hybrid_3d_mms(n_sub, skew_amp, num_threads)
+    return {
+        "num_cells": s.num_cells,
+        "num_wedges": s.num_wedges,
+        "num_hexes": s.num_hexes,
+        "max_gcl3d_residual": s.max_gcl3d_residual,
+        "linear_wlsq3d_error": s.linear_wlsq3d_error,
+        "mms_l2_error": s.mms_l2_error,
+    }
+
+
+def compute_discrete_adjoint_numpy(nx=16, ny=16, skew_amp=0.12, gamma_val=0.25):
+    lib = _load_lib()
+    max_cells = nx * ny * 3
+    temp_buf = np.zeros(max_cells, dtype=np.float64)
+    sens_buf = np.zeros(max_cells, dtype=np.float64)
+    obj = ctypes.c_double(0.0)
+    tot_sens = ctypes.c_double(0.0)
+
+    nc = lib.anu_discrete_adjoint_sensitivities(
+        nx,
+        ny,
+        skew_amp,
+        gamma_val,
+        ctypes.byref(obj),
+        ctypes.byref(tot_sens),
+        temp_buf.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+        sens_buf.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+        max_cells,
+    )
+    if nc <= 0:
+        raise RuntimeError(f"Buffer too small, required {-nc} cells")
+    return {
+        "num_cells": nc,
+        "objective_J": float(obj.value),
+        "dJ_dgamma_global": float(tot_sens.value),
+        "temperature": temp_buf[:nc].copy(),
+        "cell_sensitivities": sens_buf[:nc].copy(),
+    }

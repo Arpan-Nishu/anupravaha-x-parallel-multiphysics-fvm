@@ -1,0 +1,44 @@
+#pragma once
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// C-ABI Shared-Library Interface (`libanupravaha.dylib` / `libanupravaha.so`)
+// Enables Zero-Copy Python NumPy `ctypes` & Julia/Fortran SciML Interoperability
+
+typedef struct {
+    int num_cells;
+    int num_faces;
+    int original_bandwidth;
+    int rcm_bandwidth;
+    double compression_ratio;
+    double max_gcl_residual;
+    double linear_wlsq_error;
+} AnuMesh2DStats;
+
+typedef struct {
+    int num_cells;
+    int num_wedges;
+    int num_hexes;
+    double max_gcl3d_residual;
+    double linear_wlsq3d_error;
+    double mms_l2_error;
+} AnuMesh3DStats;
+
+// 1. Analyze 2D skewed hybrid unstructured Tri+Quad mesh, GCL, WLSQ & RCM ordering
+AnuMesh2DStats anu_analyze_hybrid_2d(int nx, int ny, double skew_amp, int num_threads);
+
+// 2. Analyze 3D skewed hybrid unstructured Wedge+Hexahedron mesh, 3D GCL, 3D WLSQ & 3D MMS
+AnuMesh3DStats anu_solve_hybrid_3d_mms(int n_sub, double skew_amp, int num_threads);
+
+// 3. Compute exact unstructured Discrete Adjoint cell sensitivities into caller NumPy buffer
+//    `out_sensitivities` and `out_temperature` must have length >= num_cells of build_hybrid_box(nx, ny)
+int anu_discrete_adjoint_sensitivities(int nx, int ny, double skew_amp, double gamma_val,
+                                       double* out_objective, double* out_total_dJ_dgamma,
+                                       double* out_temperature, double* out_sensitivities,
+                                       int max_buffer_len);
+
+#ifdef __cplusplus
+}
+#endif

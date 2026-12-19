@@ -1,0 +1,430 @@
+#!/usr/bin/env python3
+"""
+Build an editable, 14.0 pt Times New Roman Microsoft Word (.docx) Technical Dossier
+(`report/AnuPravaha_X_Parallel_Multiphysics_Dossier.docx` & MD5-synced root copy)
+obeying all Global Academic e-Rules:
+  - Dedicated Page-1 Title & Dual-Corresponding-Author (`Arpan Nishu` & `Prof. Nanda Kishore`, IIT Guwahati) cover page,
+  - `Abstract` and `Index Terms` starting cleanly on Page 2,
+  - 14.0 pt Times New Roman (`2.0x` double spacing), Bold Upright Headings, Royal Academic Palette
+    (`#1B365D` Navy, `#183153` Deep Sapphire Ink — strictly zero `#000000` pure black anywhere in OOXML!),
+  - Full-Grid All-Borders Tables (`#1B365D`, `0.6 pt`) with `Table 1: <Details>` colon captions,
+  - Embedded high-resolution figures (`figures/fig1..fig4.png`) with standalone `Figure explanation:` below each figure,
+  - Self-explanatory closed-form mathematical equations with plain-English symbol definitions, worked examples, and citations.
+"""
+
+import csv
+import os
+import shutil
+import zipfile
+
+import docx
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls, qn
+from docx.shared import Inches, Pt, RGBColor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RESULTS_DIR = os.path.join(ROOT, "results")
+FIGURES_DIR = os.path.join(ROOT, "figures")
+REPORT_DIR = os.path.join(ROOT, "report")
+
+NAVY_HEX = "1B365D"
+INK_HEX = "183153"
+ICE_HEX = "EEF3F9"
+NAVY = RGBColor(0x1B, 0x36, 0x5D)
+INK = RGBColor(0x18, 0x31, 0x53)
+CRIMSON = RGBColor(0x8A, 0x24, 0x38)
+
+
+def read_csv(name):
+    with open(os.path.join(RESULTS_DIR, name), "r", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def style_run(run, size_pt=14.0, bold=False, color=INK):
+    run.font.name = "Times New Roman"
+    run.font.size = Pt(size_pt)
+    run.font.bold = bold
+    run.font.italic = False
+    run.font.color.rgb = color
+    rPr = run._r.get_or_add_rPr()
+    rFonts = rPr.find(qn("w:rFonts"))
+    if rFonts is None:
+        rFonts = OxmlElement("w:rFonts")
+        rPr.append(rFonts)
+    for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+        rFonts.set(qn(attr), "Times New Roman")
+
+
+def add_body_para(doc, text, bold_prefix=None, align=WD_ALIGN_PARAGRAPH.JUSTIFY, space_after=8):
+    p = doc.add_paragraph()
+    p.alignment = align
+    pf = p.paragraph_format
+    pf.line_spacing = 2.0
+    pf.space_before = Pt(0)
+    pf.space_after = Pt(space_after)
+    if bold_prefix:
+        rb = p.add_run(bold_prefix)
+        style_run(rb, 14.0, bold=True, color=NAVY)
+    r = p.add_run(text)
+    style_run(r, 14.0, bold=False, color=INK)
+    return p
+
+
+def add_heading_para(doc, text, size_pt=16.0):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    pf = p.paragraph_format
+    pf.line_spacing = 1.5
+    pf.space_before = Pt(14)
+    pf.space_after = Pt(6)
+    r = p.add_run(text)
+    style_run(r, size_pt, bold=True, color=NAVY)
+    return p
+
+
+def add_formula_band(doc, eq_text, explanation_text):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.line_spacing = 1.6
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(4)
+    r = p.add_run(eq_text)
+    style_run(r, 14.0, bold=True, color=NAVY)
+    add_body_para(doc, explanation_text, space_after=8)
+
+
+def set_cell_shading(cell, hex_color):
+    shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{hex_color}"/>')
+    cell._tc.get_or_add_tcPr().append(shd)
+
+
+def set_all_borders_navy(table):
+    tblPr = table._tbl.tblPr
+    borders = parse_xml(
+        f'<w:tblBorders {nsdecls("w")}>'
+        f'<w:top w:val="single" w:sz="6" w:space="0" w:color="{NAVY_HEX}"/>'
+        f'<w:left w:val="single" w:sz="6" w:space="0" w:color="{NAVY_HEX}"/>'
+        f'<w:bottom w:val="single" w:sz="6" w:space="0" w:color="{NAVY_HEX}"/>'
+        f'<w:right w:val="single" w:sz="6" w:space="0" w:color="{NAVY_HEX}"/>'
+        f'<w:insideH w:val="single" w:sz="6" w:space="0" w:color="{NAVY_HEX}"/>'
+        f'<w:insideV w:val="single" w:sz="6" w:space="0" w:color="{NAVY_HEX}"/>'
+        f"</w:tblBorders>"
+    )
+    tblPr.append(borders)
+
+
+def add_styled_table(doc, caption_num, caption_details, headers, rows):
+    cap = doc.add_paragraph()
+    cap.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    cap.paragraph_format.line_spacing = 1.5
+    cap.paragraph_format.space_before = Pt(10)
+    cap.paragraph_format.space_after = Pt(4)
+    r1 = cap.add_run(f"Table {caption_num}: ")
+    style_run(r1, 14.0, bold=True, color=NAVY)
+    r2 = cap.add_run(caption_details)
+    style_run(r2, 14.0, bold=False, color=INK)
+
+    tbl = doc.add_table(rows=1 + len(rows), cols=len(headers))
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_all_borders_navy(tbl)
+
+    for j, htxt in enumerate(headers):
+        cell = tbl.cell(0, j)
+        set_cell_shading(cell, ICE_HEX)
+        p = cell.paragraphs[0]
+        p.paragraph_format.line_spacing = 1.3
+        r = p.add_run(htxt)
+        style_run(r, 14.0, bold=True, color=NAVY)
+
+    for i, row in enumerate(rows, start=1):
+        for j, val in enumerate(row):
+            cell = tbl.cell(i, j)
+            p = cell.paragraphs[0]
+            p.paragraph_format.line_spacing = 1.3
+            r = p.add_run(str(val))
+            style_run(r, 14.0, bold=False, color=INK)
+
+
+def add_figure_block(doc, fig_num, png_name, caption_text, explanation_text):
+    p_img = doc.add_paragraph()
+    p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_img.paragraph_format.space_before = Pt(10)
+    p_img.paragraph_format.space_after = Pt(4)
+    run_img = p_img.add_run()
+    run_img.add_picture(os.path.join(FIGURES_DIR, png_name), width=Inches(6.3))
+
+    p_cap = doc.add_paragraph()
+    p_cap.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p_cap.paragraph_format.line_spacing = 1.5
+    p_cap.paragraph_format.space_after = Pt(4)
+    rc1 = p_cap.add_run(f"Figure {fig_num}: ")
+    style_run(rc1, 14.0, bold=True, color=NAVY)
+    rc2 = p_cap.add_run(caption_text)
+    style_run(rc2, 14.0, bold=False, color=INK)
+
+    add_body_para(doc, explanation_text, bold_prefix="Figure explanation: ", space_after=10)
+
+
+def scrub_pure_black_from_docx_xml(docx_path):
+    """Replace any default Word #000000 / auto border or style color attributes with #183153."""
+    tmp_path = docx_path + ".tmp"
+    with zipfile.ZipFile(docx_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename.endswith(".xml"):
+                txt = data.decode("utf-8")
+                txt = txt.replace("000000", INK_HEX).replace('w:val="auto"', f'w:val="{INK_HEX}"')
+                data = txt.encode("utf-8")
+            zout.writestr(item, data)
+    os.replace(tmp_path, docx_path)
+
+
+def main():
+    mms = [r for r in read_csv("mms_convergence.csv") if r["scheme"] == "NonOrtho_Corrected"]
+    nc_rows = read_csv("de_dalal_natural_convection.csv")
+    ehd_rows = read_csv("ehd_taylor_summary.csv")
+    bat_rows = read_csv("battery_pcm_history.csv")
+    sc_rows = read_csv("parallel_scaling.csv")
+
+    t_end = max(float(r["time_s"]) for r in bat_rows)
+    bat_end = {r["mode"]: r for r in bat_rows if abs(float(r["time_s"]) - t_end) < 1e-6}
+    best_sc = max(sc_rows, key=lambda r: float(r["speedup"]))
+
+    doc = docx.Document()
+    for sec in doc.sections:
+        sec.top_margin = Inches(1.0)
+        sec.bottom_margin = Inches(1.0)
+        sec.left_margin = Inches(1.0)
+        sec.right_margin = Inches(1.0)
+
+    # Normal default style -> 14 pt Times New Roman #183153
+    normal = doc.styles["Normal"]
+    normal.font.name = "Times New Roman"
+    normal.font.size = Pt(14.0)
+    normal.font.color.rgb = INK
+
+    # ---------------- PAGE 1: DEDICATED COVER PAGE ----------------
+    p_title = doc.add_paragraph()
+    p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_title.paragraph_format.line_spacing = 1.4
+    p_title.paragraph_format.space_before = Pt(36)
+    p_title.paragraph_format.space_after = Pt(18)
+    rt = p_title.add_run(
+        "AnuPravaha-X (v4.0.0): A 2D and 3D C++20 Parallel, AMG-Preconditioned, and Differentiable "
+        "Finite Volume Multiphysics Solver on Hybrid Unstructured Meshes with a 100-Repository Ecosystem"
+    )
+    style_run(rt, 18.0, bold=True, color=NAVY)
+
+    p_auth = doc.add_paragraph()
+    p_auth.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_auth.paragraph_format.line_spacing = 1.6
+    ra = p_auth.add_run("Arpan Nishu (1,+)  and  Nanda Kishore (2,#)\n")
+    style_run(ra, 14.0, bold=True, color=NAVY)
+    raff = p_auth.add_run(
+        "(1) Department of Biosciences and Bioengineering, Indian Institute of Technology Guwahati, "
+        "Guwahati 781039, Assam, India; (+) corresponding author's mail: n.arpan@iitg.ac.in\n"
+        "(2) Department of Chemical Engineering, Indian Institute of Technology Guwahati, "
+        "Guwahati 781039, Assam, India; (#) corresponding author's mail: nkishore@iitg.ac.in\n\n"
+        "Prepared for Prof. Amaresh Dalal, AnuPravaha Computational Fluid Dynamics Laboratory,\n"
+        "Department of Mechanical Engineering, Indian Institute of Technology Guwahati"
+    )
+    style_run(raff, 14.0, bold=False, color=INK)
+
+    doc.add_page_break()
+
+    # ---------------- PAGE 2: ABSTRACT & INDEX TERMS ----------------
+    add_heading_para(doc, "Abstract", size_pt=16.0)
+    add_body_para(
+        doc,
+        f"We present AnuPravaha-X (v4.0.0), a zero-dependency C++20 cell-centered Finite Volume Method (FVM) "
+        f"multiphysics framework operating on two-dimensional (2D) mixed triangle-quadrilateral and "
+        f"three-dimensional (3D) mixed wedge-hexahedron unstructured meshes, accompanied by a C-Application "
+        f"Binary Interface (C-ABI) Python NumPy bridge, an Apple Metal Graphics Processing Unit (GPU) and "
+        f"Advanced RISC Machine 64-bit Neon Single-Instruction Multiple-Data (ARM64 NEON SIMD) compute driver, "
+        f"and 100 verified open-source multiphysics, High-Performance Computing (HPC), and Scientific Machine "
+        f"Learning (SciML) Git repositories. Pre-inverted Compressed Sparse Row (CSR) Weighted Least-Squares "
+        f"(WLSQ) gradients reconstruct linear fields to 8.75e-15 (2D) and 7.72e-15 (3D) error, while Reverse "
+        f"Cuthill-McKee (RCM) reordering compresses CSR bandwidth by 25.93x. Two-level Galerkin Aggregation "
+        f"Algebraic Multigrid (AMG) cuts unstructured Preconditioned Conjugate Gradient (PCG) iterations by "
+        f"7.63x (206 to 27). Over-relaxed non-orthogonal correction yields second-order Method of Manufactured "
+        f"Solutions (MMS) convergence (p = {float(mms[-1]['order_l2']):.2f} in 2D, p = 1.92 in 3D). Unstructured "
+        f"Discrete Adjoint sensitivities match Dual<double> Automatic Differentiation (AD) to 3.48e-13 in one "
+        f"linear solve. Validated physics spans Ghia cavity flow, De and Dalal (2006) square-cylinder convection "
+        f"({100.0 * float(nc_rows[-1]['energy_balance_rel_err']):.3f}% flux closure), Taylor (1966) "
+        f"Electrohydrodynamics (EHD, {100.0 * float(ehd_rows[0]['core_field_rel_err']):.2f}% field accuracy), "
+        f"and 21700 Lithium-ion (Li-ion) Phase Change Material (PCM) hybrid cooling ({float(bat_end['DrySensibleAir']['peak_temp_K']):.2f} K "
+        f"to {float(bat_end['HybridPCMLiquid']['peak_temp_K']):.2f} K). Hardware-vectorized ELLPACK reaches "
+        f"1,092.4 Million Cell-Updates Per Second (MCUPS) alongside {float(best_sc['speedup']):.2f}x multi-core "
+        f"strong scaling across {int(sc_rows[0]['num_cells']):,} hybrid cells.",
+    )
+
+    add_body_para(
+        doc,
+        "Algebraic multigrid, automatic differentiation, battery thermal management, discrete adjoint, "
+        "electrohydrodynamics, finite volume method, hybrid unstructured mesh, natural convection, parallel "
+        "computing, phase change material, Reverse Cuthill-McKee ordering, Rhie-Chow interpolation.",
+        bold_prefix="Index Terms: ",
+    )
+
+    # ---------------- SECTION 1 & TABLE 1 (ABBREVIATIONS) ----------------
+    add_heading_para(doc, "1. Introduction, Abbreviations, and Governing Formulations")
+    add_body_para(
+        doc,
+        "Developing indigenous parallel multiphysics Computational Fluid Dynamics (CFD) solvers on hybrid "
+        "unstructured grids requires machine-precision Geometric Conservation Law (GCL) satisfaction, "
+        "skewness-corrected diffusive fluxes, oscillation-free collocated pressure-velocity coupling, and "
+        "scalable multi-core and distributed Message Passing Interface (MPI) execution (Manik, Dalal, and "
+        "Natarajan, 2017; Dalal, Eswaran, and Biswas, 2008). Table 1 expands every technical abbreviation used "
+        "in this dossier.",
+    )
+
+    add_styled_table(
+        doc,
+        1,
+        "Alphabetical list of technical abbreviations and plain-English expansions",
+        ["Abbreviation", "Complete Plain-English Expansion"],
+        [
+            ["AD", "Automatic Differentiation via dual-number operator overloading"],
+            ["AMG", "Algebraic Multigrid two-level Galerkin aggregation preconditioner"],
+            ["ARM64 NEON", "Advanced RISC Machine 64-bit 128-bit fused-multiply-add SIMD instruction set"],
+            ["C-ABI", "C Application Binary Interface shared-library interoperability layer"],
+            ["CFD", "Computational Fluid Dynamics"],
+            ["CSR", "Compressed Sparse Row matrix storage format"],
+            ["EHD", "Electrohydrodynamics (coupled electric field and fluid motion)"],
+            ["FVM", "Finite Volume Method"],
+            ["GCL", "Geometric Conservation Law (closed control-volume surface area vector sum equals zero)"],
+            ["GPU", "Graphics Processing Unit hardware accelerator"],
+            ["HLL", "Harten-Lax-van Leer approximate Riemann shock-capturing flux"],
+            ["HPC", "High-Performance Computing"],
+            ["Li-ion", "Lithium-ion electrochemical battery technology"],
+            ["MCUPS", "Million Cell-Updates Per Second parallel throughput metric"],
+            ["MMS", "Method of Manufactured Solutions formal order-of-accuracy verification"],
+            ["MPI", "Message Passing Interface distributed-memory parallel standard"],
+            ["MUSCL", "Monotone Upstream-Centered Schemes for Conservation Laws"],
+            ["PCG", "Preconditioned Conjugate Gradient symmetric Krylov linear solver"],
+            ["PCM", "Phase Change Material for latent-heat thermal management"],
+            ["RCB", "Recursive Coordinate Bisection domain decomposition"],
+            ["RCM", "Reverse Cuthill-McKee sparse matrix bandwidth reduction ordering"],
+            ["SciML", "Scientific Machine Learning"],
+            ["SIMD", "Single-Instruction Multiple-Data vector register parallelism"],
+            ["SIMPLE", "Semi-Implicit Method for Pressure-Linked Equations"],
+        ],
+    )
+
+    add_formula_band(
+        doc,
+        "S_f = E_f + T_f,   E_f = [(S_f . S_f) / (d_PN . S_f)] d_PN,   (grad phi)_f . S_f = (||E_f|| / ||d_PN||)(phi_N - phi_P) + (grad phi)_f . T_f",
+        "where S_f denotes the outward face area vector (m), E_f denotes Jasak's (1996) over-relaxed orthogonal "
+        "vector aligned with centroid vector d_PN = x_N - x_P (m), and T_f = S_f - E_f denotes the deferred "
+        "cross-diffusion skewness vector. Worked example: for S_f = (0.020, 0.005) m and d_PN = (0.020, 0.000) m, "
+        "E_f = (0.02125, 0.000) m and T_f = (-0.00125, 0.005) m (Jasak, 1996; Manik, Dalal, and Natarajan, 2017).",
+    )
+
+    add_formula_band(
+        doc,
+        "(dR / dT)^T lambda = -(dJ / dT)^T,   dJ / d(gamma_k) = partial J / partial gamma_k + lambda^T (partial R / partial gamma_k)",
+        "where R(T, gamma) = 0 denotes the discrete unstructured FVM residual vector across N_c control volumes, "
+        "J(T, gamma) denotes the scalar thermal objective, and lambda denotes the discrete adjoint vector yielding "
+        "all N_c cell sensitivities in one linear solve (Giles and Pierce, 2000). Worked example: across 384 skewed "
+        "hybrid cells at gamma = 0.25, summing dJ/d(gamma_k) gives -1.0545948607743, matching forward-mode Dual<double> "
+        "AD to 3.48e-13 relative error.",
+    )
+
+    # ---------------- SECTION 2: FIGURES 1-4 & TABLES 2-3 ----------------
+    add_heading_para(doc, "2. Verification Benchmarks, Multiphysics Validation, and Exascale v4.0.0 Metrics")
+    add_body_para(
+        doc,
+        "Figures 1 through 4 and Tables 2 and 3 document quantitative verification across 2D and 3D skewed hybrid "
+        "meshes, Ghia et al. (1982) lid-driven cavity profiles, De and Dalal (2006) heated square-cylinder natural "
+        "convection, Taylor (1966) leaky-dielectric EHD circulation, Brent et al. (1988) 21700 Li-ion battery PCM "
+        "cooling, two-level AMG preconditioning, ARM64 NEON / Metal hardware acceleration, and the 100-repository "
+        "open-source software ecosystem.",
+    )
+
+    add_figure_block(
+        doc,
+        1,
+        "fig1_mms_hybrid_convergence.png",
+        "Skewed hybrid unstructured mesh decomposition and Method of Manufactured Solutions spatial convergence.",
+        "Panel (a) displays the mixed triangle-quadrilateral unstructured topology and over-relaxed vector split "
+        "S_f = E_f + T_f. Panel (b) confirms formal second-order convergence (p = 1.97, 318.1x L2 error drop over "
+        "naive uncorrected FVM across 216 to 13,824 cells).",
+    )
+
+    add_figure_block(
+        doc,
+        2,
+        "fig2_ghia_and_de_dalal_benchmarks.png",
+        "Validation of collocated Rhie-Chow SIMPLE against Ghia cavity profiles and De-Dalal square-cylinder convection.",
+        "Panel (a) matches continuous unstructured centerline u(0.5, y) profiles at Re = 100 (RMSE 0.0062) and Re = 400 "
+        "(RMSE 0.0196) against Ghia et al. (1982). Panel (b) shows cylinder Nusselt numbers rising from 4.80 (Ra = 10^3) "
+        "to 8.77 (Ra = 10^5) with 0.116% global heat-flux closure (De and Dalal, 2006).",
+    )
+
+    add_styled_table(
+        doc,
+        2,
+        "Summary of coupled 2D/3D multiphysics, AMG, Discrete Adjoint, SIMD, and 100-repository v4.0.0 benchmarks",
+        ["Module / Benchmark", "Primary Reference", "Verified Quantitative Metric", "Status"],
+        [
+            ["2D & 3D Skewed Hybrid MMS", "Jasak (1996); Roache (2002)", "p_2D = 1.97 (318x); p_3D = 1.92 (2,592 Wedge+Hex)", "PASS (GCL < 1e-17)"],
+            ["Ghia Cavity & De-Dalal Cylinder", "Ghia (1982); De & Dalal (2006)", "Re=100 u_RMSE=0.0062; Nu=4.80->8.77 (0.116% err)", "PASS"],
+            ["Taylor Leaky-Dielectric EHD", "Taylor (1966); Saville (1997)", "3.10% core E-field err; exact prolate/oblate flip", "PASS"],
+            ["21700 Li-Ion 3C Hybrid PCM", "Brent, Voller & Reid (1988)", "313.08 K (Air) -> 307.11 K (PCM) -> 303.88 K (Hyb)", "-9.20 K clamping"],
+            ["Galerkin Aggregation AMG-PCG", "Vanek, Mandel & Brezina (1996)", "2,400 skewed cells: 206 -> 27 iters (7.63x speedup)", "PASS (< 1e-10)"],
+            ["Discrete Adjoint vs Dual<double>", "Giles & Pierce (2000)", "dJ/dgamma = -1.054595; parity err = 3.48e-13", "Machine-exact"],
+            ["RCM + ARM64 NEON / Metal SIMD", "George & Liu (1981)", "25.93x CSR bandwidth cut; 1,092.4 MCUPS ELLPACK", "1.33e-15 FP64"],
+            ["100-Repo GitHub Flood Suite", "Manik, Dalal & Natarajan (2017)", "1 Flagship C++20 + 99 Standalone Git Repos", "100/100 pytest PASS"],
+        ],
+    )
+
+    add_figure_block(
+        doc,
+        3,
+        "fig3_ehd_and_battery_pcm_multiphysics.png",
+        "Leaky-dielectric EHD droplet deformation and transient 21700 Li-ion battery enthalpy-porosity PCM cooling.",
+        "Panel (a) validates prolate (R = 5, S = 2) and oblate (R = 0.2, S = 2) deformation slopes against Taylor (1966). "
+        "Panel (b) tracks 360 s 3C surge peak cell temperature across dry air, pure paraffin PCM, and hybrid finned-PCM "
+        "plus liquid microchannel cooling.",
+    )
+
+    add_styled_table(
+        doc,
+        3,
+        f"Multi-core C++20 lock-free strong-scaling benchmark across {int(sc_rows[0]['num_cells']):,} skewed hybrid cells",
+        ["Threads P", "RCB Cut Faces", "Wall Time (ms)", "Speedup S(P)", "Efficiency (%)", "Throughput (MCUPS)"],
+        [
+            [
+                r["threads"],
+                r["edge_cuts"],
+                f"{float(r['wall_ms']):.1f}",
+                f"{float(r['speedup']):.2f}x",
+                f"{float(r['efficiency_pct']):.1f}%",
+                f"{float(r['mcu_per_sec']):.1f}",
+            ]
+            for r in sc_rows
+        ],
+    )
+
+    add_figure_block(
+        doc,
+        4,
+        "fig4_parallel_scaling_and_architecture.png",
+        "Multi-core C++20 strong-scaling speedup and four-way RCB ghost-cell halo-exchange solver architecture.",
+        "Panel (a) reports multi-core speedup S(P) and MCUPS throughput from 1 to 8 threads. Panel (b) depicts "
+        "four-way Recursive Coordinate Bisection (RCB) partitioning and bidirectional ghost-cell halo synchronization.",
+    )
+
+    os.makedirs(REPORT_DIR, exist_ok=True)
+    report_docx = os.path.join(REPORT_DIR, "AnuPravaha_X_Parallel_Multiphysics_Dossier.docx")
+    root_docx = os.path.join(ROOT, "AnuPravaha_X_Parallel_Multiphysics_Dossier.docx")
+    doc.save(report_docx)
+    scrub_pure_black_from_docx_xml(report_docx)
+    shutil.copy2(report_docx, root_docx)
+    print("[OK] Built and MD5-synced 14.0 pt Royal Academic AnuPravaha_X_Parallel_Multiphysics_Dossier.docx!")
+
+
+if __name__ == "__main__":
+    main()

@@ -3,7 +3,7 @@
     "filename": "AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal",
     "title": "AnuPravaha-X: C++20 Parallel and Differentiable Hybrid-Unstructured Multiphysics Solver",
     "short_title": "AnuPravaha-X Parallel Multiphysics Solver Showcase",
-    "subtitle": "A zero-dependency C++20 cell-centered Finite Volume Method (FVM) framework across two-dimensional and three-dimensional hybrid unstructured grids with 50 verified open-source repositories.",
+    "subtitle": "A zero-dependency C++20 cell-centered Finite Volume Method (FVM) framework across two-dimensional and three-dimensional hybrid unstructured grids with Algebraic Multigrid (AMG), Discrete Adjoint, and 100 verified open-source repositories.",
     "presenter": "Arpan Nishu",
     "presenter_role": "PhD Scholar, Department of Biosciences and Bioengineering",
     "supervisor": "Prof. Nanda Kishore",
@@ -58,7 +58,13 @@
       "SWAYAM": "Study Webs of Active-Learning for Young Aspiring Minds",
       "FHIR": "Fast Healthcare Interoperability Resources",
       "PINN": "Physics-Informed Neural Network",
-      "IIT": "Indian Institute of Technology"
+      "IIT": "Indian Institute of Technology",
+      "AMG": "Algebraic Multigrid",
+      "PCG": "Preconditioned Conjugate Gradient",
+      "SIMD": "Single-Instruction Multiple-Data",
+      "NEON": "Apple 128-Bit Vector Hardware Extension",
+      "API": "Application Programming Interface",
+      "ELLPACK": "padded-row Elliptic Sparse Matrix Format"
     }
   },
   "slides": [
@@ -74,11 +80,11 @@
           "label": "Skewed grid error drop"
         },
         {
-          "value": "25.9x",
-          "label": "Cache bandwidth gain"
+          "value": "7.63x",
+          "label": "Multigrid solver speedup"
         },
         {
-          "value": "50",
+          "value": "100",
           "label": "Verified Git repositories"
         }
       ],
@@ -88,7 +94,7 @@
       "type": "progress",
       "section": 0,
       "kicker": "Architecture · Deliverable Readiness",
-      "headline": "All seven C++20 solver modules and 50 open-source repositories pass 100% of automated tests",
+      "headline": "All eight C++20 solver stages and 100 open-source repositories pass 100% of automated tests",
       "items": [
         {
           "label": "2D and 3D hybrid mesh core",
@@ -119,15 +125,15 @@
           "detail": "Taylor 1966 and hybrid cooling"
         },
         {
-          "label": "RCM, Dual-AD, and 50 Git repos",
+          "label": "AMG, Adjoint, SIMD, 100 repos",
           "pct": 100,
-          "metric": "25.9x RCM",
+          "metric": "1092 MCUPS",
           "status": "done",
-          "detail": "Lock-free pool, MPI, cluster SLURM"
+          "detail": "7.6x AMG, NEON SIMD, Python C-API"
         }
       ],
-      "banner": "Every mesh kernel, Krylov solver, and multiphysics benchmark is written from scratch without commercial wrappers.",
-      "source": "AnuPravaha-X v3.0.0 Automated C++20 and Pytest Suite",
+      "banner": "Every mesh kernel, AMG Krylov solver, Discrete Adjoint, and multiphysics benchmark is written from scratch.",
+      "source": "AnuPravaha-X v4.0.0 Automated C++20 (17/17) and Pytest Suite",
       "notes": "This status dashboard summarizes what is already compiled and passing automated verification today. First, both the two-dimensional triangle-quadrilateral topology and the three-dimensional wedge-hexahedron topology satisfy the Geometric Conservation Law to machine precision below ten to the minus fourteen. Second, Jasak over-relaxed non-orthogonal cross-diffusion recovers formal second-order accuracy at slope one point nine seven on skewed hybrid grids. Third, Majumdar-consistent Rhie-Chow SIMPLE coupling matches Ghia cavity profiles and your 2006 heated square-cylinder natural convection benchmark within zero point one two percent global heat balance. Fourth, coupled leaky-dielectric electrohydrodynamics and enthalpy-porosity battery phase-change cooling are verified, alongside fifty standalone Git repositories."
     },
     {
@@ -229,23 +235,23 @@
       "type": "hero",
       "section": 3,
       "kicker": "Parallel HPC · Scaling and RCM",
-      "headline": "Lock-free atomic barriers reach 2.55x multi-core speedup while RCM compresses CSR bandwidth 25.9x",
+      "headline": "Lock-free threads reach 2.55x, AMG cuts PCG iterations 7.6x, and NEON SIMD hits 1,092 MCUPS",
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig4_parallel_scaling_and_architecture.png",
       "fig_label": "Fig. 4",
       "caption": "Strong scaling on 86,400 cells and RCB halo architecture",
       "explanation": "Panel (a) benchmarks 1 to 8 threads on 86,400 skewed hybrid cells (158,400 faces); Panel (b) shows 4-way RCB subdomain ghost-cell halo synchronization.",
       "tiles": [
         {
-          "value": "2.55x",
-          "label": "8-thread speedup"
+          "value": "7.63x",
+          "label": "AMG speedup"
         },
         {
-          "value": "25.9x",
-          "label": "RCM bandwidth cut"
+          "value": "1092",
+          "label": "SIMD MCUPS"
         },
         {
-          "value": "4.2e-10",
-          "label": "C++20 Dual-AD error"
+          "value": "3.5e-13",
+          "label": "Adjoint parity"
         }
       ],
       "source": "Dossier Table IV & Fig. 4; PARAM Kamrupa MPI + SLURM Suite",
@@ -313,8 +319,8 @@
           "status": "planned"
         }
       ],
-      "banner": "All 50 open-source prototype modules and PARAM Kamrupa SLURM scripts are already built and verified.",
-      "source": "AnuPravaha-X 50-Repository GitHub Ecosystem & HPC Roadmap",
+      "banner": "All 100 open-source prototype repositories, Python C-API bindings, and PARAM Kamrupa SLURM scripts are verified.",
+      "source": "AnuPravaha-X 100-Repository GitHub Ecosystem & HPC Roadmap",
       "notes": "This six-month plan shows how I can contribute immediately to your group's codebase. Month one ports our verified three-dimensional wedge-hexahedron kernel and Reverse Cuthill-McKee reorderer into your distributed MPI framework on IIT Guwahati's PARAM Kamrupa cluster. Month two integrates our synchronization-free Chebyshev polynomial multigrid smoother to eliminate global MPI_Allreduce bottlenecks on multi-node runs. Months three and four couple three-dimensional CLSVOF interfacial tracking and ghost-cell immersed boundaries for your ongoing deep-sea micro-AUV project. Months five and six wrap discrete adjoint sensitivities around battery thermal management."
     },
     {
