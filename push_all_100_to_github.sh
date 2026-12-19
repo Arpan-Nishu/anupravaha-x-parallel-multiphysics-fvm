@@ -28,6 +28,10 @@ publish_repo() {
     (
         cd "$repo_dir"
         if git remote get-url origin >/dev/null 2>&1; then
+            if [[ "$(git rev-parse HEAD 2>/dev/null || true)" == "$(git rev-parse origin/main 2>/dev/null || true)" ]] && [[ -n "$(git rev-parse origin/main 2>/dev/null || true)" ]]; then
+                echo "  -> Already up to date on GitHub (${slug})."
+                return 0
+            fi
             git push -u origin main --tags
             return 0
         fi
