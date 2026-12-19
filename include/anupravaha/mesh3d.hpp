@@ -100,7 +100,6 @@ public:
         const std::string& filepath,
         const std::vector<std::pair<std::string, std::vector<double>>>& scalar_fields) const;
 
-private:
     void finalize_3d_topology_and_wlsq();
 };
 

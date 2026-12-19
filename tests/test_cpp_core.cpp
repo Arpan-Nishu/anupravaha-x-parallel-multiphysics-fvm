@@ -13,6 +13,7 @@
 #include "anupravaha/amg_adjoint.hpp"
 #include "anupravaha/fvm_scalar.hpp"
 #include "anupravaha/gmsh_io_3d_flow.hpp"
+#include "anupravaha/krylov_piso_cht.hpp"
 #include "anupravaha/navier_stokes.hpp"
 #include "anupravaha/multiphysics.hpp"
 #include "anupravaha/mit_frontier.hpp"
@@ -543,6 +544,116 @@ void test_3d_hybrid_wedge_hex_rhie_chow_simple_cavity() {
               << ", max_div=" << res.max_mass_imbalance << ")\n";
 }
 
+void test_ilu0_gmres_high_peclet_unstructured_acceleration() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(28, 28, 1.0, 1.0, 0.10);
+    const int nc = static_cast<int>(mesh.cells.size());
+    CSRBuilder bld(nc);
+    std::vector<double> rhs(static_cast<size_t>(nc), 0.0);
+    const Vec2 vel{5.5, -3.8};
+    const double gamma = 0.035;
+
+    for (const auto& f : mesh.faces) {
+        double mf = dot(vel, f.area_vec);
+        double df = gamma * f.E_mag / std::max(f.dist_PN, 1e-12);
+        if (!f.is_boundary) {
+            int P = f.owner, N = f.neighbor;
+            double fp = std::max(mf, 0.0), fn = std::max(-mf, 0.0);
+            bld.add(P, P, df + fp);
+            bld.add(P, N, -(df + fn));
+            bld.add(N, N, df + fn);
+            bld.add(N, P, -(df + fp));
+        } else {
+            int P = f.owner;
+            bld.add(P, P, df + std::max(mf, 0.0));
+            double tb = (f.bc_tag == BCTag::Left || f.bc_tag == BCTag::Top) ? 1.0 : 0.0;
+            rhs[static_cast<size_t>(P)] += (df + std::max(-mf, 0.0)) * tb;
+        }
+    }
+    CSRMatrix A = bld.finalize();
+    CSR_ILU0 ilu0(A);
+
+    std::vector<double> x_jac(static_cast<size_t>(nc), 0.0);
+    std::vector<double> x_ilu(static_cast<size_t>(nc), 0.0);
+    GMRESStats st_jac = solve_gmres(A, rhs, x_jac, 25, 1e-10, 400, nullptr, pool);
+    GMRESStats st_ilu = solve_gmres(A, rhs, x_ilu, 25, 1e-10, 400, &ilu0, pool);
+
+    ASSERT_TRUE(st_jac.converged && st_ilu.converged, "Both Jacobi-GMRES and ILU0-GMRES must converge");
+    ASSERT_TRUE(st_ilu.iterations * 2 < st_jac.iterations,
+                "ILU(0)-GMRES(25) must reduce unstructured high-Peclet iterations by >2x over Jacobi-GMRES");
+    double max_diff = 0.0;
+    for (int i = 0; i < nc; ++i) {
+        max_diff = std::max(max_diff, std::fabs(x_jac[static_cast<size_t>(i)] - x_ilu[static_cast<size_t>(i)]));
+    }
+    ASSERT_TRUE(max_diff < 1e-8, "ILU(0)-GMRES must converge to identical high-Peclet field");
+    std::cout << "[PASS] test_ilu0_gmres_high_peclet_unstructured_acceleration (cells=" << nc
+              << ", Jacobi_GMRES=" << st_jac.iterations << " -> ILU0_GMRES=" << st_ilu.iterations
+              << ", speedup=" << static_cast<double>(st_jac.iterations) / st_ilu.iterations << "x)\n";
+}
+
+void test_unsteady_piso_taylor_green_vortex_decay() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(24, 24, 1.0, 1.0, 0.06);
+    UnsteadyPISOResult res = solve_unsteady_piso_taylor_green(
+        mesh, 0.02, 0.005, 40, pool, "results/piso_taylor_green_unsteady.vtk");
+    ASSERT_TRUE(res.ke_rel_error < 0.035 && res.velocity_l2_error < 0.035,
+                "2-stage Unsteady PISO must match analytical Taylor-Green viscous kinetic-energy decay");
+    ASSERT_TRUE(res.max_mass_divergence < 1e-11,
+                "2-stage Unsteady PISO must enforce discrete divergence-free fluxes at every time step");
+    std::cout << "[PASS] test_unsteady_piso_taylor_green_vortex_decay (steps=" << res.num_steps
+              << ", KE_sim=" << res.ke_final_sim << ", KE_exact=" << res.ke_final_exact
+              << ", KE_rel_err=" << res.ke_rel_error << ", max_div=" << res.max_mass_divergence << ")\n";
+}
+
+void test_conjugate_heat_transfer_harmonic_interface_fvm() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(24, 24, 1.0, 1.0, 0.0);
+    // 1. Stagnant 2-layer composite slab (k_solid = 10, k_fluid = 1): exact T_int = 390.90909 K
+    CHTResult st_cond = solve_conjugate_heat_transfer_fvm(mesh, 10.0, 1.0, 0.0, pool, "");
+    ASSERT_NEAR(st_cond.interface_temp_mean, st_cond.interface_temp_exact_1d, 0.35,
+                "Harmonic CHT interface conductance must reproduce exact composite-slab interface temperature");
+    ASSERT_TRUE(st_cond.flux_conservation_rel_err < 1e-8,
+                "Monolithic CHT must conserve heat flux across the solid-fluid interface");
+
+    // 2. Flowing coolant channel (u_max = 1.5): convective heat extraction lowers interface T and raises Q
+    CHTResult st_flow = solve_conjugate_heat_transfer_fvm(
+        mesh, 10.0, 1.0, 1.5, pool, "results/cht_solid_fluid_coupled.vtk");
+    ASSERT_TRUE(st_flow.q_interface_s2f > st_cond.q_interface_s2f * 1.25 &&
+                    st_flow.interface_temp_mean < st_cond.interface_temp_mean - 1.5,
+                "Coolant advection must increase solid-to-fluid heat extraction and cool the solid interface");
+    ASSERT_TRUE(st_flow.flux_conservation_rel_err < 1e-7,
+                "Flowing CHT must strictly conserve global thermal energy (Q_hot = Q_interface = Q_cold + Q_outflow)");
+    std::cout << "[PASS] test_conjugate_heat_transfer_harmonic_interface_fvm (T_int_cond="
+              << st_cond.interface_temp_mean << " vs exact=" << st_cond.interface_temp_exact_1d
+              << ", Q_cond=" << st_cond.q_interface_s2f << " -> Q_flow=" << st_flow.q_interface_s2f
+              << ", flux_err=" << st_flow.flux_conservation_rel_err << ")\n";
+}
+
+void test_3d_gmsh_msh2_wedge_hex_cad_roundtrip() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh3D orig = HybridMesh3D::build_hybrid_box_3d(6, 6, 6, 1.0, 1.0, 1.0, 0.08);
+    std::string path3d = "results/sample_hybrid_3d_cad.msh";
+    export_gmsh_3d_msh2(orig, path3d);
+    HybridMesh3D loaded = import_gmsh_3d_msh2(path3d);
+
+    ASSERT_TRUE(loaded.cells.size() == orig.cells.size() &&
+                    loaded.num_wedges == orig.num_wedges && loaded.num_hexes == orig.num_hexes,
+                "3D Gmsh .msh CAD importer must preserve exact 3D Wedge and Hexahedron counts");
+    ASSERT_NEAR(loaded.total_volume(), orig.total_volume(), 1e-11,
+                "3D Gmsh .msh CAD importer must preserve total 3D polyhedral volume");
+    double gcl3 = loaded.max_gcl_residual();
+    double wlsq3 = loaded.verify_linear_wlsq_exactness(pool);
+    ASSERT_TRUE(gcl3 < 1e-14 && wlsq3 < 1e-13,
+                "Imported 3D Gmsh Wedge+Hex mesh must satisfy 3D GCL and 3D WLSQ linear exactness");
+    std::cout << "[PASS] test_3d_gmsh_msh2_wedge_hex_cad_roundtrip (3D_cells=" << loaded.cells.size()
+              << ", wedges=" << loaded.num_wedges << ", hexes=" << loaded.num_hexes
+              << ", max_GCL3D=" << gcl3 << ", WLSQ3D_err=" << wlsq3 << ")\n";
+}
+
 }  // namespace
 
 int main() {
@@ -565,6 +676,10 @@ int main() {
     test_arm64_neon_simd_ellpack_spmv_parity();
     test_gmsh_msh2_cad_roundtrip_hybrid_import();
     test_3d_hybrid_wedge_hex_rhie_chow_simple_cavity();
-    std::cout << "All Cycle-1..10 (19/19) 2D+3D+Gmsh+3D-SIMPLE+AMG+Adjoint+SIMD C++20 TDD tests passed!\n";
+    test_ilu0_gmres_high_peclet_unstructured_acceleration();
+    test_unsteady_piso_taylor_green_vortex_decay();
+    test_conjugate_heat_transfer_harmonic_interface_fvm();
+    test_3d_gmsh_msh2_wedge_hex_cad_roundtrip();
+    std::cout << "All Cycle-1..11 (23/23) 2D+3D+Gmsh3D+3D-SIMPLE+ILU0-GMRES+PISO+CHT+AMG+Adjoint+SIMD C++20 TDD tests passed!\n";
     return 0;
 }

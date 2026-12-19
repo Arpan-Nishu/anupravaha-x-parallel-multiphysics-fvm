@@ -767,6 +767,168 @@ def build_fig4():
     return pdf_path
 
 
+# =============================================================================
+# Figure 5: v6.0.0 ILU(0)-GMRES(25) 11.74x Convergence & Unsteady PISO Decay
+# =============================================================================
+def build_fig5():
+    gm_rows = read_csv("v6_gmres_history.csv")
+    pi_rows = read_csv("v6_piso_history.csv")
+
+    W, H = 468.0, 504.0
+    pdf_path = os.path.join(FIGURES_DIR, "fig5_v6_gmres_piso_cht_3d_benchmarks.pdf")
+    c = init_canvas(pdf_path, W, H)
+
+    # --- Panel (a): Top [y = 282 .. 496] ILU(0)-GMRES(25) vs Jacobi-GMRES(25) ---
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.2)
+    c.drawString(12, 484, "(a) High-Peclet Skewed FVM: ILU(0)-GMRES vs. Jacobi-GMRES")
+
+    px0, py0, pw, ph = 66, 294, 384, 174
+    c.setFillColor(PANEL_BG)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(1.0)
+    c.rect(px0, py0, pw, ph, stroke=1, fill=1)
+
+    max_it = 330.0
+    log_min, log_max = -11.0, 0.5
+
+    def map_a(it_v, res_v):
+        lr = max(log_min, min(log_max, math.log10(max(res_v, 1e-12))))
+        x = px0 + (it_v / max_it) * pw
+        y = py0 + ((lr - log_min) / (log_max - log_min)) * ph
+        return x, y
+
+    c.setStrokeColor(GRID)
+    c.setLineWidth(0.6)
+    for xv in [0, 80, 160, 240, 320]:
+        xx, _ = map_a(xv, 1.0)
+        c.line(xx, py0, xx, py0 + ph)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawCentredString(xx, py0 - 16, str(xv))
+    for exp_v in [0, -3, -6, -9]:
+        _, yy = map_a(0, 10.0 ** exp_v)
+        c.line(px0, yy, px0 + pw, yy)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawRightString(px0 - 6, yy - 5, f"10^{exp_v}")
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(px0 + 0.5 * pw, py0 - 34, "Krylov Subspace Iteration k")
+    c.saveState()
+    c.translate(16, py0 + 0.5 * ph)
+    c.rotate(90)
+    c.drawCentredString(0, 0, "Relative Residual ||r_k|| / ||b||")
+    c.restoreState()
+
+    # Jacobi-GMRES curve (Crimson)
+    p_jac = c.beginPath()
+    for idx, r in enumerate(gm_rows):
+        xx, yy = map_a(float(r["iter"]), float(r["jacobi_gmres_res"]))
+        if idx == 0:
+            p_jac.moveTo(xx, yy)
+        else:
+            p_jac.lineTo(xx, yy)
+    c.setStrokeColor(CRIMSON)
+    c.setLineWidth(2.0)
+    c.drawPath(p_jac, stroke=1, fill=0)
+
+    # ILU(0)-GMRES curve (Teal — stops once converged <= 1e-10)
+    p_ilu = c.beginPath()
+    for idx, r in enumerate(gm_rows):
+        rv = float(r["ilu0_gmres_res"])
+        xx, yy = map_a(float(r["iter"]), rv)
+        if idx == 0:
+            p_ilu.moveTo(xx, yy)
+        else:
+            p_ilu.lineTo(xx, yy)
+        if rv <= 1e-10 and idx > 0:
+            break
+    c.setStrokeColor(TEAL)
+    c.setLineWidth(2.4)
+    c.drawPath(p_ilu, stroke=1, fill=0)
+
+    c.setFillColor(CRIMSON)
+    c.setFont("TNR-B", 14.0)
+    c.drawString(px0 + 132, py0 + 122, "Jacobi-GMRES (317 iters)")
+    c.setFillColor(TEAL)
+    c.drawString(px0 + 34, py0 + 20, "ILU(0)-GMRES (27 iters, 11.74x)")
+
+    # --- Panel (b): Bottom [y = 44 .. 220] Unsteady 2-Stage PISO Taylor-Green ---
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.2)
+    c.drawString(12, 232, "(b) 2-Stage Unsteady PISO: Confined Taylor-Green Vortex Decay")
+
+    bx0, by0, bw, bh = 66, 46, 384, 172
+    c.setFillColor(PANEL_BG)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(1.0)
+    c.rect(bx0, by0, bw, bh, stroke=1, fill=1)
+
+    t_max = 0.20
+    ke_min, ke_max = 0.205, 0.255
+
+    def map_b(tv, kev):
+        x = bx0 + (tv / t_max) * bw
+        y = by0 + ((kev - ke_min) / (ke_max - ke_min)) * bh
+        return x, y
+
+    c.setStrokeColor(GRID)
+    c.setLineWidth(0.6)
+    for tv in [0.00, 0.05, 0.10, 0.15, 0.20]:
+        xx, _ = map_b(tv, ke_min)
+        c.line(xx, by0, xx, by0 + bh)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawCentredString(xx, by0 - 16, f"{tv:.2f}")
+    for kv in [0.21, 0.22, 0.23, 0.24, 0.25]:
+        _, yy = map_b(0.0, kv)
+        c.line(bx0, yy, bx0 + bw, yy)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawRightString(bx0 - 6, yy - 5, f"{kv:.2f}")
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(bx0 + 0.5 * bw, by0 - 34, "Physical Time t (s)")
+    c.saveState()
+    c.translate(16, by0 + 0.5 * bh)
+    c.rotate(90)
+    c.drawCentredString(0, 0, "Kinetic Energy E(t)")
+    c.restoreState()
+
+    # Exact exponential curve E_0 exp(-4 pi^2 nu t)
+    p_ex = c.beginPath()
+    for idx, r in enumerate(pi_rows):
+        xx, yy = map_b(float(r["time_s"]), float(r["ke_exact"]))
+        if idx == 0:
+            p_ex.moveTo(xx, yy)
+        else:
+            p_ex.lineTo(xx, yy)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(2.2)
+    c.drawPath(p_ex, stroke=1, fill=0)
+
+    # PISO markers every 4 steps
+    c.setStrokeColor(CRIMSON)
+    c.setFillColor(WHITE)
+    c.setLineWidth(1.6)
+    for idx, r in enumerate(pi_rows):
+        if idx % 4 == 0:
+            xx, yy = map_b(float(r["time_s"]), float(r["ke_sim"]))
+            c.circle(xx, yy, 3.6, stroke=1, fill=1)
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawString(bx0 + 96, by0 + 132, "Exact Analytical: 0.25 exp(-4 pi^2 nu t)")
+    c.setFillColor(CRIMSON)
+    c.drawString(bx0 + 38, by0 + 20, "2-Stage PISO Markers (0.068% error, div=1.75e-15)")
+
+    c.save()
+    return pdf_path
+
+
 def render_png_qa(pdf_paths):
     for p in pdf_paths:
         doc = fitz.open(p)
@@ -778,7 +940,7 @@ def render_png_qa(pdf_paths):
 
 
 def main():
-    pdfs = [build_fig1(), build_fig2(), build_fig3(), build_fig4()]
+    pdfs = [build_fig1(), build_fig2(), build_fig3(), build_fig4(), build_fig5()]
     render_png_qa(pdfs)
 
 

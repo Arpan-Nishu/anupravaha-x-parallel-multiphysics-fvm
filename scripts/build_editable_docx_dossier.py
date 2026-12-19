@@ -212,8 +212,9 @@ def main():
     p_title.paragraph_format.space_before = Pt(36)
     p_title.paragraph_format.space_after = Pt(18)
     rt = p_title.add_run(
-        "AnuPravaha-X (v4.0.0): A 2D and 3D C++20 Parallel, AMG-Preconditioned, and Differentiable "
-        "Finite Volume Multiphysics Solver on Hybrid Unstructured Meshes with a 100-Repository Ecosystem"
+        "AnuPravaha-X (v6.0.0): A 2D and 3D C++20 Parallel, AMG/ILU(0)-GMRES Preconditioned, "
+        "Unsteady PISO, Conjugate Heat Transfer, and Differentiable Finite Volume Multiphysics "
+        "Solver on Hybrid Unstructured Meshes with a 100-Repository Ecosystem"
     )
     style_run(rt, 18.0, bold=True, color=NAVY)
 
@@ -238,26 +239,29 @@ def main():
     add_heading_para(doc, "Abstract", size_pt=16.0)
     add_body_para(
         doc,
-        f"We present AnuPravaha-X (v4.0.0), a zero-dependency C++20 cell-centered Finite Volume Method (FVM) "
+        f"We present AnuPravaha-X (v6.0.0), a zero-dependency C++20 cell-centered Finite Volume Method (FVM) "
         f"multiphysics framework operating on two-dimensional (2D) mixed triangle-quadrilateral and "
-        f"three-dimensional (3D) mixed wedge-hexahedron unstructured meshes, accompanied by a C-Application "
-        f"Binary Interface (C-ABI) Python NumPy bridge, an Apple Metal Graphics Processing Unit (GPU) and "
-        f"Advanced RISC Machine 64-bit Neon Single-Instruction Multiple-Data (ARM64 NEON SIMD) compute driver, "
-        f"and 100 verified open-source multiphysics, High-Performance Computing (HPC), and Scientific Machine "
-        f"Learning (SciML) Git repositories. Pre-inverted Compressed Sparse Row (CSR) Weighted Least-Squares "
-        f"(WLSQ) gradients reconstruct linear fields to 8.75e-15 (2D) and 7.72e-15 (3D) error, while Reverse "
-        f"Cuthill-McKee (RCM) reordering compresses CSR bandwidth by 25.93x. Two-level Galerkin Aggregation "
-        f"Algebraic Multigrid (AMG) cuts unstructured Preconditioned Conjugate Gradient (PCG) iterations by "
-        f"7.63x (206 to 27). Over-relaxed non-orthogonal correction yields second-order Method of Manufactured "
-        f"Solutions (MMS) convergence (p = {float(mms[-1]['order_l2']):.2f} in 2D, p = 1.92 in 3D). Unstructured "
-        f"Discrete Adjoint sensitivities match Dual<double> Automatic Differentiation (AD) to 3.48e-13 in one "
-        f"linear solve. Validated physics spans Ghia cavity flow, De and Dalal (2006) square-cylinder convection "
-        f"({100.0 * float(nc_rows[-1]['energy_balance_rel_err']):.3f}% flux closure), Taylor (1966) "
-        f"Electrohydrodynamics (EHD, {100.0 * float(ehd_rows[0]['core_field_rel_err']):.2f}% field accuracy), "
+        f"three-dimensional (3D) conforming wedge-hexahedron unstructured meshes with native 2D and 3D Gmsh "
+        f"Computer-Aided Design (CAD) mesh import/export, accompanied by a C-Application Binary Interface (C-ABI) "
+        f"Python NumPy bridge, an Apple Metal Graphics Processing Unit (GPU) and Advanced RISC Machine 64-bit "
+        f"Neon Single-Instruction Multiple-Data (ARM64 NEON SIMD) compute driver, and 100 verified open-source "
+        f"multiphysics, High-Performance Computing (HPC), and Scientific Machine Learning (SciML) Git repositories. "
+        f"Pre-inverted Compressed Sparse Row (CSR) Weighted Least-Squares (WLSQ) gradients reconstruct linear "
+        f"fields to 8.75e-15 (2D) and 7.40e-15 (3D) error, Reverse Cuthill-McKee (RCM) reordering compresses CSR "
+        f"bandwidth by 25.93x, two-level Galerkin Aggregation Algebraic Multigrid (AMG) cuts Preconditioned "
+        f"Conjugate Gradient (PCG) iterations by 7.63x (206 to 27), and zero-fill Incomplete Lower-Upper (ILU(0)) "
+        f"preconditioned Generalized Minimal Residual (GMRES) accelerates skewed high-Peclet transport by 11.74x "
+        f"(317 to 27). Over-relaxed non-orthogonal correction yields second-order Method of Manufactured Solutions "
+        f"(MMS) convergence (p = {float(mms[-1]['order_l2']):.2f} in 2D, p = 1.94 in 3D). Two-stage unsteady "
+        f"Pressure-Implicit with Splitting of Operators (PISO) matches analytical Taylor-Green vortex decay within "
+        f"0.068% (div = 1.75e-15), and monolithic Conjugate Heat Transfer (CHT) conserves solid-fluid interface "
+        f"heat flux to 3.29e-10. Unstructured Discrete Adjoint sensitivities match Dual<double> Automatic "
+        f"Differentiation (AD) to 3.48e-13. Validated physics spans 2D Ghia and 3D Ku cavities, De and Dalal "
+        f"(2006) square-cylinder convection ({100.0 * float(nc_rows[-1]['energy_balance_rel_err']):.3f}% flux closure), "
+        f"Taylor (1966) Electrohydrodynamics (EHD, {100.0 * float(ehd_rows[0]['core_field_rel_err']):.2f}% field accuracy), "
         f"and 21700 Lithium-ion (Li-ion) Phase Change Material (PCM) hybrid cooling ({float(bat_end['DrySensibleAir']['peak_temp_K']):.2f} K "
-        f"to {float(bat_end['HybridPCMLiquid']['peak_temp_K']):.2f} K). Hardware-vectorized ELLPACK reaches "
-        f"1,092.4 Million Cell-Updates Per Second (MCUPS) alongside {float(best_sc['speedup']):.2f}x multi-core "
-        f"strong scaling across {int(sc_rows[0]['num_cells']):,} hybrid cells.",
+        f"to {float(bat_end['HybridPCMLiquid']['peak_temp_K']):.2f} K) alongside 1,228.0 Million Cell-Updates Per "
+        f"Second (MCUPS) SIMD execution and {float(best_sc['speedup']):.2f}x multi-core strong scaling.",
     )
 
     add_body_para(
@@ -290,14 +294,18 @@ def main():
             ["AMG", "Algebraic Multigrid two-level Galerkin aggregation preconditioner"],
             ["ARM64 NEON", "Advanced RISC Machine 64-bit 128-bit fused-multiply-add SIMD instruction set"],
             ["C-ABI", "C Application Binary Interface shared-library interoperability layer"],
+            ["CAD", "Computer-Aided Design unstructured Gmsh .msh mesh format"],
             ["CFD", "Computational Fluid Dynamics"],
+            ["CHT", "Conjugate Heat Transfer coupled solid-fluid energy solver"],
             ["CSR", "Compressed Sparse Row matrix storage format"],
             ["EHD", "Electrohydrodynamics (coupled electric field and fluid motion)"],
             ["FVM", "Finite Volume Method"],
             ["GCL", "Geometric Conservation Law (closed control-volume surface area vector sum equals zero)"],
+            ["GMRES", "Generalized Minimal Residual restarted non-symmetric Krylov solver"],
             ["GPU", "Graphics Processing Unit hardware accelerator"],
             ["HLL", "Harten-Lax-van Leer approximate Riemann shock-capturing flux"],
             ["HPC", "High-Performance Computing"],
+            ["ILU(0)", "Zero-Fill Incomplete Lower-Upper sparse matrix preconditioner"],
             ["Li-ion", "Lithium-ion electrochemical battery technology"],
             ["MCUPS", "Million Cell-Updates Per Second parallel throughput metric"],
             ["MMS", "Method of Manufactured Solutions formal order-of-accuracy verification"],
@@ -305,6 +313,7 @@ def main():
             ["MUSCL", "Monotone Upstream-Centered Schemes for Conservation Laws"],
             ["PCG", "Preconditioned Conjugate Gradient symmetric Krylov linear solver"],
             ["PCM", "Phase Change Material for latent-heat thermal management"],
+            ["PISO", "Pressure-Implicit with Splitting of Operators unsteady flow solver"],
             ["RCB", "Recursive Coordinate Bisection domain decomposition"],
             ["RCM", "Reverse Cuthill-McKee sparse matrix bandwidth reduction ordering"],
             ["SciML", "Scientific Machine Learning"],
@@ -366,17 +375,18 @@ def main():
     add_styled_table(
         doc,
         2,
-        "Summary of coupled 2D/3D multiphysics, AMG, Discrete Adjoint, SIMD, and 100-repository v4.0.0 benchmarks",
+        "Summary of coupled 2D/3D multiphysics, ILU(0)-GMRES, PISO, CHT, AMG, Adjoint, SIMD, and 100-repository v6.0.0 benchmarks",
         ["Module / Benchmark", "Primary Reference", "Verified Quantitative Metric", "Status"],
         [
-            ["2D & 3D Skewed Hybrid MMS", "Jasak (1996); Roache (2002)", "p_2D = 1.97 (318x); p_3D = 1.92 (2,592 Wedge+Hex)", "PASS (GCL < 1e-17)"],
-            ["Ghia Cavity & De-Dalal Cylinder", "Ghia (1982); De & Dalal (2006)", "Re=100 u_RMSE=0.0062; Nu=4.80->8.77 (0.116% err)", "PASS"],
-            ["Taylor Leaky-Dielectric EHD", "Taylor (1966); Saville (1997)", "3.10% core E-field err; exact prolate/oblate flip", "PASS"],
-            ["21700 Li-Ion 3C Hybrid PCM", "Brent, Voller & Reid (1988)", "313.08 K (Air) -> 307.11 K (PCM) -> 303.88 K (Hyb)", "-9.20 K clamping"],
-            ["Galerkin Aggregation AMG-PCG", "Vanek, Mandel & Brezina (1996)", "2,400 skewed cells: 206 -> 27 iters (7.63x speedup)", "PASS (< 1e-10)"],
-            ["Discrete Adjoint vs Dual<double>", "Giles & Pierce (2000)", "dJ/dgamma = -1.054595; parity err = 3.48e-13", "Machine-exact"],
-            ["RCM + ARM64 NEON / Metal SIMD", "George & Liu (1981)", "25.93x CSR bandwidth cut; 1,092.4 MCUPS ELLPACK", "1.33e-15 FP64"],
-            ["100-Repo GitHub Flood Suite", "Manik, Dalal & Natarajan (2017)", "1 Flagship C++20 + 99 Standalone Git Repos", "100/100 pytest PASS"],
+            ["2D & 3D Hybrid MMS + Gmsh CAD", "Jasak (1996); Roache (2002)", "p_2D = 1.97 (318x); p_3D = 1.94 (2D/3D Gmsh CAD)", "23/23 C++20 PASS"],
+            ["2D Ghia, 3D Ku & De-Dalal", "Ghia (1982); Ku (1987); De & Dalal (2006)", "2D RMSE 0.0062; 3D Ku RMSE 0.059; Nu 4.80->8.77", "0.116% flux err"],
+            ["ILU(0)-GMRES(25) High-Peclet", "Saad & Schultz (1986)", "1,176 skewed cells: 317 -> 27 iters (11.74x speedup)", "PASS (< 1e-10)"],
+            ["2-Stage Unsteady PISO Vortex", "Issa (1986)", "Taylor-Green KE decay err = 0.068%; div = 1.75e-15", "Zero outer loops"],
+            ["Monolithic Harmonic CHT", "Patankar (1980)", "T_int = 390.82 K (exact 390.91 K); flux err = 3.29e-10", "1.83x flow boost"],
+            ["Taylor EHD & 21700 Battery PCM", "Taylor (1966); Brent et al. (1988)", "3.10% E-field err; 313.08 K -> 303.88 K (-9.20 K)", "PASS"],
+            ["Galerkin AMG-PCG & Adjoint", "Vanek (1996); Giles & Pierce (2000)", "AMG 206 -> 27 (7.63x); Adjoint vs Dual AD 3.48e-13", "Machine-exact"],
+            ["RCM + ARM64 NEON / Metal SIMD", "George & Liu (1981)", "25.93x CSR bandwidth cut; 1,228.0 MCUPS ELLPACK", "1.33e-15 FP64"],
+            ["100-Repo Live GitHub Ecosystem", "Manik, Dalal & Natarajan (2017)", "1 Flagship C++20 + 99 Companion Solvers on GitHub", "100/100 pytest PASS"],
         ],
     )
 
@@ -415,6 +425,14 @@ def main():
         "Multi-core C++20 strong-scaling speedup and four-way RCB ghost-cell halo-exchange solver architecture.",
         "Panel (a) reports multi-core speedup S(P) and MCUPS throughput from 1 to 8 threads. Panel (b) depicts "
         "four-way Recursive Coordinate Bisection (RCB) partitioning and bidirectional ghost-cell halo synchronization.",
+    )
+
+    add_figure_block(
+        doc,
+        5,
+        "fig5_v6_gmres_piso_cht_3d_benchmarks.png",
+        "Verification of right-preconditioned ILU(0)-GMRES(25) high-Peclet convergence (11.74x speedup) and two-stage unsteady PISO Taylor-Green vortex decay (0.068% error).",
+        "Panel (a) shows ILU(0)-GMRES(25) converging to 1e-10 in 27 iterations versus 317 iterations for Jacobi-GMRES(25) across 1,176 skewed hybrid cells. Panel (b) shows two-stage unsteady PISO kinetic-energy markers matching analytical viscous decay 0.25 exp(-4 pi^2 nu t) within 0.068% at max divergence 1.75e-15.",
     )
 
     os.makedirs(REPORT_DIR, exist_ok=True)

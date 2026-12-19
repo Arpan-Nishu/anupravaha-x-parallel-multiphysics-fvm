@@ -78,6 +78,8 @@ def test_parallel_scaling_and_vtk_unstructured_outputs():
         "battery_hybrid_pcm.vtk",
         "hybrid_3d_mms_field.vtk",
         "cavity_3d_re100_wedge_hex.vtk",
+        "piso_taylor_green_unsteady.vtk",
+        "cht_solid_fluid_coupled.vtk",
     ]:
         p = os.path.join(RESULTS_DIR, vtk_name)
         assert os.path.exists(p), f"Missing VTK output {vtk_name}"
@@ -85,11 +87,12 @@ def test_parallel_scaling_and_vtk_unstructured_outputs():
             head = f.read(512)
         assert "DATASET UNSTRUCTURED_GRID" in head
 
-    msh_p = os.path.join(RESULTS_DIR, "sample_hybrid_cad.msh")
-    assert os.path.isfile(msh_p), "Missing Gmsh .msh CAD export"
-    with open(msh_p, "r", encoding="utf-8") as f:
-        msh_head = f.read(256)
-    assert "$MeshFormat" in msh_head and "$Nodes" in msh_head
+    for msh_name in ["sample_hybrid_cad.msh", "sample_hybrid_3d_cad.msh"]:
+        msh_p = os.path.join(RESULTS_DIR, msh_name)
+        assert os.path.isfile(msh_p), f"Missing Gmsh .msh CAD export: {msh_name}"
+        with open(msh_p, "r", encoding="utf-8") as f:
+            msh_head = f.read(256)
+        assert "$MeshFormat" in msh_head and "$Nodes" in msh_head
 
 
 def test_publication_figures_geometry_typography_and_palette():
@@ -98,6 +101,7 @@ def test_publication_figures_geometry_typography_and_palette():
         "fig2_ghia_and_de_dalal_benchmarks.pdf",
         "fig3_ehd_and_battery_pcm_multiphysics.pdf",
         "fig4_parallel_scaling_and_architecture.pdf",
+        "fig5_v6_gmres_piso_cht_3d_benchmarks.pdf",
     ]
     for fname in expected_figs:
         fpath = os.path.join(FIGURES_DIR, fname)
@@ -172,6 +176,8 @@ def test_100_repo_ecosystem_c_api_docx_presentation_and_web_studio():
     assert st2d["compression_ratio"] > 10.0
     adj = ap.compute_discrete_adjoint_numpy(12, 12, 0.10, 0.25)
     assert abs(float(adj["cell_sensitivities"].sum()) - adj["dJ_dgamma_global"]) < 1e-12
+    v6 = ap.run_v6_frontier_benchmarks(False, 4)
+    assert v6["gmres_speedup"] > 5.0 and v6["piso_ke_rel_error"] < 0.01 and v6["cht_flux_rel_err"] < 1e-7
 
     # Verify editable 14pt Royal Academic DOCX MD5 parity & zero #000000 in OOXML
     docx_src = os.path.join(ROOT, "report", "AnuPravaha_X_Parallel_Multiphysics_Dossier.docx")

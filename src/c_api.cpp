@@ -4,11 +4,16 @@
 #include <cmath>
 
 #include "anupravaha/amg_adjoint.hpp"
+#include "anupravaha/gmsh_io_3d_flow.hpp"
 #include "anupravaha/gradient.hpp"
+#include "anupravaha/krylov_piso_cht.hpp"
 #include "anupravaha/mesh.hpp"
 #include "anupravaha/mesh3d.hpp"
 #include "anupravaha/mit_frontier.hpp"
 #include "anupravaha/parallel.hpp"
+
+#include <fstream>
+#include <iomanip>
 
 extern "C" {
 
@@ -88,6 +93,85 @@ int anu_discrete_adjoint_sensitivities(int nx, int ny, double skew_amp, double g
         if (out_sensitivities) out_sensitivities[i] = res.cell_sensitivities[static_cast<size_t>(i)];
     }
     return nc;
+}
+
+AnuV6FrontierStats anu_run_v6_frontier_benchmarks(int write_csvs, int num_threads) {
+    using namespace anupravaha;
+    ThreadPool pool(std::max(1, num_threads));
+
+    // 1. ILU(0)-GMRES(25) vs Jacobi-GMRES(25) on skewed high-Peclet unstructured mesh
+    HybridMesh m_pe = HybridMesh::build_hybrid_box(28, 28, 1.0, 1.0, 0.10);
+    const int nc_pe = static_cast<int>(m_pe.cells.size());
+    CSRBuilder bld(nc_pe);
+    std::vector<double> rhs(static_cast<size_t>(nc_pe), 0.0);
+    const Vec2 vel{5.5, -3.8};
+    const double gamma = 0.035;
+    for (const auto& f : m_pe.faces) {
+        double mf = dot(vel, f.area_vec);
+        double df = gamma * f.E_mag / std::max(f.dist_PN, 1e-12);
+        if (!f.is_boundary) {
+            int P = f.owner, N = f.neighbor;
+            double fp = std::max(mf, 0.0), fn = std::max(-mf, 0.0);
+            bld.add(P, P, df + fp);
+            bld.add(P, N, -(df + fn));
+            bld.add(N, N, df + fn);
+            bld.add(N, P, -(df + fp));
+        } else {
+            int P = f.owner;
+            bld.add(P, P, df + std::max(mf, 0.0));
+            double tb = (f.bc_tag == BCTag::Left || f.bc_tag == BCTag::Top) ? 1.0 : 0.0;
+            rhs[static_cast<size_t>(P)] += (df + std::max(-mf, 0.0)) * tb;
+        }
+    }
+    CSRMatrix A_pe = bld.finalize();
+    CSR_ILU0 ilu0(A_pe);
+    std::vector<double> x_jac(static_cast<size_t>(nc_pe), 0.0);
+    std::vector<double> x_ilu(static_cast<size_t>(nc_pe), 0.0);
+    GMRESStats st_jac = solve_gmres(A_pe, rhs, x_jac, 25, 1e-10, 400, nullptr, pool);
+    GMRESStats st_ilu = solve_gmres(A_pe, rhs, x_ilu, 25, 1e-10, 400, &ilu0, pool);
+
+    // 2. Unsteady 2-Stage PISO Taylor-Green Vortex
+    HybridMesh m_tg = HybridMesh::build_hybrid_box(24, 24, 1.0, 1.0, 0.06);
+    UnsteadyPISOResult piso = solve_unsteady_piso_taylor_green(m_tg, 0.02, 0.005, 40, pool, "");
+
+    // 3. Monolithic Harmonic CHT
+    HybridMesh m_cht = HybridMesh::build_hybrid_box(24, 24, 1.0, 1.0, 0.0);
+    CHTResult cht = solve_conjugate_heat_transfer_fvm(m_cht, 10.0, 1.0, 1.5, pool, "");
+
+    // 4. 3D Wedge+Hexahedron Rhie-Chow SIMPLE Cubic Cavity (Re = 100)
+    HybridMesh3D m3 = HybridMesh3D::build_hybrid_box_3d(10, 10, 10, 1.0, 1.0, 1.0, 0.03);
+    Cavity3DResult c3d = solve_3d_cavity_simple(m3, 100.0, 140, pool, "");
+
+    if (write_csvs != 0) {
+        std::ofstream fg("results/v6_gmres_history.csv");
+        fg << "iter,jacobi_gmres_res,ilu0_gmres_res\n" << std::setprecision(10);
+        size_t nmax = std::max(st_jac.residual_history.size(), st_ilu.residual_history.size());
+        for (size_t k = 0; k < nmax; ++k) {
+            double rj = (k < st_jac.residual_history.size()) ? st_jac.residual_history[k]
+                                                             : st_jac.residual_history.back();
+            double ri = (k < st_ilu.residual_history.size()) ? st_ilu.residual_history[k]
+                                                             : st_ilu.residual_history.back();
+            fg << k << "," << rj << "," << ri << "\n";
+        }
+
+        std::ofstream fp("results/v6_piso_history.csv");
+        fp << "step,time_s,ke_sim,ke_exact\n" << std::setprecision(10);
+        for (size_t k = 0; k < piso.time_history.size(); ++k) {
+            fp << k << "," << piso.time_history[k] << "," << piso.ke_sim_history[k] << ","
+               << piso.ke_exact_history[k] << "\n";
+        }
+    }
+
+    AnuV6FrontierStats out{};
+    out.gmres_jacobi_iters = st_jac.iterations;
+    out.gmres_ilu0_iters = st_ilu.iterations;
+    out.gmres_speedup = static_cast<double>(st_jac.iterations) / std::max(1, st_ilu.iterations);
+    out.piso_ke_rel_error = piso.ke_rel_error;
+    out.piso_max_div = piso.max_mass_divergence;
+    out.cht_interface_temp_K = cht.interface_temp_mean;
+    out.cht_flux_rel_err = cht.flux_conservation_rel_err;
+    out.cavity3d_ku_rmse = c3d.u_centerline_rmse_ku;
+    return out;
 }
 
 }  // extern "C"

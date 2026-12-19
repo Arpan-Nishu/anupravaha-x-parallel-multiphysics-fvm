@@ -39,6 +39,21 @@ int anu_discrete_adjoint_sensitivities(int nx, int ny, double skew_amp, double g
                                        double* out_temperature, double* out_sensitivities,
                                        int max_buffer_len);
 
+typedef struct {
+    int gmres_jacobi_iters;
+    int gmres_ilu0_iters;
+    double gmres_speedup;
+    double piso_ke_rel_error;
+    double piso_max_div;
+    double cht_interface_temp_K;
+    double cht_flux_rel_err;
+    double cavity3d_ku_rmse;
+} AnuV6FrontierStats;
+
+// 4. Run v6.0.0 ILU(0)-GMRES, Unsteady 2-Stage PISO, Monolithic CHT & 3D Wedge+Hex SIMPLE
+//    and optionally export CSV curves to `results/` when `write_csvs != 0`
+AnuV6FrontierStats anu_run_v6_frontier_benchmarks(int write_csvs, int num_threads);
+
 #ifdef __cplusplus
 }
 #endif

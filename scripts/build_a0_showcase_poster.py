@@ -114,7 +114,7 @@ def main():
     c.rect(0, H_PT - banner_h, W_PT, 10, fill=1, stroke=0)
 
     c.setFillColor(CARD)
-    title_str = "AnuPravaha-X (v5.0.0): 2D & 3D C++20 Parallel, AMG-Preconditioned & Differentiable Hybrid-Unstructured Multiphysics CFD Platform"
+    title_str = "AnuPravaha-X (v6.0.0): 2D & 3D C++20 Parallel, AMG/ILU(0)-GMRES, PISO & Differentiable Multiphysics CFD Platform"
     c.setFont(f_bold, 52)
     assert c.stringWidth(title_str, f_bold, 52) <= W_PT - 128, "Poster title exceeds A0 banner width"
     c.drawString(64, H_PT - 86, title_str)
@@ -129,17 +129,17 @@ def main():
     c.drawString(
         64,
         H_PT - 194,
-        "Engineered for Prof. Amaresh Dalal (AnuPravaha CFD Lab, Mechanical Engineering, IIT Guwahati)  •  19/19 C++20 Tests  •  1,228 MCUPS SIMD  •  100 Verified Open-Source GitHub Repositories (github.com/Arpan-Nishu)",
+        "Engineered for Prof. Amaresh Dalal (AnuPravaha CFD Lab, Mechanical Engineering, IIT Guwahati)  •  23/23 C++20 Tests  •  11.74x ILU(0)-GMRES  •  0.068% Unsteady PISO  •  100 Live GitHub Solvers",
     )
 
     # KPI Pill Strip inside Header
     kpis = [
-        ("2D + 3D + Gmsh", "Tri/Quad & Wedge/Hex FVM"),
-        ("p = 1.97 (318x)", "Skewed Non-Ortho MMS"),
-        ("7.63x AMG-PCG", "206 -> 27 Unstructured Iters"),
-        ("1,228 MCUPS", "Metal GPU & ARM64 NEON SIMD"),
-        ("3.48e-13", "Discrete Adjoint vs Dual AD"),
-        ("100 Git Repos", "100% Pytest Verified on GitHub"),
+        ("2D+3D Gmsh CAD", "Tri/Quad & Wedge/Hex FVM"),
+        ("11.74x ILU0-GMRES", "317 -> 27 High-Peclet Iters"),
+        ("0.068% 2-Stage PISO", "Unsteady Vortex Decay Err"),
+        ("7.63x AMG-PCG", "206 -> 27 Elliptic Iters"),
+        ("1,228 MCUPS SIMD", "Metal GPU & ARM64 NEON"),
+        ("100 Live Solvers", "100% Pytest Verified on GitHub"),
     ]
     kw = (W_PT - 128 - 5 * 24) / 6.0
     for idx, (kv, kl) in enumerate(kpis):
@@ -247,18 +247,18 @@ def main():
     yc = draw_card(c, x3, bot_y, col_w, h3_bot, "6. Verification Ledger & Complete Abbreviations Glossary", f_bold)
     c.setFont(f_bold, 26)
     c.setFillColor(NAVY)
-    c.drawString(x3 + 26, yc, "Table 1: Verified C++20 v5.0.0 & 100-Repository Benchmark Summary")
+    c.drawString(x3 + 26, yc, "Table 1: Verified C++20 v6.0.0 (23/23) & 100-Solver Live GitHub Summary")
     yc -= 24
 
     headers = ["Solver / Ecosystem Module", "Verified Quantitative Metric"]
     rows = [
-        ("2D Tri+Quad & Gmsh .msh CAD", "GCL = 0.0; WLSQ = 8.75e-15; MMS p = 1.97 (318x)"),
-        ("3D Wedge+Hex MMS & 3D SIMPLE", "p_3D = 1.94 (GCL 7.5e-18); Ku 3D Cavity RMSE 0.059"),
-        ("Galerkin AMG-PCG & RCM Cache", "206 -> 27 PCG iters (7.63x); BW 1426 -> 55 (25.9x)"),
+        ("2D+3D Gmsh .msh CAD & MMS", "GCL < 7.5e-18; p_2D = 1.97 (318x); p_3D = 1.94"),
+        ("ILU(0)-GMRES & AMG-PCG", "High-Pe 317->27 (11.74x); Elliptic 206->27 (7.63x)"),
+        ("2-Stage PISO & 3D Ku SIMPLE", "PISO KE err 0.068% (div 1.7e-15); 3D Ku RMSE 0.059"),
+        ("Monolithic Harmonic CHT", "T_int = 390.82 K (exact 390.91 K); flux err 3.3e-10"),
         ("Discrete Adjoint & Dual<double>", "1-solve Adjoint matches Dual AD to 3.48e-13"),
-        ("Metal GPU & ARM64 NEON SIMD", "1,228.0 MCUPS ELLPACK at 1.33e-15 FP64 parity"),
-        ("Venkatakrishnan MUSCL-HLL", "Sod shock rho L1 = 0.274%; oscillation-free"),
-        ("100 GitHub Repos + Python C-API", "AUV, ESP, VRFB, FNO, KAN, SINDy (100% PASS)"),
+        ("Metal GPU & ARM64 NEON SIMD", "1,228.0 MCUPS ELLPACK; RCM BW 1426 -> 55 (25.9x)"),
+        ("100 Live Solvers + Python C-API", "AUV, ESP, VRFB, FNO, KAN, SINDy (100% PASS)"),
     ]
     tx = x3 + 26
     tw = col_w - 52
@@ -294,8 +294,8 @@ def main():
     yc -= 34
     draw_wrapped(
         c,
-        "Abbreviations (0 Unexplained): AD = Automatic Differentiation; AMG = Algebraic Multigrid; API = Application Programming Interface; ARM64 NEON = 64-Bit Advanced RISC 128-Bit Vector Extension; AUV = Autonomous Underwater Vehicle; BW = Bandwidth; CAD = Computer-Aided Design; CFD = Computational Fluid Dynamics; CSR = Compressed Sparse Row; EHD = Electrohydrodynamics; ELLPACK = Elliptic Padded Sparse Matrix; ESP = Electrostatic Precipitator; FNO = Fourier Neural Operator; FP64 = 64-Bit Floating Point; FVM = Finite Volume Method; GCL = Geometric Conservation Law; GPU = Graphics Processing Unit; HLL = Harten-Lax-van Leer; KAN = Kolmogorov-Arnold Network; Li-ion = Lithium-Ion; MCUPS = Million Cell-Updates Per Second; MMS = Method of Manufactured Solutions; MUSCL = Monotone Upstream-Centered Scheme for Conservation Laws; PCG = Preconditioned Conjugate Gradient; PCM = Phase Change Material; RCB = Recursive Coordinate Bisection; RCM = Reverse Cuthill-McKee; RMSE = Root-Mean-Square Error; SERB MATRICS = Science and Engineering Research Board Grant; SIMD = Single-Instruction Multiple-Data; SIMPLE = Semi-Implicit Method for Pressure-Linked Equations; SINDy = Sparse Identification of Nonlinear Dynamics; VRFB = Vanadium Redox Flow Battery; WLSQ = Weighted Least-Squares.",
-        tx, yc, tw, f_reg, 24, INK, leading=30.5,
+        "Abbreviations (0 Unexplained): AD = Automatic Differentiation; AMG = Algebraic Multigrid; API = Application Programming Interface; ARM64 NEON = 64-Bit Advanced RISC 128-Bit Vector Extension; AUV = Autonomous Underwater Vehicle; BW = Bandwidth; CAD = Computer-Aided Design; CFD = Computational Fluid Dynamics; CHT = Conjugate Heat Transfer; CSR = Compressed Sparse Row; EHD = Electrohydrodynamics; ELLPACK = Elliptic Padded Sparse Matrix; ESP = Electrostatic Precipitator; FNO = Fourier Neural Operator; FVM = Finite Volume Method; GCL = Geometric Conservation Law; GMRES = Generalized Minimal Residual; GPU = Graphics Processing Unit; ILU(0) = Zero-Fill Incomplete Lower-Upper; KAN = Kolmogorov-Arnold Network; KE = Kinetic Energy; Li-ion = Lithium-Ion; MCUPS = Million Cell-Updates Per Second; MMS = Method of Manufactured Solutions; PCG = Preconditioned Conjugate Gradient; PCM = Phase Change Material; Pe = Peclet Number; PISO = Pressure-Implicit with Splitting of Operators; RCB = Recursive Coordinate Bisection; RCM = Reverse Cuthill-McKee; RMSE = Root-Mean-Square Error; SERB MATRICS = Science and Engineering Research Board Grant; SIMD = Single-Instruction Multiple-Data; SIMPLE = Semi-Implicit Method for Pressure-Linked Equations; SINDy = Sparse Identification of Nonlinear Dynamics; VRFB = Vanadium Redox Flow Battery.",
+        tx, yc, tw, f_reg, 24, INK, leading=30.0,
     )
 
     # Bottom Footer Bar

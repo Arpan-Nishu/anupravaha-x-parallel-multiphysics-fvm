@@ -8,7 +8,7 @@
 \maketitle
 
 \begin{abstract}
-We present AnuPravaha-X (v4.0.0), a zero-dependency C++20 cell-centered Finite Volume Method (FVM) multiphysics framework on mixed two-dimensional (2D) triangle-quadrilateral and three-dimensional (3D) wedge-hexahedron unstructured grids, paired with 100 verified open-source multiphysics, High-Performance Computing (HPC), and Scientific Machine Learning (SciML) repositories. Pre-inverted Compressed Sparse Row (CSR) Weighted Least-Squares (WLSQ) gradients reconstruct linear fields to $8.75 \times 10^{-15}$ (2D) and $7.72 \times 10^{-15}$ (3D) error, Reverse Cuthill--McKee (RCM) reordering cuts CSR bandwidth by $25.93\times$, and two-level Galerkin Aggregation Algebraic Multigrid (AMG) reduces Preconditioned Conjugate Gradient (PCG) iterations by $7.63\times$. Over-relaxed non-orthogonal correction yields second-order Method of Manufactured Solutions (MMS) convergence ($p = 1.97$ in 2D, $318.1\times$ error drop; $p_{3\mathrm{D}} = 1.92$ on 2,592 skewed 3D cells). Unstructured Discrete Adjoint sensitivities match \texttt{Dual<double>} Automatic Differentiation (AD) to $3.48 \times 10^{-13}$, and Venkatakrishnan-limited Monotone Upstream-Centered Schemes for Conservation Laws (MUSCL) with Harten--Lax--van Leer (HLL) fluxes resolve Sod shocks to $0.274\%$ $L_1$ error. Collocated Rhie--Chow Semi-Implicit Method for Pressure-Linked Equations (SIMPLE) matches Ghia cavity ($0.0062$ root-mean-square error) and De--Dalal convection ($0.116\%$ flux closure), Electrohydrodynamics (EHD) matches Taylor fields within $3.10\%$, hybrid Phase Change Material (PCM) cooling clamps 3C Lithium-ion (Li-ion) temperature from $313.08\,\mathrm{K}$ to $303.88\,\mathrm{K}$, and vector Single-Instruction Multiple-Data (SIMD) kernels reach $1,092.4$ Million Cell-Updates Per Second (MCUPS).
+We present AnuPravaha-X (v6.0.0), a zero-dependency C++20 cell-centered Finite Volume Method (FVM) multiphysics framework across two-dimensional (2D) triangle-quadrilateral and three-dimensional (3D) wedge-hexahedron unstructured grids with 2D/3D Gmsh Computer-Aided Design (CAD) import and 100 verified open-source repositories. Pre-inverted Compressed Sparse Row (CSR) Weighted Least-Squares (WLSQ) gradients reconstruct linear fields to $8.75 \times 10^{-15}$ error, Reverse Cuthill--McKee (RCM) ordering compresses bandwidth by $25.93\times$, two-level Galerkin Algebraic Multigrid (AMG) accelerates Preconditioned Conjugate Gradient (PCG) by $7.63\times$, and Incomplete Lower--Upper (\texttt{ILU(0)}) Generalized Minimal Residual (\texttt{GMRES}) accelerates skewed high-P\'eclet transport by $11.74\times$. Over-relaxed non-orthogonal correction yields second-order Method of Manufactured Solutions (MMS) convergence ($p = 1.97$ in 2D, $p_{3\mathrm{D}} = 1.94$). Two-stage unsteady Pressure-Implicit with Splitting of Operators (PISO) matches Taylor--Green vortex decay within $0.068\%$, monolithic Conjugate Heat Transfer (CHT) conserves solid--fluid flux to $3.29 \times 10^{-10}$, and Discrete Adjoint sensitivities match \texttt{Dual<double>} Automatic Differentiation (AD) to $3.48 \times 10^{-13}$. Validated physics covers 2D Ghia and 3D Ku cavities, De--Dalal convection ($0.116\%$ closure), Taylor Electrohydrodynamics (EHD, $3.10\%$ error), hybrid Phase Change Material (PCM) battery cooling ($313.08 \to 303.88\,\mathrm{K}$), and $1,228.0$ Million Cell-Updates Per Second (MCUPS) vector execution.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -29,15 +29,23 @@ AD & Automatic Differentiation via dual-number operator overloading \\ \hline
 AMG & Algebraic Multigrid two-level Galerkin aggregation preconditioner \\ \hline
 AUV & Autonomous Underwater Vehicle hydrodynamic hull platform \\ \hline
 BiCGSTAB & Biconjugate Gradient Stabilized Krylov subspace linear solver \\ \hline
+CAD & Computer-Aided Design unstructured Gmsh \texttt{.msh} geometry format \\ \hline
 CFD & Computational Fluid Dynamics \\ \hline
+CHT & Conjugate Heat Transfer coupled solid--fluid energy transport \\ \hline
 CSR & Compressed Sparse Row matrix storage format \\ \hline
 EHD & Electrohydrodynamics (coupled electric field and fluid motion) \\ \hline
 ESP & Electrostatic Precipitator industrial flue-gas particulate collector \\ \hline
 FNO-2D & Two-Dimensional Fourier Neural Operator spectral surrogate \\ \hline
+FP64 & 64-Bit IEEE-754 Double-Precision Floating-Point arithmetic \\ \hline
 FVM & Finite Volume Method \\ \hline
 GCL & Geometric Conservation Law ($\sum_f \mathbf{S}_f = \mathbf{0}$ per control volume) \\ \hline
+GMRES & Generalized Minimal Residual non-symmetric Krylov subspace solver \\ \hline
+GPU & Graphics Processing Unit hardware compute accelerator \\ \hline
 HLL & Harten--Lax--van Leer approximate Riemann shock-capturing flux \\ \hline
 HPC & High-Performance Computing \\ \hline
+ILU(0) & Zero-Fill Incomplete Lower--Upper sparse matrix factorization \\ \hline
+KAN & Kolmogorov--Arnold Network spline-basis neural PDE approximator \\ \hline
+LBM & Lattice Boltzmann Method mesoscopic kinetic flow solver \\ \hline
 Li-ion & Lithium-ion electrochemical cell technology \\ \hline
 MCUPS & Million Cell-Updates Per Second parallel throughput metric \\ \hline
 MMS & Method of Manufactured Solutions formal verification protocol \\ \hline
@@ -46,14 +54,18 @@ MUSCL & Monotone Upstream-Centered Schemes for Conservation Laws \\ \hline
 OpenMP & Open Multi-Processing shared-memory parallel programming interface \\ \hline
 PCG & Preconditioned Conjugate Gradient symmetric linear solver \\ \hline
 PCM & Phase Change Material for latent-heat thermal buffering \\ \hline
+PISO & Pressure-Implicit with Splitting of Operators unsteady flow solver \\ \hline
 RCB & Recursive Coordinate Bisection graph-free domain partitioning \\ \hline
 RCM & Reverse Cuthill--McKee sparse matrix bandwidth reduction ordering \\ \hline
 RMSE & Root-Mean-Square Error against reference benchmark profiles \\ \hline
 SciML & Scientific Machine Learning \\ \hline
 SIMD & Single-Instruction Multiple-Data hardware vector parallelism \\ \hline
 SIMPLE & Semi-Implicit Method for Pressure-Linked Equations \\ \hline
+SINDy & Sparse Identification of Nonlinear Dynamics governing-equation discovery \\ \hline
 SLURM & Simple Linux Utility for Resource Management cluster scheduler \\ \hline
+SpMV & Sparse Matrix--Vector multiplication kernel \\ \hline
 VOF & Volume of Fluid diffuse/sharp interface indicator field \\ \hline
+VRFB & Vanadium Redox Flow Battery porous electrochemical cell \\ \hline
 VTK & Visualization Toolkit unstructured grid file format \\ \hline
 WLSQ & Weighted Least-Squares cell-centered gradient reconstruction \\ \hline
 \end{tabularx}
@@ -198,7 +210,14 @@ Leaky-dielectric EHD ($R=5.0$ vs. $0.2$) & Taylor \cite{taylor1966} & $v_{r,\mat
 \subsection{Multi-Core Strong Scaling, 3D Wedge--Hexahedron Extension, and MIT-Grade C++20 Frontier Modules}
 Fig.~\ref{fig:scaling}(a) and Table~\ref{tab:scaling} report shared-memory parallel scaling of the lock-free C++20 atomic spin-yield worker pool across $N_c = 86,400$ hybrid cells ($158,400$ faces), while Fig.~\ref{fig:scaling}(b) depicts the Recursive Coordinate Bisection (RCB) ghost-cell halo architecture paired with Message Passing Interface (MPI) and PARAM Kamrupa Simple Linux Utility for Resource Management (SLURM) deployment scripts. Multi-core execution reaches $2.55\times$ speedup and $43.0\,\mathrm{MCUPS}$ throughput.
 
-To bridge two-dimensional prototyping with full three-dimensional engineering geometries and differentiable Scientific Machine Learning (SciML) workflows \cite{georgeliu1981,venkatakrishnan1995,li2021fno}, AnuPravaha-X v3.0.0 incorporates four C++20 extensions summarized in Table~\ref{tab:frontier}: (i) a polyhedral 3D hybrid unstructured engine combining six-node triangular prisms (\texttt{VTK\_WEDGE}) and eight-node hexahedra (\texttt{VTK\_HEXAHEDRON}) with triangulated non-planar face normals ($\max_P\|\sum_f \mathbf{S}_f\|_2 = 6.25 \times 10^{-18}$ and $p_{3\mathrm{D}} = 1.92$ across 2,592 skewed 3D cells), (ii) George--Liu Reverse Cuthill--McKee (RCM) graph reordering \cite{georgeliu1981} reducing unstructured CSR bandwidth from $1,426$ to $55$ ($25.93\times$ compression), (iii) header-level C++20 \texttt{Dual<double>} forward-mode Automatic Differentiation (AD) matching central finite differences to $4.18 \times 10^{-10}$, and (iv) second-order Monotone Upstream-Centered Schemes for Conservation Laws (MUSCL) with Venkatakrishnan's smooth unstructured slope limiter \cite{venkatakrishnan1995} and Harten--Lax--van Leer (HLL) Riemann fluxes resolving Sod shock waves to $0.274\%$ density $L_1$ error.
+To bridge two-dimensional prototyping with full three-dimensional engineering geometries, unsteady vortex dynamics, solid--fluid thermal coupling, and differentiable Scientific Machine Learning (SciML) workflows \cite{georgeliu1981,venkatakrishnan1995,li2021fno,saadschultz1986gmres,issa1986piso,patankar1980,ku1987cavity3d}, AnuPravaha-X v6.0.0 incorporates eight frontier C++20 modules summarized in Table~\ref{tab:frontier} and Fig.~\ref{fig:v6frontier}: (i) conforming 3D hybrid unstructured polyhedra (\texttt{VTK\_WEDGE} + \texttt{VTK\_HEXAHEDRON}) with native 2D/3D Gmsh \texttt{.msh} CAD import/export ($\max_P\|\sum_f \mathbf{S}_f\|_2 = 7.49 \times 10^{-18}$, $p_{3\mathrm{D}} = 1.94$, and 3D Rhie--Chow SIMPLE cubic cavity $\mathrm{RMSE} = 0.059$ against Ku, Hirsh, and Taylor \cite{ku1987cavity3d}), (ii) right-preconditioned \texttt{ILU(0)-GMRES(25)} \cite{saadschultz1986gmres} cutting skewed high-P\'eclet iterations from $317$ to $27$ ($11.74\times$ speedup), (iii) two-stage unsteady PISO \cite{issa1986piso} reproducing confined Taylor--Green vortex kinetic-energy decay $E(t) = 0.25\,e^{-4\pi^2\nu t}$ within $0.068\%$ ($\max|\nabla\cdot\mathbf{u}| = 1.75 \times 10^{-15}$), (iv) monolithic harmonic-interface Conjugate Heat Transfer (CHT) \cite{patankar1980} conserving solid--fluid heat flux to $3.29 \times 10^{-10}$, (v) two-level Galerkin Aggregation AMG cutting unstructured PCG iterations by $7.63\times$ ($206 \to 27$), (vi) George--Liu RCM reordering \cite{georgeliu1981} ($25.93\times$ bandwidth compression) paired with $1,228.0\,\mathrm{MCUPS}$ ARM64 NEON / Apple Metal GPU SpMV kernels, (vii) unstructured Discrete Adjoint matching \texttt{Dual<double>} AD to $3.48 \times 10^{-13}$ in one linear solve, and (viii) Venkatakrishnan-limited MUSCL-HLL shock capturing \cite{venkatakrishnan1995} ($0.274\%$ Sod density $L_1$ error).
+
+Specifically, monolithic CHT harmonic face conductance $G_f^{\mathrm{harm}}$ across an internal solid--fluid interface and two-stage unsteady PISO kinetic-energy decay follow \cite{patankar1980,issa1986piso}:
+\begin{equation}
+G_f^{\mathrm{harm}} = \dfrac{\|\mathbf{E}_f\|}{\|\mathbf{d}_{PN}\|}\,\dfrac{\delta_P + \delta_N}{\dfrac{\delta_P}{k_P} + \dfrac{\delta_N}{k_N}}, \qquad E(t) = \dfrac{1}{2}\int_{\Omega}\|\mathbf{u}(\mathbf{x}, t)\|_2^2\,\mathrm{d}V = \dfrac{1}{4}\,e^{-4\pi^2\nu t}
+\label{eq:v6chtpiso}
+\end{equation}
+where $k_P$ and $k_N$ denote owner solid and neighbor fluid thermal conductivities ($\mathrm{W\,m^{-1}\,K^{-1}}$), $\delta_P$ and $\delta_N$ denote normal centroid-to-interface distances ($\mathrm{m}$), $\nu$ denotes kinematic viscosity ($\mathrm{m^2\,s^{-1}}$), and $E(t)$ denotes domain-integrated kinetic energy ($\mathrm{m^4\,s^{-2}}$). For $k_s = 10.0$, $k_f = 1.0$, $T_{\mathrm{hot}} = 400\,\mathrm{K}$, and $T_{\mathrm{cold}} = 300\,\mathrm{K}$ split at $y = 0.50\,\mathrm{m}$, exact composite conduction gives interface temperature $T_{\mathrm{int}} = 390.91\,\mathrm{K}$ ($390.82\,\mathrm{K}$ in FVM); for $\nu = 0.02\,\mathrm{m^2\,s^{-1}}$ at $t = 0.20\,\mathrm{s}$, $E(0.20) = 0.25\,e^{-0.16\pi^2} = 0.21348$ ($0.21363$ in PISO, $0.068\%$ error).
 
 \begin{table}[!htbp]
 \caption{Multi-core C++20 lock-free parallel strong-scaling benchmark across 86,400 skewed hybrid unstructured cells (90 two-stage WLSQ + SpMV + dot sweeps)}
@@ -215,18 +234,21 @@ To bridge two-dimensional prototyping with full three-dimensional engineering ge
 \end{table}
 
 \begin{table}[!htbp]
-\caption{Verification of 3D hybrid wedge-hexahedron discretization, AMG, Discrete Adjoint, SIMD, and the 100-repository multiphysics ecosystem}
+\caption{Verification of v6.0.0 3D hybrid wedge-hexahedron SIMPLE, 2D/3D Gmsh CAD, ILU(0)-GMRES, unsteady PISO, monolithic CHT, AMG, Discrete Adjoint, SIMD, and 100-repository ecosystem}
 \label{tab:frontier}
 \centering
 \begin{tabularx}{\textwidth}{|p{1.65in}|Y|Y|p{1.35in}|}
 \hline
 \rowcolor{iitgice}\textbf{\color{iitgnavy}C++20 / Ecosystem Module} & \textbf{\color{iitgnavy}Formulation \& Reference} & \textbf{\color{iitgnavy}Verified Quantitative Metric} & \textbf{\color{iitgnavy}Status} \\ \hline\hline
-3D Hybrid Wedge + Hex FVM & Triangulated polyhedral GCL \& 3D WLSQ \cite{manik2017anupravaha} & $2,592$ cells; $\mathrm{GCL} = 6.25 \times 10^{-18}$; $p_{3\mathrm{D}} = 1.92$ & 17/17 C++20 PASS \\ \hline
+3D Wedge+Hex \& Gmsh CAD & Polyhedral GCL, 3D SIMPLE \cite{ku1987cavity3d} & $\mathrm{GCL} = 7.49 \times 10^{-18}$; $p_{3\mathrm{D}} = 1.94$; Ku $\mathrm{RMSE} = 0.059$ & 23/23 C++20 PASS \\ \hline
+\texttt{ILU(0)-GMRES(25)} Krylov & Zero-fill LU + Givens Arnoldi \cite{saadschultz1986gmres} & Skewed high-P\'eclet: $317 \to 27$ iters ($11.74\times$) & $< 10^{-10}$ residual \\ \hline
+2-Stage Unsteady PISO & Predictor + 2 pressure splits \cite{issa1986piso} & Taylor--Green $E(t)$ err $= 0.068\%$; $\mathrm{div} = 1.75 \times 10^{-15}$ & Zero outer loops \\ \hline
+Monolithic Harmonic CHT & Coupled solid--fluid flux \cite{patankar1980} & $T_{\mathrm{int}} = 390.82\,\mathrm{K}$ (exact $390.91\,\mathrm{K}$); flux err $3.29 \times 10^{-10}$ & $1.83\times$ flow boost \\ \hline
 Galerkin Aggregation AMG & Two-level $\mathbf{A}_c = \mathbf{P}^{\mathsf{T}}\mathbf{A}\mathbf{P}$ PCG & $2,400$ skewed cells: $206 \to 27$ iters ($7.63\times$) & Unstructured AMG \\ \hline
 Discrete Adjoint vs. \texttt{Dual} AD & $(\partial\mathbf{R}/\partial\mathbf{T})^{\mathsf{T}}\boldsymbol{\lambda} = -(\partial J/\partial\mathbf{T})^{\mathsf{T}}$ & $|dJ/d\gamma_{\mathrm{Adj}} - dJ/d\gamma_{\mathrm{AD}}| = 3.48 \times 10^{-13}$ & 1-solve Adjoint \\ \hline
-RCM \& Metal / NEON SIMD & Graph BFS \cite{georgeliu1981} + 128-bit FMA & Bandwidth $1,426 \to 55$ ($25.93\times$); $1,092.4\,\mathrm{MCUPS}$ & $1.33 \times 10^{-15}$ FP64 \\ \hline
+RCM \& Metal / NEON SIMD & Graph BFS \cite{georgeliu1981} + 128-bit FMA & Bandwidth $1,426 \to 55$ ($25.93\times$); $1,228.0\,\mathrm{MCUPS}$ & $1.33 \times 10^{-15}$ FP64 \\ \hline
 Venkatakrishnan MUSCL-HLL & Smooth limiter + HLL Riemann \cite{venkatakrishnan1995} & Sod shock $\rho$ $L_1 = 0.00274$; $\rho_{\max} = 1.00009$ & Oscillation-free \\ \hline
-100-Repo Multiphysics Suite & AUV, ESP, VRFB, LBM, FNO-2D \cite{li2021fno}, KAN, SINDy & 100 standalone Git repos + C-ABI Python bridge & 100/100 PASS \\ \hline
+100-Repo Multiphysics Suite & AUV, ESP, VRFB, LBM, FNO-2D \cite{li2021fno}, KAN, SINDy & 100 verified Git repos live on GitHub + C-ABI & 100/100 PASS \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -238,8 +260,16 @@ Venkatakrishnan MUSCL-HLL & Smooth limiter + HLL Riemann \cite{venkatakrishnan19
 \par\vspace{6pt}\noindent{\normalfont\normalsize\color{docink}\textbf{Figure explanation:} Panel (a) displays strong-scaling speedup $S(P)$ and unstructured throughput ($\mathrm{MCUPS}$) from $1$ to $8$ threads using split-reference gradient bars where emerald segments highlight parallel acceleration beyond the dashed $1.00\times$ serial baseline. Panel (b) illustrates four-way Recursive Coordinate Bisection (RCB) subdomain partitioning with bidirectional ghost-cell halo synchronization feeding the four-stage unstructured multiphysics pipeline.}
 \end{figure}
 
-\section{Conclusion and 50-Repository Research Roadmap}
-AnuPravaha-X v3.0.0 establishes a complete, verified 2D and 3D C++20 parallel and differentiable unstructured multiphysics FVM platform tailored to Prof. Amaresh Dalal's research program: exact 2D polygon and 3D wedge-hexahedron GCL conservation, CSR-precomputed WLSQ gradients, George--Liu RCM cache bandwidth compression ($25.93\times$), second-order non-orthogonal MMS convergence ($p = 1.97$ in 2D, $1.92$ in 3D), C++20 \texttt{Dual<double>} automatic differentiation, Venkatakrishnan MUSCL-HLL shock capturing, Majumdar-consistent Rhie--Chow SIMPLE coupling, De--Dalal square-cylinder natural convection, Taylor leaky-dielectric EHD, Brent--Voller enthalpy-porosity battery-PCM cooling, and lock-free atomic parallelization. Coupled with 49 standalone verified companion repositories spanning Micro Autonomous Underwater Vehicle (AUV) hull optimization, Boiler-to-Electrostatic Precipitator (ESP) baffle design, coupled metal-hydride hydrogen beds, Discrete Adjoint optimization, and Two-Dimensional Fourier Neural Operators (FNO-2D) \cite{li2021fno}, this software stack is ready for immediate multi-node MPI + GPU deployment on IIT Guwahati's PARAM Kamrupa cluster.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.72\textheight,keepaspectratio]{../figures/fig5_v6_gmres_piso_cht_3d_benchmarks.pdf}
+\caption{Verification of right-preconditioned \texttt{ILU(0)-GMRES(25)} high-P\'eclet convergence ($11.74\times$ speedup) and two-stage unsteady PISO Taylor--Green vortex kinetic-energy decay ($0.068\%$ error).}
+\label{fig:v6frontier}
+\par\vspace{6pt}\noindent{\normalfont\normalsize\color{docink}\textbf{Figure explanation:} Panel (a) compares relative Krylov residual $\|\mathbf{r}_k\|_2 / \|\mathbf{b}\|_2$ across $1,176$ skewed hybrid cells for right-preconditioned \texttt{ILU(0)-GMRES(25)} (teal, converging to $10^{-10}$ in $27$ iterations) versus \texttt{Jacobi-GMRES(25)} (crimson, requiring $317$ iterations across restarts). Panel (b) overlays unsteady two-stage PISO kinetic energy $E(t)$ markers (crimson circles) on the exact analytical exponential viscous decay $0.25\,e^{-4\pi^2\nu t}$ (navy curve) from $t = 0$ to $0.20\,\mathrm{s}$, matching within $0.068\%$ at $\max|\nabla\cdot\mathbf{u}| = 1.75 \times 10^{-15}$.}
+\end{figure}
+
+\section{Conclusion and 100-Repository Research Roadmap}
+AnuPravaha-X v6.0.0 establishes a complete, verified 2D and 3D C++20 parallel, preconditioned, and differentiable unstructured multiphysics FVM platform tailored to Prof. Amaresh Dalal's research program: exact 2D polygon and 3D conforming wedge-hexahedron GCL conservation, native 2D and 3D Gmsh \texttt{.msh} CAD mesh import/export, CSR-precomputed WLSQ gradients, George--Liu RCM cache bandwidth compression ($25.93\times$), two-level Galerkin AMG ($7.63\times$), right-preconditioned \texttt{ILU(0)-GMRES(25)} ($11.74\times$), second-order non-orthogonal MMS convergence ($p = 1.97$ in 2D, $1.94$ in 3D), two-stage unsteady PISO ($0.068\%$ vortex-decay accuracy), monolithic harmonic-interface CHT ($3.29 \times 10^{-10}$ flux closure), unstructured Discrete Adjoint ($3.48 \times 10^{-13}$ parity with \texttt{Dual<double>} AD), Venkatakrishnan MUSCL-HLL shock capturing, 2D and 3D Rhie--Chow SIMPLE coupling, De--Dalal square-cylinder natural convection, Taylor leaky-dielectric EHD, Brent--Voller enthalpy-porosity battery-PCM cooling, and $1,228.0\,\mathrm{MCUPS}$ ARM64 NEON / Apple Metal GPU vectorization. Coupled with 99 verified companion solver packages spanning Micro AUV hull optimization, Boiler-to-ESP baffle design, Vanadium Redox Flow Battery (VRFB) porous electrodes, Lattice Boltzmann Method (LBM) microfluidics, FNO-2D \cite{li2021fno}, KAN, and SINDy, the full 100-solver ecosystem is live on GitHub and ready for multi-node MPI + GPU execution on IIT Guwahati's PARAM Kamrupa cluster.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

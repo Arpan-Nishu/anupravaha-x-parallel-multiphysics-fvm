@@ -38,6 +38,19 @@ class AnuMesh3DStats(ctypes.Structure):
     ]
 
 
+class AnuV6FrontierStats(ctypes.Structure):
+    _fields_ = [
+        ("gmres_jacobi_iters", ctypes.c_int),
+        ("gmres_ilu0_iters", ctypes.c_int),
+        ("gmres_speedup", ctypes.c_double),
+        ("piso_ke_rel_error", ctypes.c_double),
+        ("piso_max_div", ctypes.c_double),
+        ("cht_interface_temp_K", ctypes.c_double),
+        ("cht_flux_rel_err", ctypes.c_double),
+        ("cavity3d_ku_rmse", ctypes.c_double),
+    ]
+
+
 def _load_lib():
     lib = ctypes.CDLL(_LIB_PATH)
     lib.anu_analyze_hybrid_2d.argtypes = [
@@ -67,6 +80,8 @@ def _load_lib():
         ctypes.c_int,
     ]
     lib.anu_discrete_adjoint_sensitivities.restype = ctypes.c_int
+    lib.anu_run_v6_frontier_benchmarks.argtypes = [ctypes.c_int, ctypes.c_int]
+    lib.anu_run_v6_frontier_benchmarks.restype = AnuV6FrontierStats
     return lib
 
 
@@ -124,4 +139,19 @@ def compute_discrete_adjoint_numpy(nx=16, ny=16, skew_amp=0.12, gamma_val=0.25):
         "dJ_dgamma_global": float(tot_sens.value),
         "temperature": temp_buf[:nc].copy(),
         "cell_sensitivities": sens_buf[:nc].copy(),
+    }
+
+
+def run_v6_frontier_benchmarks(write_csvs=True, num_threads=4):
+    lib = _load_lib()
+    s = lib.anu_run_v6_frontier_benchmarks(1 if write_csvs else 0, num_threads)
+    return {
+        "gmres_jacobi_iters": s.gmres_jacobi_iters,
+        "gmres_ilu0_iters": s.gmres_ilu0_iters,
+        "gmres_speedup": s.gmres_speedup,
+        "piso_ke_rel_error": s.piso_ke_rel_error,
+        "piso_max_div": s.piso_max_div,
+        "cht_interface_temp_K": s.cht_interface_temp_K,
+        "cht_flux_rel_err": s.cht_flux_rel_err,
+        "cavity3d_ku_rmse": s.cavity3d_ku_rmse,
     }

@@ -64,7 +64,12 @@
       "SIMD": "Single-Instruction Multiple-Data",
       "NEON": "Apple 128-Bit Vector Hardware Extension",
       "API": "Application Programming Interface",
-      "ELLPACK": "padded-row Elliptic Sparse Matrix Format"
+      "ELLPACK": "padded-row Elliptic Sparse Matrix Format",
+      "GMRES": "Generalized Minimal Residual",
+      "ILU": "Incomplete Lower-Upper Factorization",
+      "PISO": "Pressure-Implicit with Splitting of Operators",
+      "CHT": "Conjugate Heat Transfer",
+      "CAD": "Computer-Aided Design"
     }
   },
   "slides": [
@@ -72,20 +77,20 @@
       "type": "cover",
       "kpis": [
         {
-          "value": "2D+3D",
-          "label": "Hybrid unstructured FVM"
+          "value": "23/23",
+          "label": "Verified C++20 solver tests"
         },
         {
-          "value": "318x",
-          "label": "Skewed grid error drop"
+          "value": "11.74x",
+          "label": "High-Peclet Krylov speedup"
         },
         {
-          "value": "7.63x",
-          "label": "Multigrid solver speedup"
+          "value": "0.068%",
+          "label": "Unsteady vortex decay error"
         },
         {
           "value": "100",
-          "label": "Verified Git repositories"
+          "label": "Live GitHub solver packages"
         }
       ],
       "notes": "Good morning, Prof. Dalal. Thank you for giving me ten minutes to present AnuPravaha-X. After reading your Current Openings call for coding and parallelizing an in-house multiphysics Computational Fluid Dynamics solver, I built a clean-room, zero-dependency C++20 cell-centered Finite Volume Method framework operating on genuine two-dimensional Triangle and Quadrilateral meshes as well as three-dimensional Wedge and Hexahedron meshes. Alongside the compiled C++20 solver and technical dossier, I created fifty standalone, unit-tested open-source repositories covering your group's research lines, from buoyancy-driven bluff-body convection and leaky-dielectric electrohydrodynamics to hybrid battery phase-change cooling, micro autonomous underwater vehicle hull drag, and discrete adjoint scientific machine learning."
@@ -127,13 +132,13 @@
         {
           "label": "AMG, Adjoint, SIMD, 100 repos",
           "pct": 100,
-          "metric": "1092 MCUPS",
+          "metric": "1228 MCUPS",
           "status": "done",
-          "detail": "7.6x AMG, NEON SIMD, Python C-API"
+          "detail": "11.7x ILU-GMRES, 7.6x AMG, C-API"
         }
       ],
-      "banner": "Every mesh kernel, AMG Krylov solver, Discrete Adjoint, and multiphysics benchmark is written from scratch.",
-      "source": "AnuPravaha-X v4.0.0 Automated C++20 (17/17) and Pytest Suite",
+      "banner": "Every 2D/3D mesh kernel, Gmsh CAD reader, AMG/ILU Krylov solver, unsteady PISO, CHT, and Discrete Adjoint is written from scratch.",
+      "source": "AnuPravaha-X v6.0.0 Automated C++20 (23/23) and Pytest Suite",
       "notes": "This status dashboard summarizes what is already compiled and passing automated verification today. First, both the two-dimensional triangle-quadrilateral topology and the three-dimensional wedge-hexahedron topology satisfy the Geometric Conservation Law to machine precision below ten to the minus fourteen. Second, Jasak over-relaxed non-orthogonal cross-diffusion recovers formal second-order accuracy at slope one point nine seven on skewed hybrid grids. Third, Majumdar-consistent Rhie-Chow SIMPLE coupling matches Ghia cavity profiles and your 2006 heated square-cylinder natural convection benchmark within zero point one two percent global heat balance. Fourth, coupled leaky-dielectric electrohydrodynamics and enthalpy-porosity battery phase-change cooling are verified, alongside fifty standalone Git repositories."
     },
     {
@@ -151,7 +156,7 @@
           "label": "2D MMS L2 order"
         },
         {
-          "value": "1.92",
+          "value": "1.94",
           "label": "3D Wedge+Hex order"
         },
         {
@@ -235,18 +240,18 @@
       "type": "hero",
       "section": 3,
       "kicker": "Parallel HPC · Scaling and RCM",
-      "headline": "Lock-free threads reach 2.55x, AMG cuts PCG iterations 7.6x, and NEON SIMD hits 1,092 MCUPS",
+      "headline": "Lock-free threads reach 2.55x, Galerkin AMG cuts iterations 7.6x, and vector SIMD hits 1,228 MCUPS",
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig4_parallel_scaling_and_architecture.png",
       "fig_label": "Fig. 4",
-      "caption": "Strong scaling on 86,400 cells and RCB halo architecture",
-      "explanation": "Panel (a) benchmarks 1 to 8 threads on 86,400 skewed hybrid cells (158,400 faces); Panel (b) shows 4-way RCB subdomain ghost-cell halo synchronization.",
+      "caption": "Strong scaling on 86,400 cells and subdomain halo architecture",
+      "explanation": "Panel (a) benchmarks 1 to 8 threads on 86,400 skewed hybrid cells (158,400 faces); Panel (b) shows 4-way subdomain ghost-cell halo synchronization.",
       "tiles": [
         {
           "value": "7.63x",
           "label": "AMG speedup"
         },
         {
-          "value": "1092",
+          "value": "1228",
           "label": "SIMD MCUPS"
         },
         {
@@ -254,8 +259,34 @@
           "label": "Adjoint parity"
         }
       ],
-      "source": "Dossier Table IV & Fig. 4; PARAM Kamrupa MPI + SLURM Suite",
+      "source": "Dossier Table IV & Fig. 4; George & Liu (1981)",
       "notes": "To address solver parallelization directly, I replaced operating-system condition-variable wakeups with a C++20 lock-free atomic spin-yield barrier and paired it with a two-dimensional Recursive Coordinate Bisection partitioner that exchanges ghost-cell halos across subdomain cuts with bit-exact parity. Across 86,400 hybrid cells, shared-memory execution reaches 2.55x speedup and 43.0 Million Cell-Updates Per Second, limited only by unified DRAM memory bandwidth. Furthermore, George-Liu Reverse Cuthill-McKee reordering compresses unstructured matrix bandwidth 25.9-fold from 1,426 down to 55, and operator-overloaded Dual-number automatic differentiation computes exact thermal sensitivities to four point two times ten to the minus ten."
+    },
+    {
+      "type": "hero",
+      "section": 3,
+      "kicker": "Parallel HPC · Krylov, PISO & CHT",
+      "headline": "ILU-preconditioned GMRES cuts skewed transport iterations 11.7x while unsteady PISO matches vortex decay within 0.068%",
+      "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig5_v6_gmres_piso_cht_3d_benchmarks.png",
+      "fig_label": "Fig. 5",
+      "caption": "High-Peclet ILU-GMRES acceleration and unsteady PISO decay",
+      "explanation": "Panel (a) shows ILU-GMRES converging to 1e-10 in 27 iterations vs 317 for Jacobi-GMRES; Panel (b) matches analytical Taylor-Green kinetic-energy decay without outer loops.",
+      "tiles": [
+        {
+          "value": "11.74x",
+          "label": "ILU-GMRES speedup"
+        },
+        {
+          "value": "0.068%",
+          "label": "PISO decay error"
+        },
+        {
+          "value": "3.3e-10",
+          "label": "CHT flux balance"
+        }
+      ],
+      "source": "Dossier Table V & Fig. 5; Saad & Schultz (1986); Issa (1986); Patankar (1980)",
+      "notes": "In version six, I added four production capabilities needed in a general-purpose unstructured CFD solver. First, zero-fill Incomplete Lower-Upper factorization coupled with right-preconditioned restarted Generalized Minimal Residual cuts strongly non-symmetric high-Peclet advection-diffusion iterations across 1,176 skewed hybrid cells from 317 down to 27, an 11.74-fold speedup. Second, two-stage unsteady Pressure-Implicit with Splitting of Operators advances the exact confined Taylor-Green vortex without outer nonlinear iterations, tracking analytical viscous kinetic-energy decay within 0.068 percent at 1.75e-15 divergence. Third, monolithic harmonic-interface Conjugate Heat Transfer conserves solid-to-fluid heat flux to 3.29e-10 alongside full two-dimensional and three-dimensional Gmsh CAD import."
     },
     {
       "type": "cards",
@@ -292,35 +323,29 @@
       "type": "plan",
       "section": 3,
       "kicker": "Parallel HPC · Immediate Lab Roadmap",
-      "headline": "A four-stage roadmap scales AnuPravaha-X to 3D MPI+GPU multiphase and AUV runs on PARAM Kamrupa",
+      "headline": "A three-stage roadmap scales AnuPravaha-X to 3D MPI+GPU multiphase and AUV runs on cluster nodes",
       "tasks": [
         {
-          "task": "Port 3D Wedge+Hex FVM kernel to distributed MPI + METIS halos",
+          "task": "Port 3D Wedge+Hex FVM and Gmsh CAD kernel to distributed MPI halos",
           "owner": "Arpan",
           "due": "Month 1",
           "status": "on-track"
         },
         {
-          "task": "Couple Chebyshev GPU pressure-Poisson smoother (0 Allreduces)",
+          "task": "Integrate 3D CLSVOF + EHD and Micro-AUV immersed boundary solver",
           "owner": "Arpan",
-          "due": "Month 2",
+          "due": "Month 3",
           "status": "planned"
         },
         {
-          "task": "Integrate 3D CLSVOF + EHD & Micro-AUV immersed boundary",
-          "owner": "Arpan",
-          "due": "Month 4",
-          "status": "planned"
-        },
-        {
-          "task": "Embed Discrete Adjoint & FNO surrogates for battery cooling",
+          "task": "Couple Discrete Adjoint and FNO surrogates for battery cooling",
           "owner": "Arpan",
           "due": "Month 6",
           "status": "planned"
         }
       ],
-      "banner": "All 100 open-source prototype repositories, Python C-API bindings, and PARAM Kamrupa SLURM scripts are verified.",
-      "source": "AnuPravaha-X 100-Repository GitHub Ecosystem & HPC Roadmap",
+      "banner": "All 100 open-source solver packages, Python C-API bindings, and cluster batch scripts are verified.",
+      "source": "AnuPravaha-X 100-Repository GitHub Ecosystem",
       "notes": "This six-month plan shows how I can contribute immediately to your group's codebase. Month one ports our verified three-dimensional wedge-hexahedron kernel and Reverse Cuthill-McKee reorderer into your distributed MPI framework on IIT Guwahati's PARAM Kamrupa cluster. Month two integrates our synchronization-free Chebyshev polynomial multigrid smoother to eliminate global MPI_Allreduce bottlenecks on multi-node runs. Months three and four couple three-dimensional CLSVOF interfacial tracking and ghost-cell immersed boundaries for your ongoing deep-sea micro-AUV project. Months five and six wrap discrete adjoint sensitivities around battery thermal management."
     },
     {
