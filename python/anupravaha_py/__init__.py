@@ -6,13 +6,14 @@ native C++20 2D/3D Hybrid Unstructured Mesh, RCM, WLSQ, and Discrete Adjoint ker
 
 import ctypes
 import os
+import sys
 import numpy as np
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.abspath(os.path.join(_HERE, "..", ".."))
 _DYLIB = os.path.join(_ROOT, "lib", "libanupravaha.dylib")
 _SO = os.path.join(_ROOT, "lib", "libanupravaha.so")
-_LIB_PATH = _DYLIB if os.path.exists(_DYLIB) else _SO
+_LIB_PATH = _DYLIB if (sys.platform == "darwin" and os.path.exists(_DYLIB)) else _SO
 
 
 class AnuMesh2DStats(ctypes.Structure):

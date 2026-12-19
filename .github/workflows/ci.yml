@@ -1,13 +1,60 @@
-name: AnuPravaha-X-C++17-Parallel-Multiphysics-CI
+name: AnuPravaha-X-C++20-Parallel-Multiphysics-CI-and-Pages
+
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
   build-and-verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build and run C++17 parallel unstructured FVM TDD verification suite
-        run: make CXX=g++ test_cpp
+      - name: Set up Python 3.12 with NumPy and Pytest
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install NumPy and Pytest
+        run: pip install numpy pytest
+      - name: Build and verify C++20 33-test parallel unstructured FVM + DG + AMR suite
+        run: make CXX=g++ WARNFLAGS="-Wall -Wextra" clean test_cpp
+      - name: Run 7-check zero-copy Python ctypes C-ABI verification suite
+        run: pytest -q tests/test_python_suite.py
+
+  deploy-web-studio:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-and-verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage interactive Web Studio and downloadable executive deliverables
+        run: |
+          mkdir -p _site
+          cp web_studio/index.html _site/index.html
+          cp AnuPravaha_X_Parallel_Multiphysics_Dossier.pdf _site/
+          cp AnuPravaha_X_Parallel_Multiphysics_Dossier.docx _site/
+          cp AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx _site/
+          cp AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf _site/
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

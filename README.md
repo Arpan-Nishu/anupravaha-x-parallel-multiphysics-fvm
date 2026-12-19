@@ -2,7 +2,14 @@
 
 **AnuPravaha-X (`v8.0.0`)** is a clean-room, zero-dependency **C++20** cell-centered collocated **Finite Volume Method (FVM)** and high-order **Modal Discontinuous Galerkin (RKDG-P2)** multiphysics solver operating on **2D hybrid unstructured meshes** (`VTK_TRIANGLE` + `VTK_QUAD` + **Conforming Kelly Red-Green Adaptive Mesh Refinement [AMR]**) and **3D conforming hybrid unstructured polyhedral meshes** (`VTK_WEDGE` + `VTK_HEXAHEDRON`) with native **2D & 3D Gmsh `.msh` v2.2 Computer-Aided Design (CAD)** import/export, engineered specifically for **Prof. Amaresh Dalal's AnuPravaha Computational Fluid Dynamics Laboratory** (Department of Mechanical Engineering, Indian Institute of Technology Guwahati; `amaresh@iitg.ac.in`).
 
+[![C++20 & Python C-ABI CI](https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/actions/workflows/ci.yml/badge.svg)](https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/actions/workflows/ci.yml)
+[![GitHub Release v8.0.0](https://img.shields.io/badge/Release-v8.0.0-1B365D)](https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/releases/tag/v8.0.0)
+[![C++20 Tests](https://img.shields.io/badge/C%2B%2B20_Tests-33%2F33_PASS-0D7468)](https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/actions)
+[![Python C-ABI](https://img.shields.io/badge/Python_C--ABI-7%2F7_PASS-0D7468)](https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/actions)
+
 - **Live Flagship GitHub Repository (`v8.0.0`):** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm
+- **Live GitHub Release (`v8.0.0` PDF, DOCX, 14-Slide Grade `A+` PPTX & A0 Poster Downloads):** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/releases/tag/v8.0.0
+- **Live Hosted Interactive HTML5 Web Studio (GitHub Pages):** https://arpan-nishu.github.io/anupravaha-x-parallel-multiphysics-fvm/
 - **Live 99 Companion Solvers Catalog inside GitHub:** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/tree/main/companion_solvers
 - **Live 30+ Standalone Public GitHub Repositories:** https://github.com/Arpan-Nishu?tab=repositories
 

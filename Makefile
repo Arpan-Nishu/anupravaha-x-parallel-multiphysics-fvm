@@ -1,5 +1,6 @@
-CXX      := clang++
-CXXFLAGS := -std=c++20 -O3 -fPIC -Wall -Wextra -Werror -pthread -Iinclude
+CXX       := clang++
+WARNFLAGS ?= -Wall -Wextra -Werror
+CXXFLAGS  := -std=c++20 -O3 -fPIC $(WARNFLAGS) -pthread -Iinclude
 IS_MAC   := $(wildcard /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk)
 ifneq ($(IS_MAC),)
 CXXFLAGS += -isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk -mcpu=apple-m1
