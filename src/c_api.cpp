@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "anupravaha/amg_adjoint.hpp"
+#include "anupravaha/amr_dg_mhd_rad.hpp"
 #include "anupravaha/clsvof_ibm_fno.hpp"
 #include "anupravaha/gmsh_io_3d_flow.hpp"
 #include "anupravaha/gradient.hpp"
@@ -225,6 +226,56 @@ AnuV7MultiphysicsSciMLStats anu_run_v7_multiphysics_sciml_benchmarks(int write_c
     st.fno2d_speedup = fno.inference_speedup;
     st.topopt_compliance_drop_pct = top.compliance_reduction_pct;
     return st;
+}
+
+AnuV8ExascaleStats anu_run_v8_exascale_benchmarks(int write_csvs, int num_threads) {
+    using namespace anupravaha;
+    ThreadPool pool(std::max(1, num_threads));
+
+    AMRBenchmarkResult amr = solve_kelly_conforming_amr_poisson(10, 0.25, pool, "");
+    HybridMesh m_p1 = HybridMesh::build_hybrid_box(20, 20, 1.0, 1.0, 0.04);
+    P1RadiationResult p1 = solve_p1_radiative_convective_fvm(m_p1, 2.0, 0.85, pool, "");
+
+    MHDHartmannResult ha0 = solve_mhd_hartmann_channel_fvm(48, 0.0, pool);
+    MHDHartmannResult ha4 = solve_mhd_hartmann_channel_fvm(48, 4.0, pool);
+    MHDHartmannResult ha8 = solve_mhd_hartmann_channel_fvm(48, 8.0, pool);
+
+    DGP2ConvergenceResult dg = benchmark_modal_dg_p2_ssprk3(16, 32);
+
+    HybridMesh m_mix = HybridMesh::build_hybrid_box(28, 28, 1.0, 1.0, 0.10);
+    MixedPrecisionStats mix = benchmark_mixed_precision_fp32_fp64_solver(m_mix, pool);
+
+    if (write_csvs != 0) {
+        std::ofstream fm("results/v8_mhd_hartmann_profiles.csv");
+        fm << "y,u_ha0_sim,u_ha0_ex,u_ha4_sim,u_ha4_ex,u_ha8_sim,u_ha8_ex\n"
+           << std::setprecision(10);
+        size_t ns = std::min({ha0.y_coords.size(), ha4.y_coords.size(), ha8.y_coords.size()});
+        for (size_t k = 0; k < ns; ++k) {
+            fm << ha0.y_coords[k] << "," << ha0.u_norm_sim[k] << "," << ha0.u_norm_exact[k] << ","
+               << ha4.u_norm_sim[k] << "," << ha4.u_norm_exact[k] << "," << ha8.u_norm_sim[k] << ","
+               << ha8.u_norm_exact[k] << "\n";
+        }
+
+        std::ofstream fd("results/v8_dg_p2_convergence.csv");
+        fd << "cells_N,dg_p2_l2_err,fvm1_l2_err\n" << std::setprecision(10);
+        for (int n_c : {8, 16, 32, 64}) {
+            auto d_sub = benchmark_modal_dg_p2_ssprk3(n_c, 2 * n_c);
+            auto d_f1 = benchmark_modal_dg_p2_ssprk3(std::max(4, n_c / 2), n_c);
+            fd << n_c << "," << d_sub.err_coarse_p2 << "," << d_f1.err_fine_fvm1 << "\n";
+        }
+    }
+
+    AnuV8ExascaleStats out{};
+    out.amr_cells = amr.amr_cells;
+    out.amr_uniform_fine_cells = amr.uniform_fine_cells;
+    out.amr_error_drop_factor = amr.error_reduction_factor;
+    out.p1_rad_enhancement_ratio = p1.radiative_enhancement_ratio;
+    out.p1_rad_balance_err = p1.global_heat_balance_rel_err;
+    out.mhd_ha8_rel_l2_err = ha8.profile_rel_l2_error;
+    out.dg_p2_order = dg.observed_order_p2;
+    out.dg_p2_gain_over_fvm1 = dg.accuracy_gain_over_fvm1;
+    out.mixed_fp32_fp64_parity = mix.parity_diff_vs_fp64;
+    return out;
 }
 
 }  // extern "C"

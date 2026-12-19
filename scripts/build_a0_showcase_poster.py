@@ -114,7 +114,7 @@ def main():
     c.rect(0, H_PT - banner_h, W_PT, 10, fill=1, stroke=0)
 
     c.setFillColor(CARD)
-    title_str = "AnuPravaha-X (v7.0.0): 2D/3D C++20 Parallel, AMG/ILU-GMRES, CLSVOF, AUV-IBM & Adjoint Multiphysics CFD Platform"
+    title_str = "AnuPravaha-X (v8.0.0): 2D/3D C++20 Parallel, AMR, RKDG-P2, CLSVOF, AUV-IBM & Adjoint Multiphysics CFD Platform"
     c.setFont(f_bold, 52)
     assert c.stringWidth(title_str, f_bold, 52) <= W_PT - 128, "Poster title exceeds A0 banner width"
     c.drawString(64, H_PT - 86, title_str)
@@ -129,17 +129,17 @@ def main():
     c.drawString(
         64,
         H_PT - 194,
-        "Engineered for Prof. Amaresh Dalal (AnuPravaha CFD Lab, Mechanical Engineering, IIT Guwahati)  •  28/28 C++20 Tests  •  11.74x ILU-GMRES  •  -67.5% AUV IBM Drag  •  -79.2% Adjoint TopOpt",
+        "Engineered for Prof. Amaresh Dalal (AnuPravaha CFD Lab, Mechanical Engineering, IIT Guwahati)  •  33/33 C++20 Tests  •  11.74x ILU-GMRES  •  p=3.01 RKDG-P2  •  -67.5% AUV IBM  •  -79.2% TopOpt",
     )
 
     # KPI Pill Strip inside Header
     kpis = [
-        ("28/28 C++20 Tests", "2D/3D + Gmsh CAD FVM"),
-        ("11.74x ILU0-GMRES", "9.39x Sync-Free Cheb-AMG"),
-        ("2.0% CLSVOF & PISO", "Young-Laplace & 0.068% Vortex"),
-        ("-67.5% AUV IBM", "Isovolumetric Myring Hull Drag"),
-        ("-79.2% TopOpt & FNO", "Adjoint Fin & 77x C++20 FNO-2D"),
-        ("100 Live Solvers", "100% Pytest Verified on GitHub"),
+        ("33/33 C++20 Tests", "2D/3D + Gmsh CAD + AMR"),
+        ("11.74x ILU0-GMRES", "50% RAM Mixed FP32/FP64"),
+        ("p=3.01 RKDG-P2", "9,337x vs FVM1 & 0.068% PISO"),
+        ("-67.5% AUV IBM", "2.0% CLSVOF & 0.35% MHD"),
+        ("-79.2% TopOpt & P1", "3.27x P1 Rad & 77x FNO-2D"),
+        ("100 Live Solvers", "30 Standalone + 100 on GitHub"),
     ]
     kw = (W_PT - 128 - 5 * 24) / 6.0
     for idx, (kv, kl) in enumerate(kpis):
@@ -247,18 +247,18 @@ def main():
     yc = draw_card(c, x3, bot_y, col_w, h3_bot, "6. Verification Ledger & Complete Abbreviations Glossary", f_bold)
     c.setFont(f_bold, 26)
     c.setFillColor(NAVY)
-    c.drawString(x3 + 26, yc, "Table 1: Verified C++20 v7.0.0 (28/28 Tests) & 100-Solver Summary")
+    c.drawString(x3 + 26, yc, "Table 1: Verified C++20 v8.0.0 (33/33 Tests) & 100-Solver Summary")
     yc -= 24
 
     headers = ["Solver / Ecosystem Module", "Verified Quantitative Metric"]
     rows = [
-        ("2D+3D Gmsh .msh CAD & MMS", "GCL < 7.5e-18; p_2D = 1.97 (318x); p_3D = 1.94"),
-        ("ILU(0)-GMRES & Cheb4-AMG", "High-Pe 317->27 (11.74x); Cheb4 216->23 (9.39x)"),
-        ("2-Stage PISO & 3D Ku SIMPLE", "PISO KE err 0.068% (div 1.7e-15); 3D Ku RMSE 0.059"),
-        ("CLSVOF & Micro-AUV IBM", "Laplace err 2.00%; Myring AUV drag -67.53%"),
-        ("Adjoint TopOpt & Harmonic CHT", "TopOpt -79.20% J (40% vol); CHT flux err 3.3e-10"),
+        ("2D/3D Gmsh CAD & Kelly AMR", "AMR 642 vs 2400 cells (2.32x, GCL=0); p_3D=1.94"),
+        ("ILU-GMRES, Cheb-AMG & FP32/64", "11.74x GMRES; 9.39x Cheb4; FP32/64 -50% RAM"),
+        ("3rd-Order RKDG-P2 & PISO", "RKDG-P2 p=3.01 (9337x); PISO 0.068%; Ku 0.059"),
+        ("CLSVOF, AUV IBM & MHD", "CLSVOF 2.0%; AUV IBM -67.5% drag; MHD 0.35%"),
+        ("Adjoint TopOpt, P1 Rad & CHT", "TopOpt -79.2% J; P1 Nu 3.27x; CHT err 3.3e-10"),
         ("C++20 FNO-2D & NEON SIMD", "FNO-2D 77.0x (3.2e-12 err); 1,228.0 MCUPS SIMD"),
-        ("100 Live Solvers + Python C-API", "AUV, ESP, VRFB, FNO, KAN, SINDy (100% PASS)"),
+        ("100 Live Solvers + Python C-API", "30 Standalone + 100 Live on GitHub (100% PASS)"),
     ]
     tx = x3 + 26
     tw = col_w - 52
@@ -294,8 +294,8 @@ def main():
     yc -= 34
     draw_wrapped(
         c,
-        "Abbreviations (0 Unexplained): AD = Automatic Differentiation; AMG = Algebraic Multigrid; API = Application Programming Interface; ARM64 NEON = 64-Bit Advanced RISC 128-Bit Vector Extension; AUV = Autonomous Underwater Vehicle; CAD = Computer-Aided Design; CFD = Computational Fluid Dynamics; CHT = Conjugate Heat Transfer; CLSVOF = Coupled Level-Set and Volume-of-Fluid; EHD = Electrohydrodynamics; ESP = Electrostatic Precipitator; FNO = Fourier Neural Operator; FVM = Finite Volume Method; GCL = Geometric Conservation Law; GMRES = Generalized Minimal Residual; GPU = Graphics Processing Unit; IBM = Immersed Boundary Method; ILU(0) = Zero-Fill Incomplete Lower-Upper; KAN = Kolmogorov-Arnold Network; KE = Kinetic Energy; Li-ion = Lithium-Ion; MCUPS = Million Cell-Updates Per Second; MMS = Method of Manufactured Solutions; PCG = Preconditioned Conjugate Gradient; PCM = Phase Change Material; Pe = Peclet Number; PISO = Pressure-Implicit with Splitting of Operators; RCB = Recursive Coordinate Bisection; RCM = Reverse Cuthill-McKee; RMSE = Root-Mean-Square Error; SERB MATRICS = Science and Engineering Research Board Grant; SIMD = Single-Instruction Multiple-Data; SIMPLE = Semi-Implicit Method for Pressure-Linked Equations; SINDy = Sparse Identification of Nonlinear Dynamics; TopOpt = Topology Optimization; VRFB = Vanadium Redox Flow Battery.",
-        tx, yc, tw, f_reg, 24, INK, leading=29.5,
+        "Abbreviations (0 Unexplained): AD = Automatic Differentiation; AMG = Algebraic Multigrid; AMR = Adaptive Mesh Refinement; API = Application Programming Interface; ARM64 NEON = 64-Bit Advanced RISC 128-Bit Vector Extension; AUV = Autonomous Underwater Vehicle; CAD = Computer-Aided Design; CFD = Computational Fluid Dynamics; CHT = Conjugate Heat Transfer; CLSVOF = Coupled Level-Set and Volume-of-Fluid; EHD = Electrohydrodynamics; FNO = Fourier Neural Operator; FP32/64 = 32/64-Bit Floating Point; FVM = Finite Volume Method; GCL = Geometric Conservation Law; GMRES = Generalized Minimal Residual; IBM = Immersed Boundary Method; ILU = Incomplete Lower-Upper; Li-ion = Lithium-Ion; MCUPS = Million Cell-Updates Per Second; MHD = Magnetohydrodynamics; MMS = Method of Manufactured Solutions; PCG = Preconditioned Conjugate Gradient; PCM = Phase Change Material; PISO = Pressure-Implicit with Splitting of Operators; RAM = Random-Access Memory; RCB = Recursive Coordinate Bisection; RCM = Reverse Cuthill-McKee; RKDG-P2 = 3rd-Order Runge-Kutta Discontinuous Galerkin; RMSE = Root-Mean-Square Error; SERB MATRICS = Science & Engineering Research Board Grant; SIMD = Single-Instruction Multiple-Data; SIMPLE = Semi-Implicit Method for Pressure-Linked Equations; TopOpt = Topology Optimization.",
+        tx, yc, tw, f_reg, 24, INK, leading=28.8,
     )
 
     # Bottom Footer Bar

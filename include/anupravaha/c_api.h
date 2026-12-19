@@ -72,6 +72,21 @@ typedef struct {
 AnuV7MultiphysicsSciMLStats anu_run_v7_multiphysics_sciml_benchmarks(int write_csvs,
                                                                      int num_threads);
 
+typedef struct {
+    int amr_cells;
+    int amr_uniform_fine_cells;
+    double amr_error_drop_factor;
+    double p1_rad_enhancement_ratio;
+    double p1_rad_balance_err;
+    double mhd_ha8_rel_l2_err;
+    double dg_p2_order;
+    double dg_p2_gain_over_fvm1;
+    double mixed_fp32_fp64_parity;
+} AnuV8ExascaleStats;
+
+// 6. Run v8.0.0 Conforming Kelly AMR, P1 Radiation, Hartmann MHD, Modal RKDG-P2 & Mixed FP32/FP64
+AnuV8ExascaleStats anu_run_v8_exascale_benchmarks(int write_csvs, int num_threads);
+
 #ifdef __cplusplus
 }
 #endif

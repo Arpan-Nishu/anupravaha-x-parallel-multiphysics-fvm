@@ -83,6 +83,8 @@ def test_parallel_scaling_and_vtk_unstructured_outputs():
         "clsvof_young_laplace_droplet.vtk",
         "ibm_micro_auv_myring_hull.vtk",
         "adjoint_topology_optimized_fin.vtk",
+        "amr_kelly_refined_hybrid.vtk",
+        "p1_radiation_participating_media.vtk",
     ]:
         p = os.path.join(RESULTS_DIR, vtk_name)
         assert os.path.exists(p), f"Missing VTK output {vtk_name}"
@@ -106,6 +108,7 @@ def test_publication_figures_geometry_typography_and_palette():
         "fig4_parallel_scaling_and_architecture.pdf",
         "fig5_v6_gmres_piso_cht_3d_benchmarks.pdf",
         "fig6_v7_clsvof_auv_ibm_adjoint_topopt.pdf",
+        "fig7_v8_mhd_hartmann_and_dg_p2_amr.pdf",
     ]
     for fname in expected_figs:
         fpath = os.path.join(FIGURES_DIR, fname)
@@ -189,6 +192,15 @@ def test_100_repo_ecosystem_c_api_docx_presentation_and_web_studio():
         and v7["cheb_amg_speedup"] > 8.5
         and v7["fno2d_speedup"] > 15.0
         and v7["topopt_compliance_drop_pct"] > 60.0
+    )
+    v8 = ap.run_v8_exascale_benchmarks(False, 4)
+    assert (
+        v8["amr_error_drop_factor"] > 2.2
+        and v8["p1_rad_enhancement_ratio"] > 2.5
+        and v8["p1_rad_balance_err"] < 1e-10
+        and v8["mhd_ha8_rel_l2_err"] < 0.01
+        and v8["dg_p2_order"] > 2.85
+        and v8["mixed_fp32_fp64_parity"] < 1e-11
     )
 
     # Verify editable 14pt Royal Academic DOCX MD5 parity & zero #000000 in OOXML

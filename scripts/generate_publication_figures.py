@@ -1081,6 +1081,160 @@ def build_fig6():
     return pdf_path
 
 
+# =============================================================================
+# Figure 7: v8.0.0 MHD Hartmann Lorentz Profiles & 3rd-Order Modal RKDG-P2
+# =============================================================================
+def build_fig7():
+    mhd_rows = read_csv("v8_mhd_hartmann_profiles.csv")
+    dg_rows = read_csv("v8_dg_p2_convergence.csv")
+
+    W, H = 468.0, 504.0
+    pdf_path = os.path.join(FIGURES_DIR, "fig7_v8_mhd_hartmann_and_dg_p2_amr.pdf")
+    c = init_canvas(pdf_path, W, H)
+
+    # --- Panel (a): Top [y = 282 .. 496] MHD Hartmann Channel Profiles ---
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.2)
+    c.drawString(12, 484, "(a) MHD Liquid-Metal Lorentz Channel: Ha = 0, 4, 8 Profiles")
+
+    px0, py0, pw, ph = 66, 294, 384, 174
+    c.setFillColor(PANEL_BG)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(1.0)
+    c.rect(px0, py0, pw, ph, stroke=1, fill=1)
+
+    def map_a(yv, uv):
+        x = px0 + yv * pw
+        y = py0 + (uv / 1.08) * ph
+        return x, y
+
+    c.setStrokeColor(GRID)
+    c.setLineWidth(0.6)
+    for yv in [0.0, 0.25, 0.50, 0.75, 1.0]:
+        xx, _ = map_a(yv, 0.0)
+        c.line(xx, py0, xx, py0 + ph)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawCentredString(xx, py0 - 16, f"{yv:.2f}")
+    for uv in [0.0, 0.25, 0.50, 0.75, 1.0]:
+        _, yy = map_a(0.0, uv)
+        c.line(px0, yy, px0 + pw, yy)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawRightString(px0 - 6, yy - 5, f"{uv:.2f}")
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(px0 + 0.5 * pw, py0 - 34, "Transverse Channel Coordinate y / H")
+    c.saveState()
+    c.translate(16, py0 + 0.5 * ph)
+    c.rotate(90)
+    c.drawCentredString(0, 0, "Normalized Velocity u(y) / u_max")
+    c.restoreState()
+
+    series = [
+        ("u_ha0_ex", "u_ha0_sim", COBALT),
+        ("u_ha4_ex", "u_ha4_sim", TEAL),
+        ("u_ha8_ex", "u_ha8_sim", CRIMSON),
+    ]
+    for ex_col, sim_col, col_c in series:
+        pth = c.beginPath()
+        for idx, r in enumerate(mhd_rows):
+            xx, yy = map_a(float(r["y"]), float(r[ex_col]))
+            if idx == 0:
+                pth.moveTo(xx, yy)
+            else:
+                pth.lineTo(xx, yy)
+        c.setStrokeColor(col_c)
+        c.setLineWidth(2.0)
+        c.drawPath(pth, stroke=1, fill=0)
+
+        c.setFillColor(WHITE)
+        c.setLineWidth(1.4)
+        for idx, r in enumerate(mhd_rows):
+            if idx % 9 == 2:
+                xx, yy = map_a(float(r["y"]), float(r[sim_col]))
+                c.circle(xx, yy, 3.2, stroke=1, fill=1)
+
+    c.setFont("TNR-B", 14.0)
+    c.setFillColor(CRIMSON)
+    c.drawCentredString(px0 + 0.5 * pw, py0 + 96, "Ha = 8 (Lorentz Plug Core)")
+    c.setFillColor(TEAL)
+    c.drawCentredString(px0 + 0.5 * pw, py0 + 62, "Ha = 4 (Intermediate MHD)")
+    c.setFillColor(COBALT)
+    c.drawCentredString(px0 + 0.5 * pw, py0 + 28, "Ha = 0 (Parabolic Poiseuille)")
+
+    # --- Panel (b): Bottom [y = 46 .. 218] 3rd-Order Modal RKDG-P2 vs FVM1 ---
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.2)
+    c.drawString(12, 232, "(b) 3rd-Order Modal Legendre RKDG-P2 vs. 1st-Order FVM")
+
+    bx0, by0, bw, bh = 66, 46, 384, 172
+    c.setFillColor(PANEL_BG)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(1.0)
+    c.rect(bx0, by0, bw, bh, stroke=1, fill=1)
+
+    lx_min, lx_max = math.log10(6.5), math.log10(80.0)
+    ly_min, ly_max = -5.4, -0.2
+
+    def map_b(nv, ev):
+        lx = math.log10(nv)
+        ly = max(ly_min, min(ly_max, math.log10(max(ev, 1e-12))))
+        x = bx0 + ((lx - lx_min) / (lx_max - lx_min)) * bw
+        y = by0 + ((ly - ly_min) / (ly_max - ly_min)) * bh
+        return x, y
+
+    c.setStrokeColor(GRID)
+    c.setLineWidth(0.6)
+    for nv in [8, 16, 32, 64]:
+        xx, _ = map_b(nv, 1e-3)
+        c.line(xx, by0, xx, by0 + bh)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawCentredString(xx, by0 - 16, str(nv))
+    for exp_v in [-1, -2, -3, -4, -5]:
+        _, yy = map_b(8, 10.0 ** exp_v)
+        c.line(bx0, yy, bx0 + bw, yy)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawRightString(bx0 - 6, yy - 5, f"10^{exp_v}")
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(bx0 + 0.5 * bw, by0 - 34, "Mesh Resolution N (Elements)")
+    c.saveState()
+    c.translate(16, by0 + 0.5 * bh)
+    c.rotate(90)
+    c.drawCentredString(0, 0, "Periodic L2 Error")
+    c.restoreState()
+
+    for col_name, col_c in [("fvm1_l2_err", CRIMSON), ("dg_p2_l2_err", TEAL)]:
+        pth = c.beginPath()
+        for idx, r in enumerate(dg_rows):
+            xx, yy = map_b(float(r["cells_N"]), float(r[col_name]))
+            if idx == 0:
+                pth.moveTo(xx, yy)
+            else:
+                pth.lineTo(xx, yy)
+        c.setStrokeColor(col_c)
+        c.setLineWidth(2.2)
+        c.drawPath(pth, stroke=1, fill=0)
+        c.setFillColor(WHITE)
+        for r in dg_rows:
+            xx, yy = map_b(float(r["cells_N"]), float(r[col_name]))
+            c.circle(xx, yy, 3.6, stroke=1, fill=1)
+
+    c.setFont("TNR-B", 14.0)
+    c.setFillColor(CRIMSON)
+    c.drawString(bx0 + 110, by0 + 132, "1st-Order Upwind FVM (O(h^1))")
+    c.setFillColor(TEAL)
+    c.drawString(bx0 + 72, by0 + 78, "Modal RKDG-P2 (p = 3.01, 9337x gain)")
+
+    c.save()
+    return pdf_path
+
+
 def render_png_qa(pdf_paths):
     for p in pdf_paths:
         doc = fitz.open(p)
@@ -1092,7 +1246,15 @@ def render_png_qa(pdf_paths):
 
 
 def main():
-    pdfs = [build_fig1(), build_fig2(), build_fig3(), build_fig4(), build_fig5(), build_fig6()]
+    pdfs = [
+        build_fig1(),
+        build_fig2(),
+        build_fig3(),
+        build_fig4(),
+        build_fig5(),
+        build_fig6(),
+        build_fig7(),
+    ]
     render_png_qa(pdfs)
 
 

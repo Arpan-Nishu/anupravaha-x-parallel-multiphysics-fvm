@@ -11,6 +11,7 @@
 #include "anupravaha/linalg.hpp"
 #include "anupravaha/gradient.hpp"
 #include "anupravaha/amg_adjoint.hpp"
+#include "anupravaha/amr_dg_mhd_rad.hpp"
 #include "anupravaha/clsvof_ibm_fno.hpp"
 #include "anupravaha/fvm_scalar.hpp"
 #include "anupravaha/gmsh_io_3d_flow.hpp"
@@ -724,6 +725,75 @@ void test_closed_loop_adjoint_thermal_topology_optimization() {
               << ", drop=" << res.compliance_reduction_pct << "%, vol=" << res.volume_fraction_final << ")\n";
 }
 
+void test_kelly_conforming_hybrid_amr_error_reduction() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    AMRBenchmarkResult res = solve_kelly_conforming_amr_poisson(
+        10, 0.25, pool, "results/amr_kelly_refined_hybrid.vtk");
+    ASSERT_TRUE(res.max_gcl_amr < 1e-14 && res.amr_cells < res.uniform_fine_cells,
+                "Conforming Red-Green Hybrid AMR must maintain exact GCL with zero hanging nodes");
+    ASSERT_TRUE(res.error_reduction_factor > 2.2,
+                "Kelly-guided Hybrid AMR must cut localized sharp-gradient L2 error by >2.2x");
+    std::cout << "[PASS] test_kelly_conforming_hybrid_amr_error_reduction (coarse="
+              << res.coarse_cells << " -> AMR=" << res.amr_cells
+              << " vs uniform=" << res.uniform_fine_cells
+              << ", err_drop=" << res.error_reduction_factor << "x, GCL=" << res.max_gcl_amr << ")\n";
+}
+
+void test_p1_radiative_convective_participating_media_fvm() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(20, 20, 1.0, 1.0, 0.04);
+    P1RadiationResult res = solve_p1_radiative_convective_fvm(
+        mesh, 2.0, 0.85, pool, "results/p1_radiation_participating_media.vtk");
+    ASSERT_TRUE(res.radiative_enhancement_ratio > 1.35,
+                "Coupled P1 participating-media radiation must boost total wall Nusselt heat transfer by >35%");
+    ASSERT_TRUE(res.global_heat_balance_rel_err < 1e-8,
+                "Coupled P1 conductive + radiative wall fluxes must satisfy global energy conservation");
+    std::cout << "[PASS] test_p1_radiative_convective_participating_media_fvm (Nu_cond="
+              << res.nu_pure_conduction << " -> Nu_P1_total=" << res.nu_total_p1_radiation
+              << ", ratio=" << res.radiative_enhancement_ratio
+              << "x, balance_err=" << res.global_heat_balance_rel_err << ")\n";
+}
+
+void test_mhd_hartmann_liquid_metal_lorentz_channel() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    MHDHartmannResult ha0 = solve_mhd_hartmann_channel_fvm(48, 0.0, pool);
+    MHDHartmannResult ha8 = solve_mhd_hartmann_channel_fvm(48, 8.0, pool);
+    ASSERT_TRUE(ha0.profile_rel_l2_error < 0.01 && ha8.profile_rel_l2_error < 0.015,
+                "Unstructured MHD Lorentz-force FVM must match analytical Hartmann hyperbolic profile within 1.5%");
+    ASSERT_TRUE(ha8.centerline_ratio_sim < ha0.centerline_ratio_sim,
+                "Transverse Hartmann magnetic damping must flatten the core velocity profile (u_max/u_bar drops)");
+    std::cout << "[PASS] test_mhd_hartmann_liquid_metal_lorentz_channel (Ha=0 err="
+              << ha0.profile_rel_l2_error << ", Ha=8 err=" << ha8.profile_rel_l2_error
+              << ", u_max/u_mean: " << ha0.centerline_ratio_sim << " -> " << ha8.centerline_ratio_sim << ")\n";
+}
+
+void test_modal_dg_p2_ssprk3_third_order_accuracy() {
+    using namespace anupravaha;
+    DGP2ConvergenceResult res = benchmark_modal_dg_p2_ssprk3(16, 32);
+    ASSERT_TRUE(res.observed_order_p2 > 2.80 && res.accuracy_gain_over_fvm1 > 40.0,
+                "Modal Legendre P^2 SSP-RK3 Discontinuous Galerkin must achieve ~3rd-order accuracy and >40x gain over FVM1");
+    std::cout << "[PASS] test_modal_dg_p2_ssprk3_third_order_accuracy (order_P2="
+              << res.observed_order_p2 << ", err_fine=" << res.err_fine_p2
+              << ", gain_vs_FVM1=" << res.accuracy_gain_over_fvm1 << "x)\n";
+}
+
+void test_mixed_precision_fp32_preconditioned_fp64_krylov() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(28, 28, 1.0, 1.0, 0.10);
+    MixedPrecisionStats st = benchmark_mixed_precision_fp32_fp64_solver(mesh, pool);
+    ASSERT_TRUE(st.final_fp64_residual < 1e-11 && st.parity_diff_vs_fp64 < 1e-10 &&
+                    st.memory_saving_pct > 45.0,
+                "FP32-preconditioned FP64 Krylov must reach full FP64 accuracy while saving 50% preconditioner memory");
+    std::cout << "[PASS] test_mixed_precision_fp32_preconditioned_fp64_krylov (iters="
+              << st.outer_fp64_iters << ", FP64_res=" << st.final_fp64_residual
+              << ", parity_diff=" << st.parity_diff_vs_fp64
+              << ", mem_saved=" << st.memory_saving_pct << "%)\n";
+}
+
 }  // namespace
 
 int main() {
@@ -755,6 +825,11 @@ int main() {
     test_chebyshev_polynomial_amg_sync_free_acceleration();
     test_cpp20_spectral_fno2d_operator_surrogate();
     test_closed_loop_adjoint_thermal_topology_optimization();
-    std::cout << "All Cycle-1..12 (28/28) 2D+3D+Gmsh3D+3D-SIMPLE+ILU0-GMRES+PISO+CHT+CLSVOF+IBM-AUV+ChebAMG+FNO2D+TopOpt C++20 TDD tests passed!\n";
+    test_kelly_conforming_hybrid_amr_error_reduction();
+    test_p1_radiative_convective_participating_media_fvm();
+    test_mhd_hartmann_liquid_metal_lorentz_channel();
+    test_modal_dg_p2_ssprk3_third_order_accuracy();
+    test_mixed_precision_fp32_preconditioned_fp64_krylov();
+    std::cout << "All Cycle-1..13 (33/33) 2D+3D+Gmsh3D+3D-SIMPLE+ILU0-GMRES+PISO+CHT+CLSVOF+IBM-AUV+ChebAMG+FNO2D+TopOpt+AMR+P1Rad+MHD+DGP2+FP32/FP64 C++20 TDD tests passed!\n";
     return 0;
 }

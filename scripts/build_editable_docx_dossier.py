@@ -212,8 +212,8 @@ def main():
     p_title.paragraph_format.space_before = Pt(36)
     p_title.paragraph_format.space_after = Pt(18)
     rt = p_title.add_run(
-        "AnuPravaha-X (v7.0.0): A 2D and 3D C++20 Parallel, AMG/ILU(0)-GMRES, Unsteady PISO, "
-        "CLSVOF, Micro-AUV IBM, Spectral FNO-2D, and Discrete-Adjoint Topology Optimization "
+        "AnuPravaha-X (v8.0.0): A 2D and 3D C++20 Parallel, Conforming AMR, Modal RKDG-P2, "
+        "P1 Radiation, Hartmann MHD, CLSVOF, Micro-AUV IBM, Spectral FNO-2D, and Discrete-Adjoint "
         "Multiphysics Solver on Hybrid Unstructured Meshes with a 100-Repository Ecosystem"
     )
     style_run(rt, 18.0, bold=True, color=NAVY)
@@ -292,6 +292,7 @@ def main():
         [
             ["AD", "Automatic Differentiation via dual-number operator overloading"],
             ["AMG", "Algebraic Multigrid two-level Galerkin aggregation preconditioner"],
+            ["AMR", "Adaptive Mesh Refinement conforming red-green local subdivision"],
             ["ARM64 NEON", "Advanced RISC Machine 64-bit 128-bit fused-multiply-add SIMD instruction set"],
             ["C-ABI", "C Application Binary Interface shared-library interoperability layer"],
             ["CAD", "Computer-Aided Design unstructured Gmsh .msh mesh format"],
@@ -310,6 +311,7 @@ def main():
             ["ILU(0)", "Zero-Fill Incomplete Lower-Upper sparse matrix preconditioner"],
             ["Li-ion", "Lithium-ion electrochemical battery technology"],
             ["MCUPS", "Million Cell-Updates Per Second parallel throughput metric"],
+            ["MHD", "Magnetohydrodynamics electrically conducting Lorentz-force fluid flow"],
             ["MMS", "Method of Manufactured Solutions formal order-of-accuracy verification"],
             ["MPI", "Message Passing Interface distributed-memory parallel standard"],
             ["MUSCL", "Monotone Upstream-Centered Schemes for Conservation Laws"],
@@ -318,6 +320,7 @@ def main():
             ["PISO", "Pressure-Implicit with Splitting of Operators unsteady flow solver"],
             ["RCB", "Recursive Coordinate Bisection domain decomposition"],
             ["RCM", "Reverse Cuthill-McKee sparse matrix bandwidth reduction ordering"],
+            ["RKDG-P2", "Third-Order Modal Legendre Runge-Kutta Discontinuous Galerkin solver"],
             ["SciML", "Scientific Machine Learning"],
             ["SIMD", "Single-Instruction Multiple-Data vector register parallelism"],
             ["SIMPLE", "Semi-Implicit Method for Pressure-Linked Equations"],
@@ -387,6 +390,8 @@ def main():
             ["Monolithic Harmonic CHT", "Patankar (1980)", "T_int = 390.82 K (exact 390.91 K); flux err = 3.29e-10", "1.83x flow boost"],
             ["CLSVOF & Micro-AUV IBM", "Brackbill (1992); Mittal (2005)", "Young-Laplace 2.0% err; Micro-AUV IBM -67.53% drag", "28/28 C++20 PASS"],
             ["Cheb4-AMG, FNO-2D & TopOpt", "Adams (2003); Li (2021); Bendsoe (2003)", "Cheb4 9.39x; C++20 FNO-2D 77.0x; TopOpt -79.20% J", "0 inner dots"],
+            ["Kelly AMR, P1 Rad & MHD", "Kelly (1983); Modest (2013); Hartmann (1937)", "AMR 2.32x (GCL=0); P1 Nu 3.27x; MHD Ha=8 err 0.35%", "33/33 C++20 PASS"],
+            ["Modal RKDG-P2 & Mixed FP32/64", "Cockburn & Shu (1989); Carson & Higham (2018)", "RKDG-P2 order 3.01 (9337x); FP32/64 res 3.47e-14 (-50% RAM)", "Exascale ready"],
             ["Taylor EHD & 21700 Battery PCM", "Taylor (1966); Brent et al. (1988)", "3.10% E-field err; 313.08 K -> 303.88 K (-9.20 K)", "PASS"],
             ["Galerkin AMG-PCG & Adjoint", "Vanek (1996); Giles & Pierce (2000)", "AMG 206 -> 27 (7.63x); Adjoint vs Dual AD 3.48e-13", "Machine-exact"],
             ["RCM + ARM64 NEON / Metal SIMD", "George & Liu (1981)", "25.93x CSR bandwidth cut; 1,228.0 MCUPS ELLPACK", "1.33e-15 FP64"],
@@ -445,6 +450,14 @@ def main():
         "fig6_v7_clsvof_auv_ibm_adjoint_topopt.png",
         "Verification of balanced-force CLSVOF Young-Laplace capillary jump (sigma/R) and closed-loop Discrete-Adjoint thermal fin topology optimization (-79.2% compliance).",
         "Panel (a) matches skewed-grid CLSVOF droplet capillary jumps across R = 0.16 to 0.35 m against analytical sigma/R within 2.00% at 2.82e-16 VOF mass drift. Panel (b) drops thermal compliance by 79.20% over 18 Discrete-Adjoint optimality-criteria iterations at 40% copper volume fraction alongside 67.53% Micro-AUV IBM hull drag reduction.",
+    )
+
+    add_figure_block(
+        doc,
+        7,
+        "fig7_v8_mhd_hartmann_and_dg_p2_amr.png",
+        "Verification of MHD liquid-metal Hartmann Lorentz velocity profiles (Ha = 0, 4, 8) and third-order modal Legendre RKDG-P2 spatial convergence (p = 3.008).",
+        "Panel (a) matches unstructured hybrid FVM normalized velocity profiles against analytical hyperbolic Hartmann solutions within 0.352% across Ha = 0, 4, 8. Panel (b) demonstrates third-order spatial convergence (p = 3.008, 9,336.6x lower error than first-order FVM) alongside conforming Kelly Red-Green AMR (GCL = 0) and 50%-memory-saving mixed-precision FP32/FP64 Krylov refinement.",
     )
 
     os.makedirs(REPORT_DIR, exist_ok=True)

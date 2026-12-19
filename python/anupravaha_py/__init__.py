@@ -66,6 +66,20 @@ class AnuV7MultiphysicsSciMLStats(ctypes.Structure):
     ]
 
 
+class AnuV8ExascaleStats(ctypes.Structure):
+    _fields_ = [
+        ("amr_cells", ctypes.c_int),
+        ("amr_uniform_fine_cells", ctypes.c_int),
+        ("amr_error_drop_factor", ctypes.c_double),
+        ("p1_rad_enhancement_ratio", ctypes.c_double),
+        ("p1_rad_balance_err", ctypes.c_double),
+        ("mhd_ha8_rel_l2_err", ctypes.c_double),
+        ("dg_p2_order", ctypes.c_double),
+        ("dg_p2_gain_over_fvm1", ctypes.c_double),
+        ("mixed_fp32_fp64_parity", ctypes.c_double),
+    ]
+
+
 def _load_lib():
     lib = ctypes.CDLL(_LIB_PATH)
     lib.anu_analyze_hybrid_2d.argtypes = [
@@ -99,6 +113,8 @@ def _load_lib():
     lib.anu_run_v6_frontier_benchmarks.restype = AnuV6FrontierStats
     lib.anu_run_v7_multiphysics_sciml_benchmarks.argtypes = [ctypes.c_int, ctypes.c_int]
     lib.anu_run_v7_multiphysics_sciml_benchmarks.restype = AnuV7MultiphysicsSciMLStats
+    lib.anu_run_v8_exascale_benchmarks.argtypes = [ctypes.c_int, ctypes.c_int]
+    lib.anu_run_v8_exascale_benchmarks.restype = AnuV8ExascaleStats
     return lib
 
 
@@ -188,4 +204,20 @@ def run_v7_multiphysics_sciml_benchmarks(write_csvs=True, num_threads=4):
         "fno2d_rel_l2_err": s.fno2d_rel_l2_err,
         "fno2d_speedup": s.fno2d_speedup,
         "topopt_compliance_drop_pct": s.topopt_compliance_drop_pct,
+    }
+
+
+def run_v8_exascale_benchmarks(write_csvs=True, num_threads=4):
+    lib = _load_lib()
+    s = lib.anu_run_v8_exascale_benchmarks(1 if write_csvs else 0, num_threads)
+    return {
+        "amr_cells": s.amr_cells,
+        "amr_uniform_fine_cells": s.amr_uniform_fine_cells,
+        "amr_error_drop_factor": s.amr_error_drop_factor,
+        "p1_rad_enhancement_ratio": s.p1_rad_enhancement_ratio,
+        "p1_rad_balance_err": s.p1_rad_balance_err,
+        "mhd_ha8_rel_l2_err": s.mhd_ha8_rel_l2_err,
+        "dg_p2_order": s.dg_p2_order,
+        "dg_p2_gain_over_fvm1": s.dg_p2_gain_over_fvm1,
+        "mixed_fp32_fp64_parity": s.mixed_fp32_fp64_parity,
     }
