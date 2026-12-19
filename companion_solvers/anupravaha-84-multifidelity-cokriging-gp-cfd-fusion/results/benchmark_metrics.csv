@@ -1,0 +1,2 @@
+n_coarse,n_fine,rmse_single_fidelity,rmse_multifidelity,accuracy_gain_x
+18,4,4.306359920238517,0.0030536749082247607,1410.2221256885523

@@ -1,0 +1,2 @@
+alpha_cut,cartesian_cfl,unmerged_max_amp,merged_max_amp,mass_conservation_err
+0.001,0.8,46568763029617.94,1.2166544197494455,2.220446049250313e-16

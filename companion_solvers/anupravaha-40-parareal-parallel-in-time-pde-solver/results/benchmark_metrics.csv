@@ -1,0 +1,2 @@
+p_slices,parareal_iters,err_coarse_k0,err_parareal_k4,theoretical_speedup_bound
+16,4,0.002289938162541305,1.8467449791614854e-12,3.5555555555555554

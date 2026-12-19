@@ -1,0 +1,2 @@
+latent_dim,loss,adjoint_vs_fd_rel_err
+4,0.47413831260425043,8.930325348325397e-08

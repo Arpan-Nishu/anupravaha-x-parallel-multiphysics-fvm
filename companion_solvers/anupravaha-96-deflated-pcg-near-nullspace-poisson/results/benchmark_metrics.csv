@@ -1,0 +1,2 @@
+iters_jacobi_pcg,iters_deflated_pcg,speedup_x,deflated_true_rel_res
+96,38,2.526315789473684,5.6634183361490665e-11

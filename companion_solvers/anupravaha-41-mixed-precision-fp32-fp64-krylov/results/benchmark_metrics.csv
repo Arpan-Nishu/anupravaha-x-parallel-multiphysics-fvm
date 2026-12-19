@@ -1,0 +1,2 @@
+n_dofs,rel_res_pure_fp32,rel_res_mixed_fp32_fp64,precision_gain_x,refinement_steps
+324,8.59313667667836e-08,2.731345785744011e-16,314611819.62127924,4

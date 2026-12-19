@@ -1,0 +1,2 @@
+grid_n,kappa_sim,kappa_exact,curvature_rel_err,mass_conservation_err,shape_l1_err
+64,4.979719460633497,5.0,0.004056107873300618,2.1840497809042331e-16,0.022617613682862497

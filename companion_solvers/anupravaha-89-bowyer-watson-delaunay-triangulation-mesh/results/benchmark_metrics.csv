@@ -1,0 +1,2 @@
+n_points,n_triangles,area_err,delaunay_violations
+85,132,4.440892098500626e-16,0

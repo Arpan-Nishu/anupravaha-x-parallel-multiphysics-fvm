@@ -1,0 +1,2 @@
+n_amr_leaves,n_uniform_fine,cell_compression_x,amr_l2_err,uniform_64_l2_err,uniform_16_l2_err
+718,4096,5.704735376044568,0.01111500886052178,0.010352690728536703,0.09047168581951123

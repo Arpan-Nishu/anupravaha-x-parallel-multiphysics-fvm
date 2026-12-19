@@ -1,0 +1,2 @@
+s_step,allreduces_standard_cg,allreduces_ca_cg,sync_reduction_x,rel_res,sol_diff_vs_cg
+4,64,14,4.571428571428571,1.7091725445712418e-12,1.683834063724963e-12

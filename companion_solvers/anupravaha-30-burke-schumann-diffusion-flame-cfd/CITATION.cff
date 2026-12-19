@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this multiphysics CFD solver repository, please cite it as below."
+authors:
+  - family-names: "Nishu"
+    given-names: "Arpan"
+    affiliation: "Indian Institute of Technology Guwahati"
+title: "Conserved Mixture-Fraction Burke-Schumann Laminar Reacting Diffusion Flame CFD"
+version: 1.0.0
+date-released: 2026-12-19
+license: MIT

@@ -27,18 +27,38 @@ publish_repo() {
     local desc="$3"
     (
         cd "$repo_dir"
-        if "$GH_BIN" repo view "${GH_OWNER}/${slug}" >/dev/null 2>&1; then
-            if git remote get-url origin >/dev/null 2>&1; then
-                git remote set-url origin "https://github.com/${GH_OWNER}/${slug}.git"
-            else
-                git remote add origin "https://github.com/${GH_OWNER}/${slug}.git"
-            fi
+        if git remote get-url origin >/dev/null 2>&1; then
             git push -u origin main --tags
-        else
-            "$GH_BIN" repo create "$slug" "$VISIBILITY" \
-                --description "$desc" \
-                --source=. --remote=origin --push
+            return 0
         fi
+        if "$GH_BIN" repo view "${GH_OWNER}/${slug}" >/dev/null 2>&1; then
+            git remote add origin "https://github.com/${GH_OWNER}/${slug}.git"
+            git push -u origin main --tags
+            return 0
+        fi
+        local out=""
+        if out="$("$GH_BIN" repo create "$slug" "$VISIBILITY" \
+            --description "$desc" \
+            --source=. --remote=origin --push 2>&1)"; then
+            echo "$out"
+            git push origin --tags
+            sleep 4
+            return 0
+        fi
+        if [[ "$out" == *"too many repositories, too quickly"* ]]; then
+            echo "  [GitHub Rate-Limit Cooldown] Waiting 65s per GitHub secondary burst policy before retrying $slug ..."
+            sleep 65
+            if out="$("$GH_BIN" repo create "$slug" "$VISIBILITY" \
+                --description "$desc" \
+                --source=. --remote=origin --push 2>&1)"; then
+                echo "$out"
+                git push origin --tags
+                sleep 4
+                return 0
+            fi
+        fi
+        echo "$out" >&2
+        return 1
     )
 }
 
@@ -151,10 +171,12 @@ SUB_REPOS=(
 idx=2
 for slug in "${SUB_REPOS[@]}"; do
     printf "[%03d/100] Publishing Standalone Multiphysics/HPC/SciML Repo: %s ...\n" "$idx" "$slug"
-    publish_repo "$ROOT_DIR/github_repos/$slug" "$slug" \
-        "Verified Multiphysics CFD, Exascale HPC & MIT-SciML Solver ($slug) — Unstructured FVM / Adjoint / FNO / KAN / SINDy / DG / SEM / WENO5 / LBM / AMG"
+    if ! publish_repo "$ROOT_DIR/github_repos/$slug" "$slug" \
+        "Verified Multiphysics CFD, Exascale HPC & MIT-SciML Solver ($slug) — Unstructured FVM / Adjoint / FNO / KAN / SINDy / DG / SEM / WENO5 / LBM / AMG"; then
+        echo "Stopped at [$idx/100] ($slug) due to GitHub hourly createRepository quota. Re-run ./push_all_100_to_github.sh after cooldown to resume automatically!"
+        exit 0
+    fi
     idx=$((idx + 1))
-    sleep 0.15
 done
 
 echo "All 100 MIT-Grade AnuPravaha-X Multiphysics CFD, Exascale HPC & SciML repositories are live on GitHub!"

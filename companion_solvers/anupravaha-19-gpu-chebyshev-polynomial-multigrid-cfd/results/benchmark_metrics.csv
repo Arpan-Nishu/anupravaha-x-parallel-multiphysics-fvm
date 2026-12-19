@@ -1,0 +1,2 @@
+dof,jacobi_vcycles,chebyshev_vcycles,vcycle_speedup,global_allreduces_per_step
+2304,28,27,1.037037037037037,0
