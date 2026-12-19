@@ -54,6 +54,24 @@ typedef struct {
 //    and optionally export CSV curves to `results/` when `write_csvs != 0`
 AnuV6FrontierStats anu_run_v6_frontier_benchmarks(int write_csvs, int num_threads);
 
+typedef struct {
+    double clsvof_laplace_rel_err;
+    double clsvof_mass_drift;
+    double ibm_cd_bluff;
+    double ibm_cd_myring_auv;
+    double ibm_drag_reduction_pct;
+    int cheb_amg_iters;
+    double cheb_amg_speedup;
+    double fno2d_rel_l2_err;
+    double fno2d_speedup;
+    double topopt_compliance_drop_pct;
+} AnuV7MultiphysicsSciMLStats;
+
+// 5. Run v7.0.0 CLSVOF Young-Laplace, Micro-AUV IBM, Sync-Free Chebyshev-AMG,
+//    Native C++20 Spectral FNO-2D & Closed-Loop Discrete-Adjoint Topology Optimization
+AnuV7MultiphysicsSciMLStats anu_run_v7_multiphysics_sciml_benchmarks(int write_csvs,
+                                                                     int num_threads);
+
 #ifdef __cplusplus
 }
 #endif

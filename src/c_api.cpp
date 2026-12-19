@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "anupravaha/amg_adjoint.hpp"
+#include "anupravaha/clsvof_ibm_fno.hpp"
 #include "anupravaha/gmsh_io_3d_flow.hpp"
 #include "anupravaha/gradient.hpp"
 #include "anupravaha/krylov_piso_cht.hpp"
@@ -172,6 +173,58 @@ AnuV6FrontierStats anu_run_v6_frontier_benchmarks(int write_csvs, int num_thread
     out.cht_flux_rel_err = cht.flux_conservation_rel_err;
     out.cavity3d_ku_rmse = c3d.u_centerline_rmse_ku;
     return out;
+}
+
+AnuV7MultiphysicsSciMLStats anu_run_v7_multiphysics_sciml_benchmarks(int write_csvs,
+                                                                     int num_threads) {
+    using namespace anupravaha;
+    ThreadPool pool(std::max(1, num_threads));
+
+    HybridMesh m_cls = HybridMesh::build_hybrid_box(36, 36, 1.0, 1.0, 0.04);
+    CLSVOFDropletResult cls = solve_clsvof_young_laplace(m_cls, 0.25, 0.50, pool, "");
+
+    HybridMesh m_ibm = HybridMesh::build_hybrid_box(40, 20, 2.0, 1.0, 0.02);
+    IBMAUVResult ibm = solve_ibm_micro_auv_hull_comparison(m_ibm, 100.0, pool, "");
+
+    HybridMesh m_amg = HybridMesh::build_hybrid_box(40, 40, 1.0, 1.0, 0.12);
+    ChebyshevAMGStats cheb = benchmark_chebyshev_polynomial_amg(m_amg, 4, pool);
+
+    CppFNO2DStats fno = benchmark_cpp20_spectral_fno2d(16, 4, pool);
+
+    HybridMesh m_top = HybridMesh::build_hybrid_box(18, 18, 1.0, 1.0, 0.05);
+    AdjointTopOptResult top =
+        solve_adjoint_thermal_topology_optimization(m_top, 0.40, 18, pool, "");
+
+    if (write_csvs != 0) {
+        std::ofstream fc("results/v7_clsvof_radii.csv");
+        fc << "radius_m,dp_sim_Pa,dp_exact_Pa,rel_error\n" << std::setprecision(10);
+        for (double r : {0.16, 0.20, 0.25, 0.30, 0.35}) {
+            auto cr = solve_clsvof_young_laplace(m_cls, r, 0.50, pool, "");
+            fc << r << "," << cr.delta_p_sim << "," << cr.delta_p_exact << ","
+               << cr.laplace_rel_error << "\n";
+        }
+
+        std::ofstream ft("results/v7_topopt_history.csv");
+        ft << "iter,compliance_J,normalized_J\n" << std::setprecision(10);
+        double j0 = std::max(top.initial_compliance_J, 1e-30);
+        for (size_t k = 0; k < top.compliance_history.size(); ++k) {
+            ft << k << "," << top.compliance_history[k] << ","
+               << (top.compliance_history[k] / j0) << "\n";
+        }
+    }
+
+    AnuV7MultiphysicsSciMLStats st{};
+    st.clsvof_laplace_rel_err = cls.laplace_rel_error;
+    st.clsvof_mass_drift = cls.vof_mass_rel_drift;
+    st.ibm_cd_bluff = ibm.cd_bluff_cylinder;
+    st.ibm_cd_myring_auv = ibm.cd_myring_auv_hull;
+    st.ibm_drag_reduction_pct = ibm.drag_reduction_pct;
+    st.cheb_amg_iters = cheb.chebyshev_amg_iters;
+    st.cheb_amg_speedup = cheb.speedup_over_jacobi;
+    st.fno2d_rel_l2_err = fno.mean_rel_l2_error;
+    st.fno2d_speedup = fno.inference_speedup;
+    st.topopt_compliance_drop_pct = top.compliance_reduction_pct;
+    return st;
 }
 
 }  // extern "C"

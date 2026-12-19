@@ -11,6 +11,7 @@
 #include "anupravaha/linalg.hpp"
 #include "anupravaha/gradient.hpp"
 #include "anupravaha/amg_adjoint.hpp"
+#include "anupravaha/clsvof_ibm_fno.hpp"
 #include "anupravaha/fvm_scalar.hpp"
 #include "anupravaha/gmsh_io_3d_flow.hpp"
 #include "anupravaha/krylov_piso_cht.hpp"
@@ -654,6 +655,75 @@ void test_3d_gmsh_msh2_wedge_hex_cad_roundtrip() {
               << ", max_GCL3D=" << gcl3 << ", WLSQ3D_err=" << wlsq3 << ")\n";
 }
 
+void test_clsvof_young_laplace_capillary_pressure_jump() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(36, 36, 1.0, 1.0, 0.04);
+    CLSVOFDropletResult res = solve_clsvof_young_laplace(
+        mesh, 0.25, 0.50, pool, "results/clsvof_young_laplace_droplet.vtk");
+    ASSERT_TRUE(res.laplace_rel_error < 0.045,
+                "Balanced-force CLSVOF CSF solver must reproduce Young-Laplace delta_p = sigma/R within 4.5%");
+    ASSERT_TRUE(res.vof_mass_rel_drift < 1e-12,
+                "Conservative CLSVOF flux update must conserve droplet VOF mass to machine precision");
+    std::cout << "[PASS] test_clsvof_young_laplace_capillary_pressure_jump (dp_sim=" << res.delta_p_sim
+              << " vs exact=" << res.delta_p_exact << ", rel_err=" << res.laplace_rel_error
+              << ", mass_drift=" << res.vof_mass_rel_drift << ")\n";
+}
+
+void test_ibm_micro_auv_myring_hull_drag_reduction() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(40, 20, 2.0, 1.0, 0.02);
+    IBMAUVResult res = solve_ibm_micro_auv_hull_comparison(
+        mesh, 100.0, pool, "results/ibm_micro_auv_myring_hull.vtk");
+    ASSERT_TRUE(res.cd_bluff_cylinder > 0.8 && res.cd_myring_auv_hull > 0.2,
+                "IBM Brinkman drag coefficients must lie in physical viscous regime");
+    ASSERT_TRUE(res.drag_reduction_pct > 20.0,
+                "Streamlined Myring Micro-AUV hull must reduce hydrodynamic drag by >20% vs bluff cylinder");
+    std::cout << "[PASS] test_ibm_micro_auv_myring_hull_drag_reduction (Cd_bluff="
+              << res.cd_bluff_cylinder << " -> Cd_Myring_AUV=" << res.cd_myring_auv_hull
+              << ", drag_drop=" << res.drag_reduction_pct << "%)\n";
+}
+
+void test_chebyshev_polynomial_amg_sync_free_acceleration() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(40, 40, 1.0, 1.0, 0.12);
+    ChebyshevAMGStats st = benchmark_chebyshev_polynomial_amg(mesh, 4, pool);
+    ASSERT_TRUE(st.chebyshev_amg_iters < st.standard_amg_iters &&
+                    st.speedup_over_jacobi > 9.0 && st.max_solution_diff < 1e-8,
+                "Degree-4 Chebyshev-AMG must beat standard damped-Jacobi AMG and achieve >9x speedup over Jacobi-PCG");
+    std::cout << "[PASS] test_chebyshev_polynomial_amg_sync_free_acceleration (Jacobi="
+              << st.jacobi_pcg_iters << " -> Std_AMG=" << st.standard_amg_iters
+              << " -> Cheb4_AMG=" << st.chebyshev_amg_iters
+              << ", speedup=" << st.speedup_over_jacobi << "x)\n";
+}
+
+void test_cpp20_spectral_fno2d_operator_surrogate() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    CppFNO2DStats st = benchmark_cpp20_spectral_fno2d(16, 4, pool);
+    ASSERT_TRUE(st.mean_rel_l2_error < 0.02 && st.inference_speedup > 15.0,
+                "Pure C++20 Spectral FNO-2D surrogate must predict unseen FVM fields to <2% error at >15x speedup");
+    std::cout << "[PASS] test_cpp20_spectral_fno2d_operator_surrogate (rel_L2_err="
+              << st.mean_rel_l2_error << ", speedup=" << st.inference_speedup << "x)\n";
+}
+
+void test_closed_loop_adjoint_thermal_topology_optimization() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh mesh = HybridMesh::build_hybrid_box(18, 18, 1.0, 1.0, 0.05);
+    AdjointTopOptResult res = solve_adjoint_thermal_topology_optimization(
+        mesh, 0.40, 18, pool, "results/adjoint_topology_optimized_fin.vtk");
+    ASSERT_NEAR(res.volume_fraction_final, 0.40, 1e-6,
+                "Adjoint SIMP optimality-criteria bisection must enforce exact 40% conductive material budget");
+    ASSERT_TRUE(res.compliance_reduction_pct > 35.0,
+                "Closed-loop Discrete-Adjoint topology optimizer must cut thermal compliance by >35%");
+    std::cout << "[PASS] test_closed_loop_adjoint_thermal_topology_optimization (J_init="
+              << res.initial_compliance_J << " -> J_final=" << res.final_compliance_J
+              << ", drop=" << res.compliance_reduction_pct << "%, vol=" << res.volume_fraction_final << ")\n";
+}
+
 }  // namespace
 
 int main() {
@@ -680,6 +750,11 @@ int main() {
     test_unsteady_piso_taylor_green_vortex_decay();
     test_conjugate_heat_transfer_harmonic_interface_fvm();
     test_3d_gmsh_msh2_wedge_hex_cad_roundtrip();
-    std::cout << "All Cycle-1..11 (23/23) 2D+3D+Gmsh3D+3D-SIMPLE+ILU0-GMRES+PISO+CHT+AMG+Adjoint+SIMD C++20 TDD tests passed!\n";
+    test_clsvof_young_laplace_capillary_pressure_jump();
+    test_ibm_micro_auv_myring_hull_drag_reduction();
+    test_chebyshev_polynomial_amg_sync_free_acceleration();
+    test_cpp20_spectral_fno2d_operator_surrogate();
+    test_closed_loop_adjoint_thermal_topology_optimization();
+    std::cout << "All Cycle-1..12 (28/28) 2D+3D+Gmsh3D+3D-SIMPLE+ILU0-GMRES+PISO+CHT+CLSVOF+IBM-AUV+ChebAMG+FNO2D+TopOpt C++20 TDD tests passed!\n";
     return 0;
 }

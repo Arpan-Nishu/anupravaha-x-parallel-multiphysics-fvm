@@ -51,6 +51,21 @@ class AnuV6FrontierStats(ctypes.Structure):
     ]
 
 
+class AnuV7MultiphysicsSciMLStats(ctypes.Structure):
+    _fields_ = [
+        ("clsvof_laplace_rel_err", ctypes.c_double),
+        ("clsvof_mass_drift", ctypes.c_double),
+        ("ibm_cd_bluff", ctypes.c_double),
+        ("ibm_cd_myring_auv", ctypes.c_double),
+        ("ibm_drag_reduction_pct", ctypes.c_double),
+        ("cheb_amg_iters", ctypes.c_int),
+        ("cheb_amg_speedup", ctypes.c_double),
+        ("fno2d_rel_l2_err", ctypes.c_double),
+        ("fno2d_speedup", ctypes.c_double),
+        ("topopt_compliance_drop_pct", ctypes.c_double),
+    ]
+
+
 def _load_lib():
     lib = ctypes.CDLL(_LIB_PATH)
     lib.anu_analyze_hybrid_2d.argtypes = [
@@ -82,6 +97,8 @@ def _load_lib():
     lib.anu_discrete_adjoint_sensitivities.restype = ctypes.c_int
     lib.anu_run_v6_frontier_benchmarks.argtypes = [ctypes.c_int, ctypes.c_int]
     lib.anu_run_v6_frontier_benchmarks.restype = AnuV6FrontierStats
+    lib.anu_run_v7_multiphysics_sciml_benchmarks.argtypes = [ctypes.c_int, ctypes.c_int]
+    lib.anu_run_v7_multiphysics_sciml_benchmarks.restype = AnuV7MultiphysicsSciMLStats
     return lib
 
 
@@ -154,4 +171,21 @@ def run_v6_frontier_benchmarks(write_csvs=True, num_threads=4):
         "cht_interface_temp_K": s.cht_interface_temp_K,
         "cht_flux_rel_err": s.cht_flux_rel_err,
         "cavity3d_ku_rmse": s.cavity3d_ku_rmse,
+    }
+
+
+def run_v7_multiphysics_sciml_benchmarks(write_csvs=True, num_threads=4):
+    lib = _load_lib()
+    s = lib.anu_run_v7_multiphysics_sciml_benchmarks(1 if write_csvs else 0, num_threads)
+    return {
+        "clsvof_laplace_rel_err": s.clsvof_laplace_rel_err,
+        "clsvof_mass_drift": s.clsvof_mass_drift,
+        "ibm_cd_bluff": s.ibm_cd_bluff,
+        "ibm_cd_myring_auv": s.ibm_cd_myring_auv,
+        "ibm_drag_reduction_pct": s.ibm_drag_reduction_pct,
+        "cheb_amg_iters": s.cheb_amg_iters,
+        "cheb_amg_speedup": s.cheb_amg_speedup,
+        "fno2d_rel_l2_err": s.fno2d_rel_l2_err,
+        "fno2d_speedup": s.fno2d_speedup,
+        "topopt_compliance_drop_pct": s.topopt_compliance_drop_pct,
     }

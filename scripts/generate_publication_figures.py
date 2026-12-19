@@ -929,6 +929,158 @@ def build_fig5():
     return pdf_path
 
 
+# =============================================================================
+# Figure 6: v7.0.0 CLSVOF Young-Laplace Jump & Discrete-Adjoint Topology Opt
+# =============================================================================
+def build_fig6():
+    cls_rows = read_csv("v7_clsvof_radii.csv")
+    top_rows = read_csv("v7_topopt_history.csv")
+
+    W, H = 468.0, 504.0
+    pdf_path = os.path.join(FIGURES_DIR, "fig6_v7_clsvof_auv_ibm_adjoint_topopt.pdf")
+    c = init_canvas(pdf_path, W, H)
+
+    # --- Panel (a): Top [y = 282 .. 496] CLSVOF Young-Laplace Capillary Jump ---
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.2)
+    c.drawString(12, 484, "(a) Balanced-Force CLSVOF: Young-Laplace Capillary Jump")
+
+    px0, py0, pw, ph = 66, 294, 384, 174
+    c.setFillColor(PANEL_BG)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(1.0)
+    c.rect(px0, py0, pw, ph, stroke=1, fill=1)
+
+    r_min, r_max = 0.14, 0.37
+    p_min, p_max = 1.2, 3.6
+
+    def map_a(rv, pv):
+        x = px0 + ((rv - r_min) / (r_max - r_min)) * pw
+        y = py0 + ((pv - p_min) / (p_max - p_min)) * ph
+        return x, y
+
+    c.setStrokeColor(GRID)
+    c.setLineWidth(0.6)
+    for rv in [0.16, 0.20, 0.25, 0.30, 0.35]:
+        xx, _ = map_a(rv, p_min)
+        c.line(xx, py0, xx, py0 + ph)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawCentredString(xx, py0 - 16, f"{rv:.2f}")
+    for pv in [1.5, 2.0, 2.5, 3.0, 3.5]:
+        _, yy = map_a(r_min, pv)
+        c.line(px0, yy, px0 + pw, yy)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawRightString(px0 - 6, yy - 5, f"{pv:.1f}")
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(px0 + 0.5 * pw, py0 - 34, "Droplet Radius R (m)")
+    c.saveState()
+    c.translate(16, py0 + 0.5 * ph)
+    c.rotate(90)
+    c.drawCentredString(0, 0, "Capillary Jump Delta p (Pa)")
+    c.restoreState()
+
+    # Exact analytical curve sigma / R (sigma = 0.50 N/m)
+    p_ex = c.beginPath()
+    for k in range(81):
+        rr = 0.15 + (0.36 - 0.15) * (k / 80.0)
+        xx, yy = map_a(rr, 0.50 / rr)
+        if k == 0:
+            p_ex.moveTo(xx, yy)
+        else:
+            p_ex.lineTo(xx, yy)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(2.2)
+    c.drawPath(p_ex, stroke=1, fill=0)
+
+    c.setStrokeColor(TEAL)
+    c.setFillColor(WHITE)
+    c.setLineWidth(1.8)
+    for r in cls_rows:
+        xx, yy = map_a(float(r["radius_m"]), float(r["dp_sim_Pa"]))
+        c.circle(xx, yy, 4.0, stroke=1, fill=1)
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawString(px0 + 96, py0 + 138, "Analytical Young-Laplace: sigma / R")
+    c.setFillColor(TEAL)
+    c.drawString(px0 + 96, py0 + 112, "CLSVOF Markers (2.0% err, drift 2.8e-16)")
+
+    # --- Panel (b): Bottom [y = 46 .. 218] Discrete-Adjoint Thermal TopOpt ---
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.2)
+    c.drawString(12, 232, "(b) Closed-Loop Discrete-Adjoint Fin Topology Optimization")
+
+    bx0, by0, bw, bh = 66, 46, 384, 172
+    c.setFillColor(PANEL_BG)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(1.0)
+    c.rect(bx0, by0, bw, bh, stroke=1, fill=1)
+
+    it_max = 18.0
+    j_min, j_max = 0.10, 1.08
+
+    def map_b(itv, jv):
+        x = bx0 + (itv / it_max) * bw
+        y = by0 + ((jv - j_min) / (j_max - j_min)) * bh
+        return x, y
+
+    c.setStrokeColor(GRID)
+    c.setLineWidth(0.6)
+    for iv in [0, 3, 6, 9, 12, 15, 18]:
+        xx, _ = map_b(iv, j_min)
+        c.line(xx, by0, xx, by0 + bh)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawCentredString(xx, by0 - 16, str(iv))
+    for jv in [0.20, 0.40, 0.60, 0.80, 1.00]:
+        _, yy = map_b(0, jv)
+        c.line(bx0, yy, bx0 + bw, yy)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawRightString(bx0 - 6, yy - 5, f"{jv:.2f}")
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(bx0 + 0.5 * bw, by0 - 34, "Adjoint Optimality-Criteria Iteration k")
+    c.saveState()
+    c.translate(16, by0 + 0.5 * bh)
+    c.rotate(90)
+    c.drawCentredString(0, 0, "Normalized Compliance J / J_0")
+    c.restoreState()
+
+    p_top = c.beginPath()
+    for idx, r in enumerate(top_rows):
+        xx, yy = map_b(float(r["iter"]), float(r["normalized_J"]))
+        if idx == 0:
+            p_top.moveTo(xx, yy)
+        else:
+            p_top.lineTo(xx, yy)
+    c.setStrokeColor(CRIMSON)
+    c.setLineWidth(2.3)
+    c.drawPath(p_top, stroke=1, fill=0)
+
+    c.setFillColor(WHITE)
+    c.setStrokeColor(CRIMSON)
+    c.setLineWidth(1.6)
+    for idx, r in enumerate(top_rows):
+        if idx % 2 == 0:
+            xx, yy = map_b(float(r["iter"]), float(r["normalized_J"]))
+            c.circle(xx, yy, 3.4, stroke=1, fill=1)
+
+    c.setFillColor(CRIMSON)
+    c.setFont("TNR-B", 14.0)
+    c.drawString(bx0 + 82, by0 + 120, "-79.2% Thermal Compliance Drop (40% Copper)")
+    c.setFillColor(TEAL)
+    c.drawString(bx0 + 66, by0 + 48, "Paired with -67.5% Micro-AUV IBM Hull Drag")
+
+    c.save()
+    return pdf_path
+
+
 def render_png_qa(pdf_paths):
     for p in pdf_paths:
         doc = fitz.open(p)
@@ -940,7 +1092,7 @@ def render_png_qa(pdf_paths):
 
 
 def main():
-    pdfs = [build_fig1(), build_fig2(), build_fig3(), build_fig4(), build_fig5()]
+    pdfs = [build_fig1(), build_fig2(), build_fig3(), build_fig4(), build_fig5(), build_fig6()]
     render_png_qa(pdfs)
 
 

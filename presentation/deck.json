@@ -69,7 +69,8 @@
       "ILU": "Incomplete Lower-Upper Factorization",
       "PISO": "Pressure-Implicit with Splitting of Operators",
       "CHT": "Conjugate Heat Transfer",
-      "CAD": "Computer-Aided Design"
+      "CAD": "Computer-Aided Design",
+      "IBM": "Immersed Boundary Method"
     }
   },
   "slides": [
@@ -77,7 +78,7 @@
       "type": "cover",
       "kpis": [
         {
-          "value": "23/23",
+          "value": "28/28",
           "label": "Verified C++20 solver tests"
         },
         {
@@ -85,8 +86,8 @@
           "label": "High-Peclet Krylov speedup"
         },
         {
-          "value": "0.068%",
-          "label": "Unsteady vortex decay error"
+          "value": "-79.2%",
+          "label": "Adjoint fin thermal resistance"
         },
         {
           "value": "100",
@@ -138,7 +139,7 @@
         }
       ],
       "banner": "Every 2D/3D mesh kernel, Gmsh CAD reader, AMG/ILU Krylov solver, unsteady PISO, CHT, and Discrete Adjoint is written from scratch.",
-      "source": "AnuPravaha-X v6.0.0 Automated C++20 (23/23) and Pytest Suite",
+      "source": "AnuPravaha-X v7.0.0 Automated C++20 (28/28) and Pytest Suite",
       "notes": "This status dashboard summarizes what is already compiled and passing automated verification today. First, both the two-dimensional triangle-quadrilateral topology and the three-dimensional wedge-hexahedron topology satisfy the Geometric Conservation Law to machine precision below ten to the minus fourteen. Second, Jasak over-relaxed non-orthogonal cross-diffusion recovers formal second-order accuracy at slope one point nine seven on skewed hybrid grids. Third, Majumdar-consistent Rhie-Chow SIMPLE coupling matches Ghia cavity profiles and your 2006 heated square-cylinder natural convection benchmark within zero point one two percent global heat balance. Fourth, coupled leaky-dielectric electrohydrodynamics and enthalpy-porosity battery phase-change cooling are verified, alongside fifty standalone Git repositories."
     },
     {
@@ -287,6 +288,32 @@
       ],
       "source": "Dossier Table V & Fig. 5; Saad & Schultz (1986); Issa (1986); Patankar (1980)",
       "notes": "In version six, I added four production capabilities needed in a general-purpose unstructured CFD solver. First, zero-fill Incomplete Lower-Upper factorization coupled with right-preconditioned restarted Generalized Minimal Residual cuts strongly non-symmetric high-Peclet advection-diffusion iterations across 1,176 skewed hybrid cells from 317 down to 27, an 11.74-fold speedup. Second, two-stage unsteady Pressure-Implicit with Splitting of Operators advances the exact confined Taylor-Green vortex without outer nonlinear iterations, tracking analytical viscous kinetic-energy decay within 0.068 percent at 1.75e-15 divergence. Third, monolithic harmonic-interface Conjugate Heat Transfer conserves solid-to-fluid heat flux to 3.29e-10 alongside full two-dimensional and three-dimensional Gmsh CAD import."
+    },
+    {
+      "type": "hero",
+      "section": 2,
+      "kicker": "Multiphysics · CLSVOF, AUV IBM & TopOpt",
+      "headline": "Balanced-force CLSVOF matches capillary jumps within 2.0% while adjoint optimization cuts thermal compliance 79.2%",
+      "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig6_v7_clsvof_auv_ibm_adjoint_topopt.png",
+      "fig_label": "Fig. 6",
+      "caption": "CLSVOF Young-Laplace scaling and Discrete-Adjoint fin optimization",
+      "explanation": "Panel (a) matches analytical sigma/R across R = 0.16 to 0.35 m; Panel (b) lowers heated-plate compliance 79.2% at 40% copper alongside 67.5% Micro-AUV IBM drag drop.",
+      "tiles": [
+        {
+          "value": "2.00%",
+          "label": "CLSVOF Laplace err"
+        },
+        {
+          "value": "-67.5%",
+          "label": "Micro-AUV IBM drag"
+        },
+        {
+          "value": "-79.2%",
+          "label": "Adjoint fin J drop"
+        }
+      ],
+      "source": "Dossier Table V & Fig. 6; Brackbill (1992); Mittal (2005); Bendsoe (2003)",
+      "notes": "In version seven, I added five capabilities directly aligned with your AnuPravaha multiphase group and Technology Innovation Hub underwater vehicle project. Panel a shows our balanced-force Coupled Level-Set and Volume-of-Fluid solver on skewed hybrid meshes matching the analytical Young-Laplace capillary pressure jump sigma over R within two percent across five droplet radii while conserving Volume-of-Fluid mass to 2.8e-16. Panel b connects our unstructured Discrete Adjoint into an optimality-criteria conductive-fin topology optimizer that lowers thermal compliance by 79.2 percent under an exact 40 percent copper budget, paired with a Brinkman Immersed Boundary Method that cuts isovolumetric Micro-AUV hull drag by 67.5 percent and a C++20 spectral Fourier Neural Operator running 77 times faster than iterative FVM."
     },
     {
       "type": "cards",

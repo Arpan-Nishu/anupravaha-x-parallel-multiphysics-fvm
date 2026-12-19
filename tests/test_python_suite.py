@@ -80,6 +80,9 @@ def test_parallel_scaling_and_vtk_unstructured_outputs():
         "cavity_3d_re100_wedge_hex.vtk",
         "piso_taylor_green_unsteady.vtk",
         "cht_solid_fluid_coupled.vtk",
+        "clsvof_young_laplace_droplet.vtk",
+        "ibm_micro_auv_myring_hull.vtk",
+        "adjoint_topology_optimized_fin.vtk",
     ]:
         p = os.path.join(RESULTS_DIR, vtk_name)
         assert os.path.exists(p), f"Missing VTK output {vtk_name}"
@@ -102,6 +105,7 @@ def test_publication_figures_geometry_typography_and_palette():
         "fig3_ehd_and_battery_pcm_multiphysics.pdf",
         "fig4_parallel_scaling_and_architecture.pdf",
         "fig5_v6_gmres_piso_cht_3d_benchmarks.pdf",
+        "fig6_v7_clsvof_auv_ibm_adjoint_topopt.pdf",
     ]
     for fname in expected_figs:
         fpath = os.path.join(FIGURES_DIR, fname)
@@ -178,6 +182,14 @@ def test_100_repo_ecosystem_c_api_docx_presentation_and_web_studio():
     assert abs(float(adj["cell_sensitivities"].sum()) - adj["dJ_dgamma_global"]) < 1e-12
     v6 = ap.run_v6_frontier_benchmarks(False, 4)
     assert v6["gmres_speedup"] > 5.0 and v6["piso_ke_rel_error"] < 0.01 and v6["cht_flux_rel_err"] < 1e-7
+    v7 = ap.run_v7_multiphysics_sciml_benchmarks(False, 4)
+    assert (
+        v7["clsvof_laplace_rel_err"] < 0.045
+        and v7["ibm_drag_reduction_pct"] > 50.0
+        and v7["cheb_amg_speedup"] > 8.5
+        and v7["fno2d_speedup"] > 15.0
+        and v7["topopt_compliance_drop_pct"] > 60.0
+    )
 
     # Verify editable 14pt Royal Academic DOCX MD5 parity & zero #000000 in OOXML
     docx_src = os.path.join(ROOT, "report", "AnuPravaha_X_Parallel_Multiphysics_Dossier.docx")

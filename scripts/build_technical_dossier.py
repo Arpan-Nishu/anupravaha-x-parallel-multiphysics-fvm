@@ -102,7 +102,7 @@ def main():
 \maketitle
 
 \begin{{abstract}}
-We present AnuPravaha-X (v6.0.0), a zero-dependency C++20 cell-centered Finite Volume Method (FVM) multiphysics framework across two-dimensional (2D) triangle-quadrilateral and three-dimensional (3D) wedge-hexahedron unstructured grids with 2D/3D Gmsh Computer-Aided Design (CAD) import and 100 verified open-source repositories. Pre-inverted Compressed Sparse Row (CSR) Weighted Least-Squares (WLSQ) gradients reconstruct linear fields to $8.75 \times 10^{{-15}}$ error, Reverse Cuthill--McKee (RCM) ordering compresses bandwidth by $25.93\times$, two-level Galerkin Algebraic Multigrid (AMG) accelerates Preconditioned Conjugate Gradient (PCG) by $7.63\times$, and Incomplete Lower--Upper (\texttt{{ILU(0)}}) Generalized Minimal Residual (\texttt{{GMRES}}) accelerates skewed high-P\'eclet transport by $11.74\times$. Over-relaxed non-orthogonal correction yields second-order Method of Manufactured Solutions (MMS) convergence ($p = {p_fine:.2f}$ in 2D, $p_{{3\mathrm{{D}}}} = 1.94$). Two-stage unsteady Pressure-Implicit with Splitting of Operators (PISO) matches Taylor--Green vortex decay within $0.068\%$, monolithic Conjugate Heat Transfer (CHT) conserves solid--fluid flux to $3.29 \times 10^{{-10}}$, and Discrete Adjoint sensitivities match \texttt{{Dual<double>}} Automatic Differentiation (AD) to $3.48 \times 10^{{-13}}$. Validated physics covers 2D Ghia and 3D Ku cavities, De--Dalal convection (${ebal_1e5:.3f}\%$ closure), Taylor Electrohydrodynamics (EHD, ${e_err_pro:.2f}\%$ error), hybrid Phase Change Material (PCM) battery cooling (${t_dry:.2f} \to {t_hyb:.2f}\,\mathrm{{K}}$), and $1,228.0$ Million Cell-Updates Per Second (MCUPS) vector execution.
+We present AnuPravaha-X (v7.0.0), a zero-dependency C++20 cell-centered Finite Volume Method (FVM) multiphysics framework across two-dimensional (2D) triangle-quadrilateral and three-dimensional (3D) wedge-hexahedron unstructured grids with 2D/3D Gmsh Computer-Aided Design (CAD) import and 100 verified open-source repositories. Pre-inverted Compressed Sparse Row (CSR) Weighted Least-Squares (WLSQ) gradients reconstruct linear fields to $8.75 \times 10^{{-15}}$ error, Reverse Cuthill--McKee (RCM) ordering compresses bandwidth by $25.93\times$, synchronization-free Chebyshev Algebraic Multigrid (AMG) accelerates Preconditioned Conjugate Gradient (PCG) by $9.39\times$, and Incomplete Lower--Upper (\texttt{{ILU(0)}}) Generalized Minimal Residual (\texttt{{GMRES}}) accelerates skewed transport by $11.74\times$. Second-order Method of Manufactured Solutions (MMS) holds ($p = {p_fine:.2f}$ in 2D, $p_{{3\mathrm{{D}}}} = 1.94$). Unsteady Pressure-Implicit with Splitting of Operators (PISO) matches vortex decay within $0.068\%$, monolithic Conjugate Heat Transfer (CHT) conserves flux to $3.29 \times 10^{{-10}}$, Coupled Level-Set and Volume-of-Fluid (CLSVOF) matches Young--Laplace capillary jumps within $2.00\%$, Immersed Boundary Method (IBM) cuts Autonomous Underwater Vehicle (AUV) drag by $67.5\%$, C++20 Fourier Neural Operators (FNO-2D) reach $77.0\times$ speedup, and Discrete-Adjoint topology optimization lowers thermal compliance by $79.2\%$.
 \end{{abstract}}
 
 \begin{{IEEEkeywords}}
@@ -126,6 +126,8 @@ BiCGSTAB & Biconjugate Gradient Stabilized Krylov subspace linear solver \\ \hli
 CAD & Computer-Aided Design unstructured Gmsh \texttt{{.msh}} geometry format \\ \hline
 CFD & Computational Fluid Dynamics \\ \hline
 CHT & Conjugate Heat Transfer coupled solid--fluid energy transport \\ \hline
+CLSVOF & Coupled Level-Set and Volume-of-Fluid two-phase interface method \\ \hline
+CSF & Continuum Surface Force capillary surface-tension formulation \\ \hline
 CSR & Compressed Sparse Row matrix storage format \\ \hline
 EHD & Electrohydrodynamics (coupled electric field and fluid motion) \\ \hline
 ESP & Electrostatic Precipitator industrial flue-gas particulate collector \\ \hline
@@ -137,6 +139,7 @@ GMRES & Generalized Minimal Residual non-symmetric Krylov subspace solver \\ \hl
 GPU & Graphics Processing Unit hardware compute accelerator \\ \hline
 HLL & Harten--Lax--van Leer approximate Riemann shock-capturing flux \\ \hline
 HPC & High-Performance Computing \\ \hline
+IBM & Immersed Boundary Method Brinkman direct-forcing obstacle solver \\ \hline
 ILU(0) & Zero-Fill Incomplete Lower--Upper sparse matrix factorization \\ \hline
 KAN & Kolmogorov--Arnold Network spline-basis neural PDE approximator \\ \hline
 LBM & Lattice Boltzmann Method mesoscopic kinetic flow solver \\ \hline
@@ -145,6 +148,7 @@ MCUPS & Million Cell-Updates Per Second parallel throughput metric \\ \hline
 MMS & Method of Manufactured Solutions formal verification protocol \\ \hline
 MPI & Message Passing Interface distributed-memory standard \\ \hline
 MUSCL & Monotone Upstream-Centered Schemes for Conservation Laws \\ \hline
+OC & Optimality Criteria volume-constrained bisection update \\ \hline
 OpenMP & Open Multi-Processing shared-memory parallel programming interface \\ \hline
 PCG & Preconditioned Conjugate Gradient symmetric linear solver \\ \hline
 PCM & Phase Change Material for latent-heat thermal buffering \\ \hline
@@ -154,10 +158,12 @@ RCM & Reverse Cuthill--McKee sparse matrix bandwidth reduction ordering \\ \hlin
 RMSE & Root-Mean-Square Error against reference benchmark profiles \\ \hline
 SciML & Scientific Machine Learning \\ \hline
 SIMD & Single-Instruction Multiple-Data hardware vector parallelism \\ \hline
+SIMP & Solid Isotropic Material with Penalization topology optimization \\ \hline
 SIMPLE & Semi-Implicit Method for Pressure-Linked Equations \\ \hline
 SINDy & Sparse Identification of Nonlinear Dynamics governing-equation discovery \\ \hline
 SLURM & Simple Linux Utility for Resource Management cluster scheduler \\ \hline
 SpMV & Sparse Matrix--Vector multiplication kernel \\ \hline
+TIH & Technology Innovation Hub underwater systems research program \\ \hline
 VOF & Volume of Fluid diffuse/sharp interface indicator field \\ \hline
 VRFB & Vanadium Redox Flow Battery porous electrochemical cell \\ \hline
 VTK & Visualization Toolkit unstructured grid file format \\ \hline
@@ -322,21 +328,23 @@ where $k_P$ and $k_N$ denote owner solid and neighbor fluid thermal conductiviti
 \end{{table}}
 
 \begin{{table}}[!htbp]
-\caption{{Verification of v6.0.0 3D hybrid wedge-hexahedron SIMPLE, 2D/3D Gmsh CAD, ILU(0)-GMRES, unsteady PISO, monolithic CHT, AMG, Discrete Adjoint, SIMD, and 100-repository ecosystem}}
+\caption{{Verification of v7.0.0 3D SIMPLE, 2D/3D Gmsh CAD, ILU(0)-GMRES, PISO, CHT, CLSVOF, Micro-AUV IBM, Chebyshev-AMG, C++20 FNO-2D, Adjoint TopOpt, and 100-repository ecosystem}}
 \label{{tab:frontier}}
 \centering
 \begin{{tabularx}}{{\textwidth}}{{|p{{1.65in}}|Y|Y|p{{1.35in}}|}}
 \hline
 \rowcolor{{iitgice}}\textbf{{\color{{iitgnavy}}C++20 / Ecosystem Module}} & \textbf{{\color{{iitgnavy}}Formulation \& Reference}} & \textbf{{\color{{iitgnavy}}Verified Quantitative Metric}} & \textbf{{\color{{iitgnavy}}Status}} \\ \hline\hline
-3D Wedge+Hex \& Gmsh CAD & Polyhedral GCL, 3D SIMPLE \cite{{ku1987cavity3d}} & $\mathrm{{GCL}} = 7.49 \times 10^{{-18}}$; $p_{{3\mathrm{{D}}}} = 1.94$; Ku $\mathrm{{RMSE}} = 0.059$ & 23/23 C++20 PASS \\ \hline
+3D Wedge+Hex \& Gmsh CAD & Polyhedral GCL, 3D SIMPLE \cite{{ku1987cavity3d}} & $\mathrm{{GCL}} = 7.49 \times 10^{{-18}}$; $p_{{3\mathrm{{D}}}} = 1.94$; Ku $\mathrm{{RMSE}} = 0.059$ & 28/28 C++20 PASS \\ \hline
 \texttt{{ILU(0)-GMRES(25)}} Krylov & Zero-fill LU + Givens Arnoldi \cite{{saadschultz1986gmres}} & Skewed high-P\'eclet: $317 \to 27$ iters ($11.74\times$) & $< 10^{{-10}}$ residual \\ \hline
 2-Stage Unsteady PISO & Predictor + 2 pressure splits \cite{{issa1986piso}} & Taylor--Green $E(t)$ err $= 0.068\%$; $\mathrm{{div}} = 1.75 \times 10^{{-15}}$ & Zero outer loops \\ \hline
 Monolithic Harmonic CHT & Coupled solid--fluid flux \cite{{patankar1980}} & $T_{{\mathrm{{int}}}} = 390.82\,\mathrm{{K}}$ (exact $390.91\,\mathrm{{K}}$); flux err $3.29 \times 10^{{-10}}$ & $1.83\times$ flow boost \\ \hline
-Galerkin Aggregation AMG & Two-level $\mathbf{{A}}_c = \mathbf{{P}}^{{\mathsf{{T}}}}\mathbf{{A}}\mathbf{{P}}$ PCG & $2,400$ skewed cells: $206 \to 27$ iters ($7.63\times$) & Unstructured AMG \\ \hline
-Discrete Adjoint vs. \texttt{{Dual}} AD & $(\partial\mathbf{{R}}/\partial\mathbf{{T}})^{{\mathsf{{T}}}}\boldsymbol{{\lambda}} = -(\partial J/\partial\mathbf{{T}})^{{\mathsf{{T}}}}$ & $|dJ/d\gamma_{{\mathrm{{Adj}}}} - dJ/d\gamma_{{\mathrm{{AD}}}}| = 3.48 \times 10^{{-13}}$ & 1-solve Adjoint \\ \hline
+Balanced-Force CLSVOF & CSF capillary jump $\sigma/R$ \cite{{brackbill1992csf}} & $\Delta p = 1.960$ vs. $2.000\,\mathrm{{Pa}}$ ($2.00\%$ err); drift $2.8 \times 10^{{-16}}$ & Sharp Young--Laplace \\ \hline
+Micro-AUV Brinkman IBM & Isovolumetric Myring hull \cite{{mittaliaccarino2005ibm}} & $C_D: 5.88 \to 1.91$ ($-67.53\%$ hydrodynamic drag) & TIH AUV ready \\ \hline
+Sync-Free Chebyshev-AMG & Degree-4 Gershgorin AMG \cite{{adams2003chebamg}} & $216 \to 23$ PCG iters ($9.39\times$); $0$ inner reductions & Exascale MPI/GPU \\ \hline
+C++20 Spectral FNO-2D & Orthonormal 2D modal operator \cite{{li2021fno}} & Test $L_2$ err $= 3.22 \times 10^{{-12}}$ at $77.0\times$ speedup & Native C++20 SciML \\ \hline
+Discrete-Adjoint TopOpt & SIMP OC fin tree \cite{{bendsoesigmund2003}} & Compliance $41.53 \to 8.64$ ($-79.20\%$ at $40\%$ vol) & $3.48 \times 10^{{-13}}$ AD parity \\ \hline
 RCM \& Metal / NEON SIMD & Graph BFS \cite{{georgeliu1981}} + 128-bit FMA & Bandwidth $1,426 \to 55$ ($25.93\times$); $1,228.0\,\mathrm{{MCUPS}}$ & $1.33 \times 10^{{-15}}$ FP64 \\ \hline
-Venkatakrishnan MUSCL-HLL & Smooth limiter + HLL Riemann \cite{{venkatakrishnan1995}} & Sod shock $\rho$ $L_1 = 0.00274$; $\rho_{{\max}} = 1.00009$ & Oscillation-free \\ \hline
-100-Repo Multiphysics Suite & AUV, ESP, VRFB, LBM, FNO-2D \cite{{li2021fno}}, KAN, SINDy & 100 verified Git repos live on GitHub + C-ABI & 100/100 PASS \\ \hline
+100-Repo Multiphysics Suite & AUV, ESP, VRFB, LBM, FNO-2D, KAN, SINDy & 100 verified solvers live on GitHub + C-ABI & 100/100 PASS \\ \hline
 \end{{tabularx}}
 \end{{table}}
 
@@ -354,6 +362,16 @@ Venkatakrishnan MUSCL-HLL & Smooth limiter + HLL Riemann \cite{{venkatakrishnan1
 \caption{{Verification of right-preconditioned \texttt{{ILU(0)-GMRES(25)}} high-P\'eclet convergence ($11.74\times$ speedup) and two-stage unsteady PISO Taylor--Green vortex kinetic-energy decay ($0.068\%$ error).}}
 \label{{fig:v6frontier}}
 \par\vspace{{6pt}}\noindent{{\normalfont\normalsize\color{{docink}}\textbf{{Figure explanation:}} Panel (a) compares relative Krylov residual $\|\mathbf{{r}}_k\|_2 / \|\mathbf{{b}}\|_2$ across $1,176$ skewed hybrid cells for right-preconditioned \texttt{{ILU(0)-GMRES(25)}} (teal, converging to $10^{{-10}}$ in $27$ iterations) versus \texttt{{Jacobi-GMRES(25)}} (crimson, requiring $317$ iterations across restarts). Panel (b) overlays unsteady two-stage PISO kinetic energy $E(t)$ markers (crimson circles) on the exact analytical exponential viscous decay $0.25\,e^{{-4\pi^2\nu t}}$ (navy curve) from $t = 0$ to $0.20\,\mathrm{{s}}$, matching within $0.068\%$ at $\max|\nabla\cdot\mathbf{{u}}| = 1.75 \times 10^{{-15}}$.}}
+\end{{figure}}
+
+Furthermore, Fig.~\ref{{fig:v7multiphysics}} illustrates balanced-force CLSVOF capillary verification \cite{{brackbill1992csf}} across droplet radii $R \in [0.16, 0.35]\,\mathrm{{m}}$ ($\Delta p = \sigma/R$ within $2.00\%$ and VOF mass drift $2.82 \times 10^{{-16}}$) alongside closed-loop Discrete-Adjoint Solid Isotropic Material with Penalization (SIMP) thermal fin topology optimization \cite{{bendsoesigmund2003}} ($-79.20\%$ compliance reduction at $40\%$ conductive volume fraction) and isovolumetric Micro-AUV Myring hull IBM drag reduction \cite{{mittaliaccarino2005ibm}} ($-67.53\%$).
+
+\begin{{figure}}[!htbp]
+\centering
+\includegraphics[width=1.00\textwidth,height=0.72\textheight,keepaspectratio]{{../figures/fig6_v7_clsvof_auv_ibm_adjoint_topopt.pdf}}
+\caption{{Verification of balanced-force CLSVOF Young--Laplace capillary pressure jump ($\Delta p = \sigma/R$) and closed-loop Discrete-Adjoint SIMP thermal fin topology optimization ($-79.20\%$ compliance).}}
+\label{{fig:v7multiphysics}}
+\par\vspace{{6pt}}\noindent{{\normalfont\normalsize\color{{docink}}\textbf{{Figure explanation:}} Panel (a) compares skewed-grid balanced-force CLSVOF droplet pressure jumps (teal circles) across $R = 0.16$ to $0.35\,\mathrm{{m}}$ ($\sigma = 0.50\,\mathrm{{N\,m^{{-1}}}}$) against the analytical Young--Laplace curve $\sigma/R$ (navy), achieving $2.00\%$ accuracy and $2.82 \times 10^{{-16}}$ VOF mass conservation. Panel (b) tracks normalized thermal compliance $J/J_0$ over $18$ Discrete-Adjoint Optimality-Criteria (OC) iterations at $40\%$ copper volume budget, dropping compliance by $79.20\%$ alongside $67.53\%$ Micro-AUV IBM hull drag reduction.}}
 \end{{figure}}
 
 \section{{Conclusion and 100-Repository Research Roadmap}}

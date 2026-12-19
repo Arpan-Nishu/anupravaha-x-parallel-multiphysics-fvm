@@ -212,9 +212,9 @@ def main():
     p_title.paragraph_format.space_before = Pt(36)
     p_title.paragraph_format.space_after = Pt(18)
     rt = p_title.add_run(
-        "AnuPravaha-X (v6.0.0): A 2D and 3D C++20 Parallel, AMG/ILU(0)-GMRES Preconditioned, "
-        "Unsteady PISO, Conjugate Heat Transfer, and Differentiable Finite Volume Multiphysics "
-        "Solver on Hybrid Unstructured Meshes with a 100-Repository Ecosystem"
+        "AnuPravaha-X (v7.0.0): A 2D and 3D C++20 Parallel, AMG/ILU(0)-GMRES, Unsteady PISO, "
+        "CLSVOF, Micro-AUV IBM, Spectral FNO-2D, and Discrete-Adjoint Topology Optimization "
+        "Multiphysics Solver on Hybrid Unstructured Meshes with a 100-Repository Ecosystem"
     )
     style_run(rt, 18.0, bold=True, color=NAVY)
 
@@ -297,6 +297,7 @@ def main():
             ["CAD", "Computer-Aided Design unstructured Gmsh .msh mesh format"],
             ["CFD", "Computational Fluid Dynamics"],
             ["CHT", "Conjugate Heat Transfer coupled solid-fluid energy solver"],
+            ["CLSVOF", "Coupled Level-Set and Volume-of-Fluid two-phase interface method"],
             ["CSR", "Compressed Sparse Row matrix storage format"],
             ["EHD", "Electrohydrodynamics (coupled electric field and fluid motion)"],
             ["FVM", "Finite Volume Method"],
@@ -305,6 +306,7 @@ def main():
             ["GPU", "Graphics Processing Unit hardware accelerator"],
             ["HLL", "Harten-Lax-van Leer approximate Riemann shock-capturing flux"],
             ["HPC", "High-Performance Computing"],
+            ["IBM", "Immersed Boundary Method Brinkman direct-forcing obstacle solver"],
             ["ILU(0)", "Zero-Fill Incomplete Lower-Upper sparse matrix preconditioner"],
             ["Li-ion", "Lithium-ion electrochemical battery technology"],
             ["MCUPS", "Million Cell-Updates Per Second parallel throughput metric"],
@@ -383,6 +385,8 @@ def main():
             ["ILU(0)-GMRES(25) High-Peclet", "Saad & Schultz (1986)", "1,176 skewed cells: 317 -> 27 iters (11.74x speedup)", "PASS (< 1e-10)"],
             ["2-Stage Unsteady PISO Vortex", "Issa (1986)", "Taylor-Green KE decay err = 0.068%; div = 1.75e-15", "Zero outer loops"],
             ["Monolithic Harmonic CHT", "Patankar (1980)", "T_int = 390.82 K (exact 390.91 K); flux err = 3.29e-10", "1.83x flow boost"],
+            ["CLSVOF & Micro-AUV IBM", "Brackbill (1992); Mittal (2005)", "Young-Laplace 2.0% err; Micro-AUV IBM -67.53% drag", "28/28 C++20 PASS"],
+            ["Cheb4-AMG, FNO-2D & TopOpt", "Adams (2003); Li (2021); Bendsoe (2003)", "Cheb4 9.39x; C++20 FNO-2D 77.0x; TopOpt -79.20% J", "0 inner dots"],
             ["Taylor EHD & 21700 Battery PCM", "Taylor (1966); Brent et al. (1988)", "3.10% E-field err; 313.08 K -> 303.88 K (-9.20 K)", "PASS"],
             ["Galerkin AMG-PCG & Adjoint", "Vanek (1996); Giles & Pierce (2000)", "AMG 206 -> 27 (7.63x); Adjoint vs Dual AD 3.48e-13", "Machine-exact"],
             ["RCM + ARM64 NEON / Metal SIMD", "George & Liu (1981)", "25.93x CSR bandwidth cut; 1,228.0 MCUPS ELLPACK", "1.33e-15 FP64"],
@@ -433,6 +437,14 @@ def main():
         "fig5_v6_gmres_piso_cht_3d_benchmarks.png",
         "Verification of right-preconditioned ILU(0)-GMRES(25) high-Peclet convergence (11.74x speedup) and two-stage unsteady PISO Taylor-Green vortex decay (0.068% error).",
         "Panel (a) shows ILU(0)-GMRES(25) converging to 1e-10 in 27 iterations versus 317 iterations for Jacobi-GMRES(25) across 1,176 skewed hybrid cells. Panel (b) shows two-stage unsteady PISO kinetic-energy markers matching analytical viscous decay 0.25 exp(-4 pi^2 nu t) within 0.068% at max divergence 1.75e-15.",
+    )
+
+    add_figure_block(
+        doc,
+        6,
+        "fig6_v7_clsvof_auv_ibm_adjoint_topopt.png",
+        "Verification of balanced-force CLSVOF Young-Laplace capillary jump (sigma/R) and closed-loop Discrete-Adjoint thermal fin topology optimization (-79.2% compliance).",
+        "Panel (a) matches skewed-grid CLSVOF droplet capillary jumps across R = 0.16 to 0.35 m against analytical sigma/R within 2.00% at 2.82e-16 VOF mass drift. Panel (b) drops thermal compliance by 79.20% over 18 Discrete-Adjoint optimality-criteria iterations at 40% copper volume fraction alongside 67.53% Micro-AUV IBM hull drag reduction.",
     )
 
     os.makedirs(REPORT_DIR, exist_ok=True)
