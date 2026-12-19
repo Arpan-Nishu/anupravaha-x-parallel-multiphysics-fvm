@@ -77,12 +77,19 @@ def test_parallel_scaling_and_vtk_unstructured_outputs():
         "ehd_prolate_hybrid.vtk",
         "battery_hybrid_pcm.vtk",
         "hybrid_3d_mms_field.vtk",
+        "cavity_3d_re100_wedge_hex.vtk",
     ]:
         p = os.path.join(RESULTS_DIR, vtk_name)
         assert os.path.exists(p), f"Missing VTK output {vtk_name}"
         with open(p, "r", encoding="utf-8") as f:
             head = f.read(512)
         assert "DATASET UNSTRUCTURED_GRID" in head
+
+    msh_p = os.path.join(RESULTS_DIR, "sample_hybrid_cad.msh")
+    assert os.path.isfile(msh_p), "Missing Gmsh .msh CAD export"
+    with open(msh_p, "r", encoding="utf-8") as f:
+        msh_head = f.read(256)
+    assert "$MeshFormat" in msh_head and "$Nodes" in msh_head
 
 
 def test_publication_figures_geometry_typography_and_palette():
@@ -190,3 +197,20 @@ def test_100_repo_ecosystem_c_api_docx_presentation_and_web_studio():
         html_txt = f.read()
     assert "#000000" not in html_txt.lower(), "Pure black #000000 forbidden in Web Studio HTML"
     assert "anupravaha-99-master-100-repo-exascale-cfd-audit-hub" in html_txt
+
+    poster_src = os.path.join(ROOT, "poster", "AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf")
+    poster_root = os.path.join(ROOT, "AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf")
+    assert os.path.isfile(poster_src) and os.path.isfile(poster_root)
+    with open(poster_src, "rb") as f1, open(poster_root, "rb") as f2:
+        assert hashlib.md5(f1.read()).hexdigest() == hashlib.md5(f2.read()).hexdigest()
+    pdoc = fitz.open(poster_root)
+    assert len(pdoc) == 1
+    ppage = pdoc[0]
+    assert abs(ppage.rect.width - 3370.39) < 2.0 and abs(ppage.rect.height - 2383.94) < 2.0
+    for b in ppage.get_text("dict").get("blocks", []):
+        for l in b.get("lines", []):
+            for s in l.get("spans", []):
+                if s.get("text", "").strip():
+                    assert s["size"] >= 23.9, f"Sub-24pt poster text: {s['text']}"
+                    assert s["color"] != 0, f"Pure black #000000 poster text: {s['text']}"
+    pdoc.close()

@@ -19,14 +19,32 @@ fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VISIBILITY="${1:---public}"
+GH_OWNER="$("$GH_BIN" api user --jq .login)"
+
+publish_repo() {
+    local repo_dir="$1"
+    local slug="$2"
+    local desc="$3"
+    (
+        cd "$repo_dir"
+        if "$GH_BIN" repo view "${GH_OWNER}/${slug}" >/dev/null 2>&1; then
+            if git remote get-url origin >/dev/null 2>&1; then
+                git remote set-url origin "https://github.com/${GH_OWNER}/${slug}.git"
+            else
+                git remote add origin "https://github.com/${GH_OWNER}/${slug}.git"
+            fi
+            git push -u origin main --tags
+        else
+            "$GH_BIN" repo create "$slug" "$VISIBILITY" \
+                --description "$desc" \
+                --source=. --remote=origin --push
+        fi
+    )
+}
 
 echo "[001/100] Publishing Flagship 2D/3D/Metal/AMG/Adjoint C++20 Repo: anupravaha-x-parallel-multiphysics-fvm ..."
-(
-    cd "$ROOT_DIR"
-    "$GH_BIN" repo create "anupravaha-x-parallel-multiphysics-fvm" "$VISIBILITY" \
-        --description "MIT-Grade 2D & 3D C++20 Parallel, AMG-Preconditioned & Differentiable Hybrid-Unstructured Multiphysics FVM Engine (Metal GPU, NEON SIMD, Python C-API)" \
-        --source=. --remote=origin --push || git push -u origin main --tags
-)
+publish_repo "$ROOT_DIR" "anupravaha-x-parallel-multiphysics-fvm" \
+    "MIT-Grade 2D & 3D C++20 Parallel, AMG-Preconditioned & Differentiable Hybrid-Unstructured Multiphysics FVM Engine (Gmsh CAD, 3D SIMPLE, Metal GPU, NEON SIMD, Python C-API)"
 
 SUB_REPOS=(
     "anupravaha-01-hybrid-unstructured-mesh-partitioner" \
@@ -133,14 +151,10 @@ SUB_REPOS=(
 idx=2
 for slug in "${SUB_REPOS[@]}"; do
     printf "[%03d/100] Publishing Standalone Multiphysics/HPC/SciML Repo: %s ...\n" "$idx" "$slug"
-    (
-        cd "$ROOT_DIR/github_repos/$slug"
-        "$GH_BIN" repo create "$slug" "$VISIBILITY" \
-            --description "Verified Multiphysics CFD, Exascale HPC & MIT-SciML Solver ($slug) — Unstructured FVM / Adjoint / FNO / KAN / SINDy / DG / SEM / WENO5 / LBM / AMG" \
-            --source=. --remote=origin --push || git push -u origin main --tags
-    )
+    publish_repo "$ROOT_DIR/github_repos/$slug" "$slug" \
+        "Verified Multiphysics CFD, Exascale HPC & MIT-SciML Solver ($slug) — Unstructured FVM / Adjoint / FNO / KAN / SINDy / DG / SEM / WENO5 / LBM / AMG"
     idx=$((idx + 1))
-    sleep 1
+    sleep 0.15
 done
 
 echo "All 100 MIT-Grade AnuPravaha-X Multiphysics CFD, Exascale HPC & SciML repositories are live on GitHub!"

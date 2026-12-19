@@ -255,8 +255,8 @@ HybridMesh3D HybridMesh3D::build_hybrid_box_3d(int nx, int ny, int nz, double lx
                 int v001 = vid(i, j, k + 1), v101 = vid(i + 1, j, k + 1),
                     v111 = vid(i + 1, j + 1, k + 1), v011 = vid(i, j + 1, k + 1);
 
-                if ((i + j + k) % 2 == 1) {
-                    // Split 3D brick into 2 6-node triangular prisms (VTK_WEDGE = 13)
+                if ((i + j) % 2 == 1) {
+                    // Conforming 3D hybrid column: split brick into 2 6-node triangular prisms (VTK_WEDGE = 13)
                     Cell3D w1;
                     w1.vtk_type = 13;
                     w1.vertices = {v000, v100, v110, v001, v101, v111};

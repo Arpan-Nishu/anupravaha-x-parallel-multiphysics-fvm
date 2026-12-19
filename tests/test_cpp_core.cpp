@@ -12,6 +12,7 @@
 #include "anupravaha/gradient.hpp"
 #include "anupravaha/amg_adjoint.hpp"
 #include "anupravaha/fvm_scalar.hpp"
+#include "anupravaha/gmsh_io_3d_flow.hpp"
 #include "anupravaha/navier_stokes.hpp"
 #include "anupravaha/multiphysics.hpp"
 #include "anupravaha/mit_frontier.hpp"
@@ -494,6 +495,54 @@ void test_arm64_neon_simd_ellpack_spmv_parity() {
               << ", padded_width=" << ell.max_nnz_per_row << ", max_diff=" << max_diff << ")\n";
 }
 
+void test_gmsh_msh2_cad_roundtrip_hybrid_import() {
+    using namespace anupravaha;
+    HybridMesh orig = HybridMesh::build_square_cylinder_enclosure(20, 0.25);
+    std::string msh_path = "results/sample_hybrid_cad.msh";
+    export_gmsh_msh2(orig, msh_path);
+    HybridMesh loaded = import_gmsh_msh2(msh_path);
+
+    ASSERT_TRUE(loaded.cells.size() == orig.cells.size(),
+                "Gmsh .msh CAD importer must preserve exact hybrid cell count");
+    ASSERT_TRUE(loaded.num_triangles == orig.num_triangles && loaded.num_quads == orig.num_quads,
+                "Gmsh .msh CAD importer must preserve mixed triangle and quadrilateral counts");
+
+    double area_orig = 0.0, area_load = 0.0, max_gcl = 0.0;
+    for (const auto& c : orig.cells) area_orig += c.volume;
+    for (const auto& c : loaded.cells) {
+        area_load += c.volume;
+        Vec2 s{0.0, 0.0};
+        for (size_t k = 0; k < c.faces.size(); ++k) {
+            s += loaded.faces[static_cast<size_t>(c.faces[k])].area_vec * c.face_signs[k];
+        }
+        max_gcl = std::max(max_gcl, norm(s));
+    }
+    ASSERT_NEAR(area_load, area_orig, 1e-11, "Imported Gmsh mesh must preserve exact domain area");
+    ASSERT_TRUE(max_gcl < 1e-13, "Imported Gmsh hybrid mesh must satisfy GCL to machine precision");
+    std::cout << "[PASS] test_gmsh_msh2_cad_roundtrip_hybrid_import (cells=" << loaded.cells.size()
+              << ", tri=" << loaded.num_triangles << ", quad=" << loaded.num_quads
+              << ", max_GCL=" << max_gcl << ")\n";
+}
+
+void test_3d_hybrid_wedge_hex_rhie_chow_simple_cavity() {
+    using namespace anupravaha;
+    ThreadPool pool(4);
+    HybridMesh3D m3 = HybridMesh3D::build_hybrid_box_3d(10, 10, 10, 1.0, 1.0, 1.0, 0.03);
+    Cavity3DResult res = solve_3d_cavity_simple(m3, 100.0, 140, pool,
+                                                "results/cavity_3d_re100_wedge_hex.vtk");
+    ASSERT_TRUE(res.num_wedges > 0 && res.num_hexes > 0,
+                "3D Navier-Stokes mesh must contain mixed Wedges and Hexahedra");
+    ASSERT_TRUE(res.u_upper_vortex > 0.15 && res.u_return_core < -0.05,
+                "3D cubic lid-driven cavity must form primary 3D lid-driven vortex and negative return core");
+    ASSERT_TRUE(res.max_mass_imbalance < 1e-5 && res.u_centerline_rmse_ku < 0.065,
+                "3D Rhie-Chow SIMPLE must conserve 3D cell mass and match Ku, Hirsh & Taylor (1987) centerline profile");
+    std::cout << "[PASS] test_3d_hybrid_wedge_hex_rhie_chow_simple_cavity (3D_cells="
+              << res.num_cells << ", u_upper=" << res.u_upper_vortex
+              << ", u_return=" << res.u_return_core
+              << ", Ku1987_RMSE=" << res.u_centerline_rmse_ku
+              << ", max_div=" << res.max_mass_imbalance << ")\n";
+}
+
 }  // namespace
 
 int main() {
@@ -514,6 +563,8 @@ int main() {
     test_unstructured_amg_pcg_iteration_reduction();
     test_discrete_adjoint_matches_dual_autodiff_to_machine_precision();
     test_arm64_neon_simd_ellpack_spmv_parity();
-    std::cout << "All Cycle-1..8 (17/17) 2D+3D+AMG+Adjoint+SIMD MIT-Grade C++20 TDD tests passed!\n";
+    test_gmsh_msh2_cad_roundtrip_hybrid_import();
+    test_3d_hybrid_wedge_hex_rhie_chow_simple_cavity();
+    std::cout << "All Cycle-1..10 (19/19) 2D+3D+Gmsh+3D-SIMPLE+AMG+Adjoint+SIMD C++20 TDD tests passed!\n";
     return 0;
 }
