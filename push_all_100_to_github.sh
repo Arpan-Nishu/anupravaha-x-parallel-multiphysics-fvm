@@ -38,12 +38,14 @@ publish_repo() {
                 echo "  -> Already up to date on GitHub (${slug})."
                 return 0
             fi
-            git push -u origin main --tags
+            git push -u origin main
+            git push origin --tags --force
             return 0
         fi
         if "$GH_BIN" repo view "${GH_OWNER}/${slug}" >/dev/null 2>&1; then
             git remote add origin "https://github.com/${GH_OWNER}/${slug}.git"
-            git push -u origin main --tags
+            git push -u origin main
+            git push origin --tags --force
             return 0
         fi
         local out=""
