@@ -12,9 +12,15 @@ if ! command -v "$GH_BIN" >/dev/null 2>&1; then
 fi
 
 echo "Checking GitHub CLI authentication..."
+for _try in 1 2 3 4; do
+    if "$GH_BIN" auth status >/dev/null 2>&1; then
+        break
+    fi
+    sleep 2
+done
 if ! "$GH_BIN" auth status >/dev/null 2>&1; then
-    echo "Please authenticate once via browser:"
-    "$GH_BIN" auth login --hostname github.com --git-protocol https --web --scopes workflow
+    echo "GitHub CLI offline or unauthenticated; check network connection or run 'gh auth login'." >&2
+    exit 1
 fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
