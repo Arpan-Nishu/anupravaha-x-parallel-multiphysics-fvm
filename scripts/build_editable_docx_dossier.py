@@ -84,12 +84,28 @@ def add_heading_para(doc, text, size_pt=16.0):
     return p
 
 
+def style_callout_box(p, border_hex=NAVY_HEX, fill_hex=ICE_HEX):
+    pPr = p._p.get_or_add_pPr()
+    pBdr = parse_xml(
+        f'<w:pBdr {nsdecls("w")}>'
+        f'<w:left w:val="single" w:sz="24" w:space="10" w:color="{border_hex}"/>'
+        f'<w:top w:val="single" w:sz="4" w:space="6" w:color="C9D7EA"/>'
+        f'<w:right w:val="single" w:sz="4" w:space="10" w:color="C9D7EA"/>'
+        f'<w:bottom w:val="single" w:sz="4" w:space="6" w:color="C9D7EA"/>'
+        f'</w:pBdr>'
+    )
+    shd = parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="{INK_HEX}" w:fill="{fill_hex}"/>')
+    pPr.append(pBdr)
+    pPr.append(shd)
+
+
 def add_formula_band(doc, eq_text, explanation_text):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.line_spacing = 1.6
-    p.paragraph_format.space_before = Pt(6)
-    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.space_before = Pt(8)
+    p.paragraph_format.space_after = Pt(6)
+    style_callout_box(p, border_hex=NAVY_HEX, fill_hex=ICE_HEX)
     r = p.add_run(eq_text)
     style_run(r, 14.0, bold=True, color=NAVY)
     add_body_para(doc, explanation_text, space_after=8)
@@ -141,10 +157,12 @@ def add_styled_table(doc, caption_num, caption_details, headers, rows):
     for i, row in enumerate(rows, start=1):
         for j, val in enumerate(row):
             cell = tbl.cell(i, j)
+            if i % 2 == 0:
+                set_cell_shading(cell, "F5F8FD")
             p = cell.paragraphs[0]
             p.paragraph_format.line_spacing = 1.3
             r = p.add_run(str(val))
-            style_run(r, 14.0, bold=False, color=INK)
+            style_run(r, 14.0, bold=(j == 0), color=(NAVY if j == 0 else INK))
 
 
 def add_figure_block(doc, fig_num, png_name, caption_text, explanation_text):
@@ -280,11 +298,22 @@ def main():
 
     add_body_para(
         doc,
-        "Algebraic multigrid, automatic differentiation, battery thermal management, discrete adjoint, "
-        "electrohydrodynamics, finite volume method, hybrid unstructured mesh, natural convection, parallel "
-        "computing, phase change material, Reverse Cuthill-McKee ordering, Rhie-Chow interpolation.",
+        "Adaptive mesh refinement, algebraic multigrid, discontinuous Galerkin, discrete adjoint, "
+        "electrohydrodynamics, finite volume method, Fourier neural operator, hybrid unstructured mesh, "
+        "magnetohydrodynamics, phase change material, Reverse Cuthill-McKee ordering, Rhie-Chow interpolation.",
         bold_prefix="Index Terms: ",
     )
+
+    p_exec = add_body_para(
+        doc,
+        "33/33 C++20 AddressSanitizer and UndefinedBehaviorSanitizer tests passing; 2D/3D Gmsh CAD and conforming "
+        "Kelly AMR (GCL = 0, 2.32x error cut); 3rd-order modal RKDG-P2 (p = 3.008, 9,336.6x vs. 1st-order FVM); "
+        "ILU(0)-GMRES (11.74x), Chebyshev-AMG (9.39x), and mixed FP32/FP64 (-50% RAM); -67.53% Micro-AUV IBM hull "
+        "drag; -79.20% Discrete-Adjoint fin compliance; and 100 live GitHub solvers (40 standalone).",
+        bold_prefix="Executive Verification Highlights (v8.0.0): ",
+        space_after=12,
+    )
+    style_callout_box(p_exec, border_hex="B87C18", fill_hex=ICE_HEX)
 
     # ---------------- SECTION 1 & TABLE 1 (ABBREVIATIONS) ----------------
     add_heading_para(doc, "1. Introduction, Abbreviations, and Governing Formulations")
@@ -364,7 +393,7 @@ def main():
     add_heading_para(doc, "2. Verification Benchmarks, Multiphysics Validation, and Exascale v8.0.0 Metrics")
     add_body_para(
         doc,
-        "Figures 1 through 7 and Tables 2 through 5 document quantitative verification across 2D and 3D skewed hybrid "
+        "Figures 1 through 8 and Tables 2 through 5 document quantitative verification across 2D and 3D skewed hybrid "
         "meshes, Ghia et al. (1982) lid-driven cavity profiles, De and Dalal (2006) heated square-cylinder natural "
         "convection, Taylor (1966) leaky-dielectric EHD circulation, Brent et al. (1988) 21700 Li-ion battery PCM "
         "cooling, two-level AMG and Chebyshev-AMG preconditioning, ILU(0)-GMRES, PISO, CHT, CLSVOF, Micro-AUV IBM, "
@@ -474,6 +503,14 @@ def main():
         "fig7_v8_mhd_hartmann_and_dg_p2_amr.png",
         "Verification of MHD liquid-metal Hartmann Lorentz velocity profiles (Ha = 0, 4, 8) and third-order modal Legendre RKDG-P2 spatial convergence (p = 3.008).",
         "Panel (a) matches unstructured hybrid FVM normalized velocity profiles against analytical hyperbolic Hartmann solutions within 0.352% across Ha = 0, 4, 8. Panel (b) demonstrates third-order spatial convergence (p = 3.008, 9,336.6x lower error than first-order FVM) alongside conforming Kelly Red-Green AMR (GCL = 0) and 50%-memory-saving mixed-precision FP32/FP64 Krylov refinement.",
+    )
+
+    add_figure_block(
+        doc,
+        8,
+        "fig8_exascale_architecture_3d_cad_amr_pipeline.png",
+        "Three-dimensional conforming wedge-hexahedron CAD topology, Red-Green Kelly AMR closure, and five-stage AnuPravaha-X C++20 exascale multiphysics and SciML architecture.",
+        "Panel (a) depicts the extruded 3D conforming hybrid CAD mesh combining hexahedra (teal) and triangular-prism wedges (blue, GCL = 7.49e-18, p_3D = 1.94) alongside 2D Red-Green Kelly AMR closure (1:4 crimson split + 1:3 emerald triangles, 0 hanging nodes, 2.32x error cut). Panel (b) maps the five-stage C++20 pipeline from Gmsh CAD/RCM and CSR WLSQ/RKDG-P2 through ILU-GMRES/Chebyshev-AMG/SIMD and coupled multiphysics to Discrete-Adjoint SIMP topology optimization and C++20 spectral FNO-2D surrogates.",
     )
 
     add_styled_table(

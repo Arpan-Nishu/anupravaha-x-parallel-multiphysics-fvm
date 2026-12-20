@@ -1235,14 +1235,240 @@ def build_fig7():
     return pdf_path
 
 
+def draw_arrow_2d(c, x1, y1, x2, y2, color, lw=1.6, head=5.5):
+    c.saveState()
+    c.setStrokeColor(color)
+    c.setFillColor(color)
+    c.setLineWidth(lw)
+    c.line(x1, y1, x2, y2)
+    ang = math.atan2(y2 - y1, x2 - x1)
+    p = c.beginPath()
+    p.moveTo(x2, y2)
+    p.lineTo(x2 - head * math.cos(ang - 0.45), y2 - head * math.sin(ang - 0.45))
+    p.lineTo(x2 - head * math.cos(ang + 0.45), y2 - head * math.sin(ang + 0.45))
+    p.close()
+    c.drawPath(p, stroke=0, fill=1)
+    c.restoreState()
+
+
+def build_fig8():
+    """
+    Figure 8: (a) Isometric 3D Conforming Wedge+Hexahedron CAD Topology & Conforming
+    Red-Green Kelly AMR Closure (GCL = 0); (b) 5-Stage End-to-End AnuPravaha-X Exascale
+    C++20 Multiphysics, Preconditioned Krylov, Hardware SIMD & Differentiable SciML Pipeline.
+    Strictly >= 14.0 pt Times New Roman, 468.0 pt x 504.0 pt, Royal Academic Palette, 0 #000000.
+    """
+    W, H = 468.0, 504.0
+    pdf_path = os.path.join(FIGURES_DIR, "fig8_exascale_architecture_3d_cad_amr_pipeline.pdf")
+    c = init_canvas(pdf_path, W, H)
+
+    # =========================================================================
+    # Panel (a): Top [y = 266 .. 496] 3D Wedge+Hex CAD & Conforming Kelly AMR
+    # =========================================================================
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.2)
+    c.drawString(10, 484, "(a) 3D Wedge+Hex CAD Polyhedra & Conforming Red-Green Kelly AMR")
+
+    # Left sub-card: Isometric 3D Conforming Wedge + Hexahedron Column Extrusion
+    lx0, ly0, lw, lh = 12, 268, 216, 208
+    c.setFillColor(PANEL_BG)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(1.0)
+    c.roundRect(lx0, ly0, lw, lh, 6, stroke=1, fill=1)
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(lx0 + 0.5 * lw, ly0 + lh - 19, "3D Hybrid Wedge + Hex CAD")
+
+    # Isometric projection helper: (u, v, w) in [0..2] x [0..2] x [0..2]
+    ox, oy = lx0 + 108, ly0 + 46
+    sx, sy, sz = 38.0, 16.0, 28.0
+
+    def iso(u, v, w):
+        return (ox + (u - v) * sx, oy + (u + v) * sy + w * sz)
+
+    def poly(pts, fill_col, stroke_col, lw_p=1.0):
+        p = c.beginPath()
+        p.moveTo(*pts[0])
+        for pt in pts[1:]:
+            p.lineTo(*pt)
+        p.close()
+        c.setFillColor(fill_col)
+        c.setStrokeColor(stroke_col)
+        c.setLineWidth(lw_p)
+        c.drawPath(p, stroke=1, fill=1)
+
+    # Draw 2x2x2 isometric hybrid block back-to-front: painter's order (i+j ascending -> descending: back is i=1,j=1? Wait: u+v increases upward in screen y, so back is u+v=2 -> draw j=1..0, i=1..0, k=0..1!)
+    for k in [0, 1]:
+        for s_uv in [2, 1, 0]:
+            for i in [0, 1]:
+                j = s_uv - i
+                if j < 0 or j > 1:
+                    continue
+                b00 = iso(i, j, k)
+                b10 = iso(i + 1, j, k)
+                b11 = iso(i + 1, j + 1, k)
+                b01 = iso(i, j + 1, k)
+                t00 = iso(i, j, k + 1)
+                t10 = iso(i + 1, j, k + 1)
+                t11 = iso(i + 1, j + 1, k + 1)
+                t01 = iso(i, j + 1, k + 1)
+                if (i + j) % 2 == 0:
+                    # Solid Hexahedron cell: visible front-left (v-normal: b00-b10-t10-t00), front-right? Wait: at u-v:
+                    # front-left visible face is i=0 (b00, b01, t01, t00), front-right visible face is j=0 (b00, b10, t10, t00)!
+                    poly([b00, b01, t01, t00], HexColor("#BCE4DC"), TEAL, 0.95)
+                    poly([b00, b10, t10, t00], HexColor("#D5EFEA"), TEAL, 0.95)
+                    poly([t00, t10, t11, t01], MINT_FILL, TEAL, 1.05)
+                else:
+                    # Two 6-node triangular prisms (VTK_WEDGE) sharing vertical diagonal plane (0,0)-(1,1)
+                    poly([b00, b01, t01, t00], HexColor("#C3DAF8"), COBALT, 0.95)
+                    poly([b00, b10, t10, t00], HexColor("#D7E6FA"), COBALT, 0.95)
+                    poly([t00, t10, t11], ICE_FILL, COBALT, 1.05)
+                    poly([t00, t11, t01], HexColor("#DCE9FB"), COBALT, 1.05)
+
+    c.setFillColor(INK)
+    c.setFont("TNR", 14.0)
+    c.drawCentredString(lx0 + 0.5 * lw, ly0 + 23, "Hex (teal) + Wedge (blue)")
+    c.setFillColor(TEAL)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(lx0 + 0.5 * lw, ly0 + 6, "GCL = 7.49e-18 | p = 1.94")
+
+    # Right sub-card: Conforming Red-Green Kelly AMR (0 hanging nodes, GCL = 0)
+    rx0, ry0, rw, rh = 240, 268, 216, 208
+    c.setFillColor(PANEL_BG)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(1.0)
+    c.roundRect(rx0, ry0, rw, rh, 6, stroke=1, fill=1)
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(rx0 + 0.5 * rw, ry0 + rh - 19, "Kelly Red-Green AMR")
+
+    gx0, gy0, gs = rx0 + 45, ry0 + 44, 42.0
+    # 3x3 base grid: center cell (1,1) undergoes 1->4 RED split; 4 orthogonal neighbors undergo 1->2/3 GREEN closure; 4 corners stay coarse quads
+    for cj in range(3):
+        for ci in range(3):
+            xA, yA = gx0 + ci * gs, gy0 + cj * gs
+            xB, yB = xA + gs, yA + gs
+            xm, ym = 0.5 * (xA + xB), 0.5 * (yA + yB)
+            if ci == 1 and cj == 1:
+                # 1->4 RED isotropic refinement
+                for sx0, sy0 in [(xA, yA), (xm, yA), (xA, ym), (xm, ym)]:
+                    poly(
+                        [(sx0, sy0), (sx0 + 0.5 * gs, sy0), (sx0 + 0.5 * gs, sy0 + 0.5 * gs), (sx0, sy0 + 0.5 * gs)],
+                        ROSE_FILL, CRIMSON, 1.1,
+                    )
+            elif ci == 1 and cj == 2:
+                # Top neighbor green fan from bottom midpoint (xm, yA)
+                poly([(xA, yA), (xm, yA), (xA, yB)], MINT_FILL, TEAL, 0.95)
+                poly([(xm, yA), (xB, yB), (xA, yB)], HexColor("#D7F0EC"), TEAL, 0.95)
+                poly([(xm, yA), (xB, yA), (xB, yB)], MINT_FILL, TEAL, 0.95)
+            elif ci == 1 and cj == 0:
+                # Bottom neighbor green fan from top midpoint (xm, yB)
+                poly([(xA, yB), (xA, yA), (xm, yB)], MINT_FILL, TEAL, 0.95)
+                poly([(xA, yA), (xB, yA), (xm, yB)], HexColor("#D7F0EC"), TEAL, 0.95)
+                poly([(xB, yA), (xB, yB), (xm, yB)], MINT_FILL, TEAL, 0.95)
+            elif ci == 0 and cj == 1:
+                # Left neighbor green fan from right midpoint (xB, ym)
+                poly([(xA, yA), (xB, yA), (xB, ym)], MINT_FILL, TEAL, 0.95)
+                poly([(xA, yA), (xB, ym), (xA, yB)], HexColor("#D7F0EC"), TEAL, 0.95)
+                poly([(xA, yB), (xB, ym), (xB, yB)], MINT_FILL, TEAL, 0.95)
+            elif ci == 2 and cj == 1:
+                # Right neighbor green fan from left midpoint (xA, ym)
+                poly([(xA, yA), (xB, yA), (xA, ym)], MINT_FILL, TEAL, 0.95)
+                poly([(xB, yA), (xB, yB), (xA, ym)], HexColor("#D7F0EC"), TEAL, 0.95)
+                poly([(xA, ym), (xB, yB), (xA, yB)], MINT_FILL, TEAL, 0.95)
+            else:
+                # Unrefined coarse outer quad
+                poly([(xA, yA), (xB, yA), (xB, yB), (xA, yB)], ICE_FILL, COBALT, 0.95)
+
+    c.setFillColor(INK)
+    c.setFont("TNR", 14.0)
+    c.drawCentredString(rx0 + 0.5 * rw, ry0 + 24, "Red 1:4 + Green 1:3 Closure")
+    c.setFillColor(CRIMSON)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(rx0 + 0.5 * rw, ry0 + 7, "2.32x Err Cut | GCL = 0.0")
+
+    # =========================================================================
+    # Panel (b): Bottom [y = 10 .. 252] 5-Stage Exascale Pipeline Schematic
+    # =========================================================================
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.2)
+    c.drawString(10, 244, "(b) Five-Stage C++20 Exascale Multiphysics & SciML Architecture")
+
+    # Top row of 3 stages + Bottom row of 2 wide stages connected by crisp vector arrows
+    top_cards = [
+        (12, 134, 140, 100, NAVY, ICE_FILL, "1. CAD & RCM", "2D/3D Gmsh .msh", "Kelly AMR (GCL=0)", "25.9x RCM Order"),
+        (164, 134, 140, 100, COBALT, ICE_FILL, "2. FVM & DG-P2", "CSR WLSQ (8.7e-15)", "Jasak S_f = E_f + T_f", "RKDG-P2 (p = 3.01)"),
+        (316, 134, 140, 100, TEAL, MINT_FILL, "3. Krylov & SIMD", "ILU-GMRES (11.7x)", "Cheb4-AMG (9.4x)", "1,228 MCUPS SIMD"),
+    ]
+    for cx, cy, cw, ch, hdr_c, bg_c, t0, l1, l2, l3 in top_cards:
+        c.setFillColor(bg_c)
+        c.setStrokeColor(hdr_c)
+        c.setLineWidth(1.1)
+        c.roundRect(cx, cy, cw, ch, 6, stroke=1, fill=1)
+        c.setFillColor(hdr_c)
+        c.roundRect(cx, cy + ch - 24, cw, 24, 6, stroke=0, fill=1)
+        c.rect(cx, cy + ch - 24, cw, 8, stroke=0, fill=1)
+        c.setFillColor(WHITE)
+        c.setFont("TNR-B", 14.0)
+        c.drawCentredString(cx + 0.5 * cw, cy + ch - 18, t0)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawCentredString(cx + 0.5 * cw, cy + 54, l1)
+        c.drawCentredString(cx + 0.5 * cw, cy + 32, l2)
+        c.setFillColor(hdr_c)
+        c.setFont("TNR-B", 14.0)
+        c.drawCentredString(cx + 0.5 * cw, cy + 10, l3)
+
+    draw_arrow_2d(c, 152, 184, 164, 184, NAVY, lw=1.8, head=5.0)
+    draw_arrow_2d(c, 304, 184, 316, 184, COBALT, lw=1.8, head=5.0)
+
+    bot_cards = [
+        (12, 14, 216, 102, CRIMSON, ROSE_FILL, "4. Coupled Multiphysics", "SIMPLE & PISO (0.068% err)", "CLSVOF | EHD | Battery PCM", "MHD (0.35%) | P1 Rad | AUV-IBM"),
+        (244, 14, 212, 102, GOLD, HexColor("#FDF6E9"), "5. Adjoint, C-ABI & SciML", "Discrete Adjoint (3.5e-13 AD)", "SIMP Fin TopOpt (-79.2% J)", "C++20 FNO-2D (77x) | 100 Repos"),
+    ]
+    for cx, cy, cw, ch, hdr_c, bg_c, t0, l1, l2, l3 in bot_cards:
+        c.setFillColor(bg_c)
+        c.setStrokeColor(hdr_c)
+        c.setLineWidth(1.1)
+        c.roundRect(cx, cy, cw, ch, 6, stroke=1, fill=1)
+        c.setFillColor(hdr_c)
+        c.roundRect(cx, cy + ch - 24, cw, 24, 6, stroke=0, fill=1)
+        c.rect(cx, cy + ch - 24, cw, 8, stroke=0, fill=1)
+        c.setFillColor(WHITE)
+        c.setFont("TNR-B", 14.0)
+        c.drawCentredString(cx + 0.5 * cw, cy + ch - 18, t0)
+        c.setFillColor(INK)
+        c.setFont("TNR", 14.0)
+        c.drawCentredString(cx + 0.5 * cw, cy + 56, l1)
+        c.drawCentredString(cx + 0.5 * cw, cy + 34, l2)
+        c.setFillColor(NAVY if hdr_c == GOLD else hdr_c)
+        c.setFont("TNR-B", 14.0)
+        c.drawCentredString(cx + 0.5 * cw, cy + 11, l3)
+
+    # Orthogonal right-angle routed bus from Stage 3 down to Stage 4 -> Stage 5
+    c.saveState()
+    c.setStrokeColor(TEAL)
+    c.setLineWidth(1.8)
+    c.line(386, 134, 386, 125)
+    c.line(386, 125, 120, 125)
+    c.restoreState()
+    draw_arrow_2d(c, 120, 125, 120, 116, TEAL, lw=1.8, head=5.0)
+    draw_arrow_2d(c, 228, 65, 244, 65, CRIMSON, lw=1.8, head=5.0)
+
+    c.save()
+    return pdf_path
+
+
 def render_png_qa(pdf_paths):
     for p in pdf_paths:
         doc = fitz.open(p)
-        pix = doc[0].get_pixmap(dpi=180)
+        pix = doc[0].get_pixmap(dpi=240)
         png_path = p.replace(".pdf", ".png")
         pix.save(png_path)
         doc.close()
-        print(f"Generated {os.path.basename(p)} + 180-DPI QA {os.path.basename(png_path)}")
+        print(f"Generated {os.path.basename(p)} + 240-DPI Retina QA {os.path.basename(png_path)}")
 
 
 def main():
@@ -1254,6 +1480,7 @@ def main():
         build_fig5(),
         build_fig6(),
         build_fig7(),
+        build_fig8(),
     ]
     render_png_qa(pdfs)
 

@@ -147,6 +147,32 @@
     },
     {
       "type": "hero",
+      "section": 0,
+      "kicker": "Architecture · 3D CAD, AMR & Pipeline",
+      "headline": "Conforming 3D wedge-hexahedron CAD and Red-Green Kelly AMR feed a five-stage C++20 exascale pipeline",
+      "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig8_exascale_architecture_3d_cad_amr_pipeline.png",
+      "fig_label": "Fig. 8",
+      "caption": "3D Wedge+Hex CAD, Kelly AMR, and 5-stage pipeline",
+      "explanation": "Panel (a) pairs 3D hexahedra and wedges (GCL = 7.5e-18) with Kelly AMR (0 hanging nodes, 2.32x error cut); Panel (b) maps the 5-stage C++20 pipeline.",
+      "tiles": [
+        {
+          "value": "7.5e-18",
+          "label": "3D Wedge+Hex GCL"
+        },
+        {
+          "value": "2.32x",
+          "label": "Kelly AMR error cut"
+        },
+        {
+          "value": "5-Stage",
+          "label": "CAD to Adjoint SciML"
+        }
+      ],
+      "source": "Dossier Section IV & Fig. 8; Kelly (1983); George & Liu (1981)",
+      "notes": "Before diving into individual physics benchmarks, Figure 8 illustrates the unified software architecture of AnuPravaha-X. In panel a on the left, our three-dimensional Computer-Aided Design kernel extrudes conforming columns of eight-node hexahedra and six-node triangular-prism wedges directly from Gmsh version 2.2 mesh files, satisfying the three-dimensional Geometric Conservation Law to seven point four nine times ten to the minus eighteen. Next to it, our Red-Green Kelly Adaptive Mesh Refinement module subdivides high-gradient control volumes one-into-four and closes neighboring cells with green triangles so there are zero hanging nodes and zero conservation drift. Panel b traces how these meshes flow through Reverse Cuthill-McKee ordering, Weighted Least-Squares and modal Discontinuous Galerkin discretization, preconditioned Krylov and hardware vector kernels, coupled multiphysics solvers, and closed-loop Discrete-Adjoint Scientific Machine Learning."
+    },
+    {
+      "type": "hero",
       "section": 1,
       "kicker": "Verification · Skewed Hybrid Grids",
       "headline": "Over-relaxed non-orthogonal flux splitting cuts skewed hybrid mesh error by 318x at p = 1.97",

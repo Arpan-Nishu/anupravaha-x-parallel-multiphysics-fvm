@@ -25,8 +25,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install NumPy and Pytest
-        run: pip install numpy pytest
+      - name: Install NumPy, Pytest, and PyMuPDF
+        run: pip install numpy pytest pymupdf
       - name: Build and verify C++20 33-test parallel unstructured FVM + DG + AMR suite
         run: make CXX=g++ WARNFLAGS="-Wall -Wextra" clean test_cpp
       - name: Run 7-check zero-copy Python ctypes C-ABI verification suite
@@ -41,10 +41,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Stage interactive Web Studio and downloadable executive deliverables
+      - name: Stage interactive Web Studio, 240-DPI figures, and downloadable executive deliverables
         run: |
-          mkdir -p _site
+          mkdir -p _site/figures
           cp web_studio/index.html _site/index.html
+          cp figures/*.png _site/figures/
           cp AnuPravaha_X_Parallel_Multiphysics_Dossier.pdf _site/
           cp AnuPravaha_X_Parallel_Multiphysics_Dossier.docx _site/
           cp AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx _site/

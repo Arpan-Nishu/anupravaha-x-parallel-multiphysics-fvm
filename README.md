@@ -11,7 +11,7 @@
 - **Live GitHub Release (`v8.0.0` PDF, DOCX, 14-Slide Grade `A+` PPTX & A0 Poster Downloads):** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/releases/tag/v8.0.0
 - **Live Hosted Interactive HTML5 Web Studio (GitHub Pages):** https://arpan-nishu.github.io/anupravaha-x-parallel-multiphysics-fvm/
 - **Live 99 Companion Solvers Catalog inside GitHub:** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/tree/main/companion_solvers
-- **Live 30+ Standalone Public GitHub Repositories:** https://github.com/Arpan-Nishu?tab=repositories
+- **Live 40+ Standalone Public GitHub Repositories (`#00` + `anupravaha-01..39`):** https://github.com/Arpan-Nishu?tab=repositories
 
 ---
 
@@ -32,9 +32,9 @@
 
 ## 2. Executive Deliverables
 
-- **Multi-Page `14.0 pt` Times New Roman PDF Dossier (7 Figures, 5 All-Borders Tables):** `AnuPravaha_X_Parallel_Multiphysics_Dossier.pdf`
-- **Editable `14.0 pt` Times New Roman Word DOCX Dossier (7 Figures, Zero `#000000`):** `AnuPravaha_X_Parallel_Multiphysics_Dossier.docx`
-- **14-Slide Grade `A+` (`100.0/100`, `19/19`) Executive PowerPoint Deck:** `AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx`
+- **Multi-Page `14.0 pt` Times New Roman PDF Dossier (8 Vector Figures, 5 All-Borders Tables):** `AnuPravaha_X_Parallel_Multiphysics_Dossier.pdf`
+- **Editable `14.0 pt` Times New Roman Word DOCX Dossier (8 Figures, Shaded Formula Cards, Zero `#000000`):** `AnuPravaha_X_Parallel_Multiphysics_Dossier.docx`
+- **15-Slide Grade `A+` (`100.0/100`, `19/19`) Executive PowerPoint Deck:** `AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx`
 - **A0 Landscape (`1189 mm x 841 mm`, `>= 24.0 pt`) Research Showcase Poster PDF:** `AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf`
 - **Interactive Offline/GitHub-Pages HTML5 Multiphysics Studio:** `web_studio/index.html`
 - **Concise Outreach Email:** `EMAIL_TO_PROF_AMARESH_DALAL.md`

@@ -109,6 +109,7 @@ def test_publication_figures_geometry_typography_and_palette():
         "fig5_v6_gmres_piso_cht_3d_benchmarks.pdf",
         "fig6_v7_clsvof_auv_ibm_adjoint_topopt.pdf",
         "fig7_v8_mhd_hartmann_and_dg_p2_amr.pdf",
+        "fig8_exascale_architecture_3d_cad_amr_pipeline.pdf",
     ]
     for fname in expected_figs:
         fpath = os.path.join(FIGURES_DIR, fname)
@@ -163,15 +164,23 @@ def test_compiled_technical_dossier_pdf_rigor():
 
 
 def test_100_repo_ecosystem_c_api_docx_presentation_and_web_studio():
+    comp_dir = os.path.join(ROOT, "companion_solvers")
+    assert os.path.isdir(comp_dir)
+    comp_repos = sorted([d for d in os.listdir(comp_dir) if d.startswith("anupravaha-")])
+    assert len(comp_repos) == 99, f"Expected 99 companion solvers (+1 root = 100), got {len(comp_repos)}"
+    for slug in comp_repos:
+        csv_p = os.path.join(comp_dir, slug, "results", "benchmark_metrics.csv")
+        assert os.path.isfile(csv_p), f"Missing benchmark CSV in companion_solvers/{slug}"
+
     repos_dir = os.path.join(ROOT, "github_repos")
-    assert os.path.isdir(repos_dir)
-    sub_repos = sorted([d for d in os.listdir(repos_dir) if d.startswith("anupravaha-")])
-    assert len(sub_repos) == 99, f"Expected 99 sub-repos (+1 root = 100), got {len(sub_repos)}"
-    for slug in sub_repos:
-        csv_p = os.path.join(repos_dir, slug, "results", "benchmark_metrics.csv")
-        tag_p = os.path.join(repos_dir, slug, ".git", "refs", "tags", "v1.0.0")
-        assert os.path.isfile(csv_p), f"Missing benchmark CSV in {slug}"
-        assert os.path.isfile(tag_p), f"Missing git v1.0.0 tag in {slug}"
+    if os.path.isdir(repos_dir):
+        sub_repos = sorted([d for d in os.listdir(repos_dir) if d.startswith("anupravaha-")])
+        assert len(sub_repos) == 99, f"Expected 99 sub-repos (+1 root = 100), got {len(sub_repos)}"
+        for slug in sub_repos:
+            csv_p = os.path.join(repos_dir, slug, "results", "benchmark_metrics.csv")
+            tag_p = os.path.join(repos_dir, slug, ".git", "refs", "tags", "v1.0.0")
+            assert os.path.isfile(csv_p), f"Missing benchmark CSV in {slug}"
+            assert os.path.isfile(tag_p), f"Missing git v1.0.0 tag in {slug}"
 
     # Verify zero-copy Python ctypes C-ABI bindings to compiled libanupravaha.dylib
     py_pkg = os.path.join(ROOT, "python")

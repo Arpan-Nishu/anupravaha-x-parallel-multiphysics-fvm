@@ -81,18 +81,23 @@ def draw_wrapped(c, text, x, y_top, max_w, font_name, font_size, color, leading=
 
 
 def draw_card(c, x, y, w, h, title, f_bold):
+    # Subtle elevation drop-shadow
+    c.setFillColor(HexColor("#DCE6F4"))
+    c.roundRect(x + 6, y - 6, w, h, 16, fill=1, stroke=0)
     c.setFillColor(CARD)
     c.setStrokeColor(BORDER)
     c.setLineWidth(2.5)
     c.roundRect(x, y, w, h, 16, fill=1, stroke=1)
-    # Header bar
+    # Header bar + warm Gold bottom accent line
     hh = 64
     c.setFillColor(NAVY)
     c.roundRect(x, y + h - hh, w, hh, 16, fill=1, stroke=0)
     c.rect(x, y + h - hh, w, 18, fill=1, stroke=0)
+    c.setFillColor(GOLD)
+    c.rect(x, y + h - hh, w, 5, fill=1, stroke=0)
     c.setFillColor(CARD)
     c.setFont(f_bold, 34)
-    c.drawString(x + 26, y + h - 44, title)
+    c.drawString(x + 26, y + h - 43, title)
     return y + h - hh - 34
 
 
@@ -139,7 +144,7 @@ def main():
         ("p=3.01 RKDG-P2", "9,337x vs FVM1 & 0.068% PISO"),
         ("-67.5% AUV IBM", "2.0% CLSVOF & 0.35% MHD"),
         ("-79.2% TopOpt & P1", "3.27x P1 Rad & 77x FNO-2D"),
-        ("100 Live Solvers", "30 Standalone + 100 on GitHub"),
+        ("100 Live Solvers", "40 Standalone + 100 on GitHub"),
     ]
     kw = (W_PT - 128 - 5 * 24) / 6.0
     for idx, (kv, kl) in enumerate(kpis):
@@ -258,7 +263,7 @@ def main():
         ("CLSVOF, AUV IBM & MHD", "CLSVOF 2.0%; AUV IBM -67.5% drag; MHD 0.35%"),
         ("Adjoint TopOpt, P1 Rad & CHT", "TopOpt -79.2% J; P1 Nu 3.27x; CHT err 3.3e-10"),
         ("C++20 FNO-2D & NEON SIMD", "FNO-2D 77.0x (3.2e-12 err); 1,228.0 MCUPS SIMD"),
-        ("100 Live Solvers + Python C-API", "30 Standalone + 100 Live on GitHub (100% PASS)"),
+        ("100 Live Solvers + Python C-API", "40 Standalone + 100 Live on GitHub (100% PASS)"),
     ]
     tx = x3 + 26
     tw = col_w - 52
@@ -277,7 +282,10 @@ def main():
     c.drawString(tx + col_split + 12, yc - 36, headers[1])
     yc -= rh
 
-    for m_name, m_val in rows:
+    for r_idx, (m_name, m_val) in enumerate(rows):
+        if r_idx % 2 == 1:
+            c.setFillColor(HexColor("#F3F7FD"))
+            c.rect(tx, yc - rh, tw, rh, fill=1, stroke=0)
         c.setStrokeColor(NAVY)
         c.setLineWidth(1.6)
         c.rect(tx, yc - rh, tw, rh, fill=0, stroke=1)
