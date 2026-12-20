@@ -23,6 +23,19 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VISIBILITY="${1:---public}"
 GH_OWNER="${GH_OWNER:-Arpan-Nishu}"
 
+git_push_retry() {
+    local attempt=1
+    while [[ $attempt -le 5 ]]; do
+        if git push "$@"; then
+            return 0
+        fi
+        echo "  [git push retry $attempt/5] Waiting $((attempt * 4))s after transient network reset..."
+        sleep $((attempt * 4))
+        attempt=$((attempt + 1))
+    done
+    return 1
+}
+
 publish_repo() {
     local repo_dir="$1"
     local slug="$2"
@@ -34,37 +47,39 @@ publish_repo() {
                 echo "  -> Already up to date on GitHub (${slug})."
                 return 0
             fi
-            git push -u origin main
-            git push origin --tags --force
+            git_push_retry -u origin main
+            git_push_retry origin --tags --force
             return 0
         fi
         if "$GH_BIN" repo view "${GH_OWNER}/${slug}" >/dev/null 2>&1; then
             git remote add origin "https://github.com/${GH_OWNER}/${slug}.git"
-            git push -u origin main
-            git push origin --tags --force
+            git_push_retry -u origin main
+            git_push_retry origin --tags --force
             return 0
         fi
         local out=""
-        if out="$("$GH_BIN" repo create "$slug" "$VISIBILITY" \
-            --description "$desc" \
-            --source=. --remote=origin --push 2>&1)"; then
-            echo "$out"
-            git push origin --tags
-            sleep 4
-            return 0
-        fi
-        if [[ "$out" == *"timeout"* || "$out" == *"error connecting"* || "$out" == *"TLS"* ]]; then
-            echo "  [Transient Network Retry] Waiting 5s before retrying $slug ..."
-            sleep 5
+        for _net_try in 1 2 3 4; do
             if out="$("$GH_BIN" repo create "$slug" "$VISIBILITY" \
                 --description "$desc" \
                 --source=. --remote=origin --push 2>&1)"; then
                 echo "$out"
-                git push origin --tags --force
+                git_push_retry origin --tags --force
                 sleep 4
                 return 0
             fi
-        fi
+            if [[ "$out" == *"too many repositories, too quickly"* ]]; then
+                break
+            fi
+            if git remote get-url origin >/dev/null 2>&1 || "$GH_BIN" repo view "${GH_OWNER}/${slug}" >/dev/null 2>&1; then
+                git remote set-url origin "https://github.com/${GH_OWNER}/${slug}.git" 2>/dev/null || git remote add origin "https://github.com/${GH_OWNER}/${slug}.git" 2>/dev/null || true
+                git_push_retry -u origin main
+                git_push_retry origin --tags --force
+                sleep 4
+                return 0
+            fi
+            echo "  [Transient Network Retry $_net_try/4] Waiting $((_net_try * 5))s before retrying $slug ..."
+            sleep $((_net_try * 5))
+        done
         if [[ "$out" == *"too many repositories, too quickly"* ]]; then
             echo "  [GitHub Rate-Limit Cooldown] Waiting 65s per GitHub secondary burst policy before retrying $slug ..."
             sleep 65
@@ -72,7 +87,7 @@ publish_repo() {
                 --description "$desc" \
                 --source=. --remote=origin --push 2>&1)"; then
                 echo "$out"
-                git push origin --tags
+                git_push_retry origin --tags --force
                 sleep 4
                 return 0
             fi
