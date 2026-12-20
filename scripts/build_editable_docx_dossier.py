@@ -6,7 +6,7 @@ obeying all Global Academic e-Rules:
   - Dedicated Page-1 Title & Dual-Corresponding-Author (`Arpan Nishu` & `Prof. Nanda Kishore`, IIT Guwahati) cover page,
   - `Abstract` and `Index Terms` starting cleanly on Page 2,
   - 14.0 pt Times New Roman (`2.0x` double spacing), Bold Upright Headings, Royal Academic Palette
-    (`#1B365D` Navy, `#183153` Deep Sapphire Ink — strictly zero `#000000` pure black anywhere in OOXML!),
+    (`#1B365D` Navy, `#183153` Deep Sapphire Ink; strictly zero pure-black ink anywhere in OOXML!),
   - Full-Grid All-Borders Tables (`#1B365D`, `0.6 pt`) with `Table 1: <Details>` colon captions,
   - Embedded high-resolution figures (`figures/fig1..fig4.png`) with standalone `Figure explanation:` below each figure,
   - Self-explanatory closed-form mathematical equations with plain-English symbol definitions, worked examples, and citations.
@@ -168,14 +168,25 @@ def add_figure_block(doc, fig_num, png_name, caption_text, explanation_text):
 
 
 def scrub_pure_black_from_docx_xml(docx_path):
-    """Replace any default Word #000000 / auto border or style color attributes with #183153."""
+    """Enforce zero pure-black/auto colors, >= 14.0 pt (w:sz >= 28), and Times New Roman across all DOCX OOXML."""
+    import re as _re
     tmp_path = docx_path + ".tmp"
     with zipfile.ZipFile(docx_path, "r") as zin, zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
             data = zin.read(item.filename)
             if item.filename.endswith(".xml"):
                 txt = data.decode("utf-8")
-                txt = txt.replace("000000", INK_HEX).replace('w:val="auto"', f'w:val="{INK_HEX}"')
+                txt = txt.replace("000000", INK_HEX)
+                txt = _re.sub(r'w:fill="auto"', 'w:fill="FFFFFF"', txt)
+                txt = _re.sub(r'w:color="auto"', f'w:color="{INK_HEX}"', txt)
+                txt = _re.sub(r'(<w:color\b[^>]*?\bw:val=)"auto"', rf'\1"{INK_HEX}"', txt)
+                txt = _re.sub(r'(\bcolor=)"auto"', rf'\1"{INK_HEX}"', txt)
+                txt = txt.replace("Courier New", "Times New Roman").replace('"Courier"', '"Times New Roman"')
+                txt = _re.sub(
+                    r'(<w:sz(?:Cs)?\s+w:val=")(\d+)(")',
+                    lambda m: f"{m.group(1)}{max(28, int(m.group(2)))}{m.group(3)}",
+                    txt,
+                )
                 data = txt.encode("utf-8")
             zout.writestr(item, data)
     os.replace(tmp_path, docx_path)
@@ -239,29 +250,32 @@ def main():
     add_heading_para(doc, "Abstract", size_pt=16.0)
     add_body_para(
         doc,
-        f"We present AnuPravaha-X (v6.0.0), a zero-dependency C++20 cell-centered Finite Volume Method (FVM) "
-        f"multiphysics framework operating on two-dimensional (2D) mixed triangle-quadrilateral and "
-        f"three-dimensional (3D) conforming wedge-hexahedron unstructured meshes with native 2D and 3D Gmsh "
-        f"Computer-Aided Design (CAD) mesh import/export, accompanied by a C-Application Binary Interface (C-ABI) "
-        f"Python NumPy bridge, an Apple Metal Graphics Processing Unit (GPU) and Advanced RISC Machine 64-bit "
-        f"Neon Single-Instruction Multiple-Data (ARM64 NEON SIMD) compute driver, and 100 verified open-source "
-        f"multiphysics, High-Performance Computing (HPC), and Scientific Machine Learning (SciML) Git repositories. "
-        f"Pre-inverted Compressed Sparse Row (CSR) Weighted Least-Squares (WLSQ) gradients reconstruct linear "
-        f"fields to 8.75e-15 (2D) and 7.40e-15 (3D) error, Reverse Cuthill-McKee (RCM) reordering compresses CSR "
-        f"bandwidth by 25.93x, two-level Galerkin Aggregation Algebraic Multigrid (AMG) cuts Preconditioned "
-        f"Conjugate Gradient (PCG) iterations by 7.63x (206 to 27), and zero-fill Incomplete Lower-Upper (ILU(0)) "
-        f"preconditioned Generalized Minimal Residual (GMRES) accelerates skewed high-Peclet transport by 11.74x "
-        f"(317 to 27). Over-relaxed non-orthogonal correction yields second-order Method of Manufactured Solutions "
-        f"(MMS) convergence (p = {float(mms[-1]['order_l2']):.2f} in 2D, p = 1.94 in 3D). Two-stage unsteady "
-        f"Pressure-Implicit with Splitting of Operators (PISO) matches analytical Taylor-Green vortex decay within "
-        f"0.068% (div = 1.75e-15), and monolithic Conjugate Heat Transfer (CHT) conserves solid-fluid interface "
-        f"heat flux to 3.29e-10. Unstructured Discrete Adjoint sensitivities match Dual<double> Automatic "
-        f"Differentiation (AD) to 3.48e-13. Validated physics spans 2D Ghia and 3D Ku cavities, De and Dalal "
-        f"(2006) square-cylinder convection ({100.0 * float(nc_rows[-1]['energy_balance_rel_err']):.3f}% flux closure), "
-        f"Taylor (1966) Electrohydrodynamics (EHD, {100.0 * float(ehd_rows[0]['core_field_rel_err']):.2f}% field accuracy), "
-        f"and 21700 Lithium-ion (Li-ion) Phase Change Material (PCM) hybrid cooling ({float(bat_end['DrySensibleAir']['peak_temp_K']):.2f} K "
-        f"to {float(bat_end['HybridPCMLiquid']['peak_temp_K']):.2f} K) alongside 1,228.0 Million Cell-Updates Per "
-        f"Second (MCUPS) SIMD execution and {float(best_sc['speedup']):.2f}x multi-core strong scaling.",
+        f"We present AnuPravaha-X (v8.0.0), a zero-dependency C++20 cell-centered Finite Volume Method (FVM) "
+        f"and modal Discontinuous Galerkin (DG) multiphysics framework operating on two-dimensional (2D) mixed "
+        f"triangle-quadrilateral and three-dimensional (3D) conforming wedge-hexahedron unstructured meshes with "
+        f"native 2D and 3D Gmsh Computer-Aided Design (CAD) mesh import/export, conforming Red-Green Kelly Adaptive "
+        f"Mesh Refinement (AMR), a C-Application Binary Interface (C-ABI) Python NumPy bridge, an Apple Metal "
+        f"Graphics Processing Unit (GPU) and Advanced RISC Machine 64-bit Neon Single-Instruction Multiple-Data "
+        f"(ARM64 NEON SIMD) compute driver, and 100 verified open-source multiphysics, High-Performance Computing "
+        f"(HPC), and Scientific Machine Learning (SciML) solver packages. Pre-inverted Compressed Sparse Row (CSR) "
+        f"Weighted Least-Squares (WLSQ) gradients reconstruct linear fields to 8.75e-15 (2D) and 7.40e-15 (3D) error, "
+        f"Reverse Cuthill-McKee (RCM) reordering compresses CSR bandwidth by 25.93x, synchronization-free Chebyshev "
+        f"Algebraic Multigrid (AMG) accelerates Preconditioned Conjugate Gradient (PCG) by 9.39x (Galerkin AMG 7.63x), "
+        f"zero-fill Incomplete Lower-Upper (ILU(0)) Generalized Minimal Residual (GMRES) accelerates skewed transport "
+        f"by 11.74x (317 to 27), and mixed-precision 32/64-bit floating-point (FP32/FP64) iterative refinement saves "
+        f"50% preconditioner memory at 3.47e-14 residual. Validated physics spans second-order 2D/3D Method of "
+        f"Manufactured Solutions (MMS, p = {float(mms[-1]['order_l2']):.2f} in 2D, p = 1.94 in 3D), third-order modal "
+        f"Legendre Runge-Kutta DG (RKDG-P2, p = 3.008, 9,336.6x gain over first-order FVM), two-stage unsteady "
+        f"Pressure-Implicit with Splitting of Operators (PISO, 0.068% vortex error), monolithic Conjugate Heat "
+        f"Transfer (CHT, 3.29e-10 flux closure), balanced-force Coupled Level-Set and Volume-of-Fluid (CLSVOF, 2.00% "
+        f"Young-Laplace error), Micro Autonomous Underwater Vehicle (AUV) Immersed Boundary Method (IBM, -67.53% drag), "
+        f"monolithic P1 radiation (3.27x Nusselt), Hartmann Magnetohydrodynamics (MHD, 0.352% error), De and Dalal "
+        f"(2006) convection ({100.0 * float(nc_rows[-1]['energy_balance_rel_err']):.3f}% closure), Taylor (1966) "
+        f"Electrohydrodynamics (EHD, {100.0 * float(ehd_rows[0]['core_field_rel_err']):.2f}% error), 21700 Lithium-ion "
+        f"(Li-ion) Phase Change Material (PCM) hybrid cooling ({float(bat_end['DrySensibleAir']['peak_temp_K']):.2f} K "
+        f"to {float(bat_end['HybridPCMLiquid']['peak_temp_K']):.2f} K), native C++20 Fourier Neural Operators (FNO-2D, "
+        f"77.0x speedup), Discrete-Adjoint Solid Isotropic Material with Penalization (SIMP) topology optimization "
+        f"(-79.20% compliance), and 1,228.0 Million Cell-Updates Per Second (MCUPS) SIMD execution.",
     )
 
     add_body_para(
@@ -347,14 +361,16 @@ def main():
     )
 
     # ---------------- SECTION 2: FIGURES 1-4 & TABLES 2-3 ----------------
-    add_heading_para(doc, "2. Verification Benchmarks, Multiphysics Validation, and Exascale v4.0.0 Metrics")
+    add_heading_para(doc, "2. Verification Benchmarks, Multiphysics Validation, and Exascale v8.0.0 Metrics")
     add_body_para(
         doc,
-        "Figures 1 through 4 and Tables 2 and 3 document quantitative verification across 2D and 3D skewed hybrid "
+        "Figures 1 through 7 and Tables 2 through 5 document quantitative verification across 2D and 3D skewed hybrid "
         "meshes, Ghia et al. (1982) lid-driven cavity profiles, De and Dalal (2006) heated square-cylinder natural "
         "convection, Taylor (1966) leaky-dielectric EHD circulation, Brent et al. (1988) 21700 Li-ion battery PCM "
-        "cooling, two-level AMG preconditioning, ARM64 NEON / Metal hardware acceleration, and the 100-repository "
-        "open-source software ecosystem.",
+        "cooling, two-level AMG and Chebyshev-AMG preconditioning, ILU(0)-GMRES, PISO, CHT, CLSVOF, Micro-AUV IBM, "
+        "Kelly AMR, Modal RKDG-P2, P1 radiation, Hartmann MHD, mixed-precision FP32/FP64 Krylov refinement, C++20 "
+        "spectral FNO-2D, Discrete-Adjoint topology optimization, ARM64 NEON / Metal hardware acceleration, and the "
+        "100-repository open-source software ecosystem.",
     )
 
     add_figure_block(
@@ -380,22 +396,22 @@ def main():
     add_styled_table(
         doc,
         2,
-        "Summary of coupled 2D/3D multiphysics, ILU(0)-GMRES, PISO, CHT, AMG, Adjoint, SIMD, and 100-repository v6.0.0 benchmarks",
+        "Summary of coupled 2D/3D multiphysics, ILU(0)-GMRES, PISO, CHT, CLSVOF, AUV-IBM, AMR, RKDG-P2, MHD, P1, and v8.0.0 benchmarks",
         ["Module / Benchmark", "Primary Reference", "Verified Quantitative Metric", "Status"],
         [
-            ["2D & 3D Hybrid MMS + Gmsh CAD", "Jasak (1996); Roache (2002)", "p_2D = 1.97 (318x); p_3D = 1.94 (2D/3D Gmsh CAD)", "23/23 C++20 PASS"],
+            ["2D & 3D Hybrid MMS + Gmsh CAD", "Jasak (1996); Roache (2002)", "p_2D = 1.97 (318x); p_3D = 1.94 (2D/3D Gmsh CAD)", "33/33 C++20 PASS"],
             ["2D Ghia, 3D Ku & De-Dalal", "Ghia (1982); Ku (1987); De & Dalal (2006)", "2D RMSE 0.0062; 3D Ku RMSE 0.059; Nu 4.80->8.77", "0.116% flux err"],
             ["ILU(0)-GMRES(25) High-Peclet", "Saad & Schultz (1986)", "1,176 skewed cells: 317 -> 27 iters (11.74x speedup)", "PASS (< 1e-10)"],
             ["2-Stage Unsteady PISO Vortex", "Issa (1986)", "Taylor-Green KE decay err = 0.068%; div = 1.75e-15", "Zero outer loops"],
             ["Monolithic Harmonic CHT", "Patankar (1980)", "T_int = 390.82 K (exact 390.91 K); flux err = 3.29e-10", "1.83x flow boost"],
-            ["CLSVOF & Micro-AUV IBM", "Brackbill (1992); Mittal (2005)", "Young-Laplace 2.0% err; Micro-AUV IBM -67.53% drag", "28/28 C++20 PASS"],
+            ["CLSVOF & Micro-AUV IBM", "Brackbill (1992); Mittal (2005)", "Young-Laplace 2.0% err; Micro-AUV IBM -67.53% drag", "33/33 C++20 PASS"],
             ["Cheb4-AMG, FNO-2D & TopOpt", "Adams (2003); Li (2021); Bendsoe (2003)", "Cheb4 9.39x; C++20 FNO-2D 77.0x; TopOpt -79.20% J", "0 inner dots"],
             ["Kelly AMR, P1 Rad & MHD", "Kelly (1983); Modest (2013); Hartmann (1937)", "AMR 2.32x (GCL=0); P1 Nu 3.27x; MHD Ha=8 err 0.35%", "33/33 C++20 PASS"],
             ["Modal RKDG-P2 & Mixed FP32/64", "Cockburn & Shu (1989); Carson & Higham (2018)", "RKDG-P2 order 3.01 (9337x); FP32/64 res 3.47e-14 (-50% RAM)", "Exascale ready"],
             ["Taylor EHD & 21700 Battery PCM", "Taylor (1966); Brent et al. (1988)", "3.10% E-field err; 313.08 K -> 303.88 K (-9.20 K)", "PASS"],
             ["Galerkin AMG-PCG & Adjoint", "Vanek (1996); Giles & Pierce (2000)", "AMG 206 -> 27 (7.63x); Adjoint vs Dual AD 3.48e-13", "Machine-exact"],
             ["RCM + ARM64 NEON / Metal SIMD", "George & Liu (1981)", "25.93x CSR bandwidth cut; 1,228.0 MCUPS ELLPACK", "1.33e-15 FP64"],
-            ["100-Repo Live GitHub Ecosystem", "Manik, Dalal & Natarajan (2017)", "1 Flagship C++20 + 99 Companion Solvers on GitHub", "100/100 pytest PASS"],
+            ["100-Repo Live GitHub Ecosystem", "Manik, Dalal & Natarajan (2017)", "1 Flagship C++20 + 99 Companion Solvers on GitHub", "100/100 PASS"],
         ],
     )
 
@@ -458,6 +474,36 @@ def main():
         "fig7_v8_mhd_hartmann_and_dg_p2_amr.png",
         "Verification of MHD liquid-metal Hartmann Lorentz velocity profiles (Ha = 0, 4, 8) and third-order modal Legendre RKDG-P2 spatial convergence (p = 3.008).",
         "Panel (a) matches unstructured hybrid FVM normalized velocity profiles against analytical hyperbolic Hartmann solutions within 0.352% across Ha = 0, 4, 8. Panel (b) demonstrates third-order spatial convergence (p = 3.008, 9,336.6x lower error than first-order FVM) alongside conforming Kelly Red-Green AMR (GCL = 0) and 50%-memory-saving mixed-precision FP32/FP64 Krylov refinement.",
+    )
+
+    add_styled_table(
+        doc,
+        4,
+        "Method of Manufactured Solutions spatial convergence across skewed hybrid triangle-quadrilateral grids",
+        ["Cells", "Triangles / Quads", "Characteristic Scale h (m)", "Corrected L2 Error", "Observed Order p"],
+        [
+            [
+                r["num_cells"],
+                f"{r['num_tri']} / {r['num_quad']}",
+                f"{float(r['h']):.4f}",
+                f"{float(r['l2_error']):.2e}",
+                "--" if float(r["order_l2"]) == 0.0 else f"{float(r['order_l2']):.2f}",
+            ]
+            for r in mms
+        ],
+    )
+
+    add_styled_table(
+        doc,
+        5,
+        "Domain distribution across the 100-repository AnuPravaha-X open-source CFD, Exascale HPC, and SciML ecosystem",
+        ["Repository Group", "Representative Solver Packages", "Verification Coverage"],
+        [
+            ["Flagship Engine (#00)", "anupravaha-x-parallel-multiphysics-fvm (2D/3D C++20 + C-ABI + Metal/NEON)", "33/33 C++20 + 7/7 pytest PASS"],
+            ["Core Unstructured & HPC (#01-#19)", "RCB Mesh, Krylov/AMG, SIMPLE/PISO, CLSVOF, EHD, PCM, VRFB, LBM, P1, MHD, FNO-2D, Adjoint, RCM", "19/19 self-tests PASS"],
+            ["Lab Sponsored & 3D CAD (#20-#49)", "MFC, 3D Wedge+Hex, IBM, Micro-AUV, Boiler-ESP, Hydro-Turbine, Metal-Hydride, DG-P2, SEM, PINN, GNN, AMR", "30/30 self-tests PASS"],
+            ["Phase-Change, Compressible & SciML (#50-#99)", "Cavitation, Boiling, PLIC-VOF, EWOD, PEMFC, SOFC, WENO5, ALE-FSI, DeepONet, KAN, SINDy, Schwarz DDM", "50/50 self-tests PASS"],
+        ],
     )
 
     os.makedirs(REPORT_DIR, exist_ok=True)

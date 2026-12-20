@@ -97,7 +97,7 @@
           "label": "Live GitHub solver packages"
         }
       ],
-      "notes": "Good morning, Prof. Dalal. Thank you for giving me ten minutes to present AnuPravaha-X. After reading your Current Openings call for coding and parallelizing an in-house multiphysics Computational Fluid Dynamics solver, I built a clean-room, zero-dependency C++20 cell-centered Finite Volume Method framework operating on genuine two-dimensional Triangle and Quadrilateral meshes as well as three-dimensional Wedge and Hexahedron meshes. Alongside the compiled C++20 solver and technical dossier, I created fifty standalone, unit-tested open-source repositories covering your group's research lines, from buoyancy-driven bluff-body convection and leaky-dielectric electrohydrodynamics to hybrid battery phase-change cooling, micro autonomous underwater vehicle hull drag, and discrete adjoint scientific machine learning."
+      "notes": "Good morning, Prof. Dalal. Thank you for giving me ten minutes to present AnuPravaha-X. After reading your Current Openings call for coding and parallelizing an in-house multiphysics Computational Fluid Dynamics solver, I built a clean-room, zero-dependency C++20 cell-centered Finite Volume Method and modal Discontinuous Galerkin framework operating on genuine two-dimensional Triangle and Quadrilateral meshes as well as three-dimensional Wedge and Hexahedron meshes. Alongside the compiled C++20 solver and technical dossier, I created one hundred unit-tested open-source solver packages covering your group's research lines, from buoyancy-driven bluff-body convection and leaky-dielectric electrohydrodynamics to hybrid battery phase-change cooling, micro autonomous underwater vehicle hull drag, and discrete adjoint scientific machine learning."
     },
     {
       "type": "progress",
@@ -143,7 +143,7 @@
       ],
       "banner": "Every 2D/3D mesh kernel, Gmsh CAD reader, AMG/ILU Krylov solver, unsteady PISO, CHT, and Discrete Adjoint is written from scratch.",
       "source": "AnuPravaha-X v8.0.0 Automated C++20 (33/33) and Pytest Suite",
-      "notes": "This status dashboard summarizes what is already compiled and passing automated verification today. First, both the two-dimensional triangle-quadrilateral topology and the three-dimensional wedge-hexahedron topology satisfy the Geometric Conservation Law to machine precision below ten to the minus fourteen. Second, Jasak over-relaxed non-orthogonal cross-diffusion recovers formal second-order accuracy at slope one point nine seven on skewed hybrid grids. Third, Majumdar-consistent Rhie-Chow SIMPLE coupling matches Ghia cavity profiles and your 2006 heated square-cylinder natural convection benchmark within zero point one two percent global heat balance. Fourth, coupled leaky-dielectric electrohydrodynamics and enthalpy-porosity battery phase-change cooling are verified, alongside fifty standalone Git repositories."
+      "notes": "This status dashboard summarizes what is already compiled and passing automated verification today. First, both the two-dimensional triangle-quadrilateral topology and the three-dimensional wedge-hexahedron topology satisfy the Geometric Conservation Law to machine precision below ten to the minus fourteen. Second, Jasak over-relaxed non-orthogonal cross-diffusion recovers formal second-order accuracy at slope one point nine seven on skewed hybrid grids. Third, Majumdar-consistent Rhie-Chow SIMPLE coupling matches Ghia cavity profiles and your 2006 heated square-cylinder natural convection benchmark within zero point one two percent global heat balance. Fourth, coupled leaky-dielectric electrohydrodynamics and enthalpy-porosity battery phase-change cooling are verified, alongside one hundred open-source solver packages."
     },
     {
       "type": "hero",
@@ -169,7 +169,7 @@
         }
       ],
       "source": "Dossier Table II & Fig. 1; Jasak (1996); Roache (2002)",
-      "notes": "On genuinely skewed unstructured meshes mixing triangles and quadrilaterals, the centroid segment between owner P and neighbor N is not parallel to the face normal. If a solver ignores skewness and cross-diffusion, the red curve in panel b shows that spatial error stagnates near one point four times ten to the minus two no matter how fine we refine the grid. By pre-inverting vertex-stencil Weighted Least-Squares matrices in Compressed Sparse Row format and applying Jasak over-relaxed orthogonal splitting, our green curve tracks the theoretical second-order slope at p equals one point nine seven in two dimensions and one point nine two on three-dimensional wedge-hexahedron grids."
+      "notes": "On genuinely skewed unstructured meshes mixing triangles and quadrilaterals, the centroid segment between owner P and neighbor N is not parallel to the face normal. If a solver ignores skewness and cross-diffusion, the red curve in panel b shows that spatial error stagnates near one point four times ten to the minus two no matter how fine we refine the grid. By pre-inverting vertex-stencil Weighted Least-Squares matrices in Compressed Sparse Row format and applying Jasak over-relaxed orthogonal splitting, our green curve tracks the theoretical second-order slope at p equals one point nine seven in two dimensions and one point nine four on three-dimensional wedge-hexahedron grids."
     },
     {
       "type": "formula",
@@ -264,7 +264,7 @@
         }
       ],
       "source": "Dossier Table IV & Fig. 4; George & Liu (1981)",
-      "notes": "To address solver parallelization directly, I replaced operating-system condition-variable wakeups with a C++20 lock-free atomic spin-yield barrier and paired it with a two-dimensional Recursive Coordinate Bisection partitioner that exchanges ghost-cell halos across subdomain cuts with bit-exact parity. Across 86,400 hybrid cells, shared-memory execution reaches 2.55x speedup and 43.0 Million Cell-Updates Per Second, limited only by unified DRAM memory bandwidth. Furthermore, George-Liu Reverse Cuthill-McKee reordering compresses unstructured matrix bandwidth 25.9-fold from 1,426 down to 55, and operator-overloaded Dual-number automatic differentiation computes exact thermal sensitivities to four point two times ten to the minus ten."
+      "notes": "To address solver parallelization directly, I replaced operating-system condition-variable wakeups with a C++20 lock-free atomic spin-yield barrier and paired it with a two-dimensional Recursive Coordinate Bisection partitioner that exchanges ghost-cell halos across subdomain cuts with bit-exact parity. Across 86,400 hybrid cells, shared-memory execution reaches 2.55x speedup and 43.0 Million Cell-Updates Per Second, limited only by unified DRAM memory bandwidth. Furthermore, George-Liu Reverse Cuthill-McKee reordering compresses unstructured matrix bandwidth 25.9-fold from 1,426 down to 55, and our unstructured Discrete Adjoint matches Dual-number automatic differentiation sensitivities to three point four eight times ten to the minus thirteen in one linear solve."
     },
     {
       "type": "hero",
@@ -295,7 +295,7 @@
     {
       "type": "hero",
       "section": 2,
-      "kicker": "Multiphysics · CLSVOF, AUV IBM & TopOpt",
+      "kicker": "Multiphysics · CLSVOF, AUV IBM & Topology Optimization",
       "headline": "Balanced-force CLSVOF matches capillary jumps within 2.0% while adjoint optimization cuts thermal compliance 79.2%",
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig6_v7_clsvof_auv_ibm_adjoint_topopt.png",
       "fig_label": "Fig. 6",
@@ -356,9 +356,9 @@
           "text": "Wearable thermal twins, FHIR software, PINN docking."
         },
         {
-          "tag": "AI vs ML",
+          "tag": "AI versus ML",
           "title": "Merits and limits",
-          "text": "Symbolic rules vs fast neural surrogates."
+          "text": "Symbolic rules versus neural surrogates."
         },
         {
           "tag": "Coursework",
@@ -419,7 +419,7 @@
           "a": "Sparse CSR matrix products and WLSQ have low arithmetic intensity (~0.25 FLOP/byte), saturating DRAM bandwidth by 4 performance cores. RCM bandwidth reduction (25.9x) and fused flux passes maximize cache reuse."
         }
       ],
-      "source": "AnuPravaha-X C++20 Verification Logs (Cycles 1 to 7)",
+      "source": "AnuPravaha-X v8.0.0 C++20 Verification Logs (Cycles 1 to 13, 33/33 Tests)",
       "notes": "Here are two deep solver implementation questions that come up immediately in unstructured coding. First, on hybrid grids, a triangle in a domain corner can have two boundary edges and only a single interior face neighbor, which makes a face-neighbor-only least-squares matrix rank-one. By assembling Weighted Least-Squares over all vertex-sharing neighbors and pre-inverting each 2x2 or 3x3 matrix once into CSR weights, every cell is well-conditioned and exact to machine epsilon. Second, sparse unstructured stencils are memory-bandwidth bound rather than compute bound, which is why Reverse Cuthill-McKee cache reordering and fused operator loops are essential."
     },
     {

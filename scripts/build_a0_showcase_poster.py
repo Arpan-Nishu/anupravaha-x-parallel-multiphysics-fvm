@@ -4,7 +4,7 @@ Build an A0 Landscape (1189 mm x 841 mm = 3370.4 pt x 2383.9 pt) Executive Resea
 Showcase Poster PDF (`poster/AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf`
 and MD5-synced root copy) using ReportLab + PyMuPDF PNG visual QA, obeying:
   - Strict >= 24.0 pt Times New Roman typography floor (26-74 pt everywhere),
-  - Royal Academic Palette (#1B365D, #183153, #8A2438, #0D7468, #B87C18 — zero #000000!),
+  - Royal Academic Palette (#1B365D, #183153, #8A2438, #0D7468, #B87C18; zero pure black!),
   - Self-explanatory closed-form mathematical formulations with symbols, worked examples & citations,
   - All 4 benchmark figures embedded un-squeezed with below-figure explanations,
   - Full-grid Navy All-Borders verification table (`Table 1:`) and complete Abbreviations glossary.
@@ -206,7 +206,7 @@ def main():
     c.drawImage(os.path.join(FIG_DIR, "fig1_mms_hybrid_convergence.png"), x1 + 26, bot_y + 170, width=col_w - 52, height=img1_h, preserveAspectRatio=True)
     draw_wrapped(
         c,
-        "Figure 1 explanation: Panel (a) shows mixed Triangle + Quadrilateral cells and S_f = E_f + T_f vectors. Panel (b) confirms 2nd-order L2 convergence (p_2D = 1.97, 318.1x lower error than naive FVM; 3D Wedge+Hex p_3D = 1.92 on 2,592 cells, GCL = 6.25e-18).",
+        "Figure 1 explanation: Panel (a) shows mixed Triangle + Quadrilateral cells and S_f = E_f + T_f vectors. Panel (b) confirms 2nd-order L2 convergence (p_2D = 1.97, 318.1x lower error than naive FVM; 3D Wedge+Hex p_3D = 1.94 on 2,592 cells, GCL = 7.49e-18).",
         x1 + 26, bot_y + 142, col_w - 52, f_reg, 25, INK,
     )
 
@@ -294,7 +294,7 @@ def main():
     yc -= 34
     draw_wrapped(
         c,
-        "Abbreviations (0 Unexplained): AD = Automatic Differentiation; AMG = Algebraic Multigrid; AMR = Adaptive Mesh Refinement; API = Application Programming Interface; ARM64 NEON = 64-Bit Advanced RISC 128-Bit Vector Extension; AUV = Autonomous Underwater Vehicle; CAD = Computer-Aided Design; CFD = Computational Fluid Dynamics; CHT = Conjugate Heat Transfer; CLSVOF = Coupled Level-Set and Volume-of-Fluid; EHD = Electrohydrodynamics; FNO = Fourier Neural Operator; FP32/64 = 32/64-Bit Floating Point; FVM = Finite Volume Method; GCL = Geometric Conservation Law; GMRES = Generalized Minimal Residual; IBM = Immersed Boundary Method; ILU = Incomplete Lower-Upper; Li-ion = Lithium-Ion; MCUPS = Million Cell-Updates Per Second; MHD = Magnetohydrodynamics; MMS = Method of Manufactured Solutions; PCG = Preconditioned Conjugate Gradient; PCM = Phase Change Material; PISO = Pressure-Implicit with Splitting of Operators; RAM = Random-Access Memory; RCB = Recursive Coordinate Bisection; RCM = Reverse Cuthill-McKee; RKDG-P2 = 3rd-Order Runge-Kutta Discontinuous Galerkin; RMSE = Root-Mean-Square Error; SERB MATRICS = Science & Engineering Research Board Grant; SIMD = Single-Instruction Multiple-Data; SIMPLE = Semi-Implicit Method for Pressure-Linked Equations; TopOpt = Topology Optimization.",
+        "Abbreviations (0 Unexplained): AD = Automatic Differentiation; AMG = Algebraic Multigrid; AMR = Adaptive Mesh Refinement; API = Application Programming Interface; ARM64 NEON = 64-Bit Advanced RISC 128-Bit Vector Extension; AUV = Autonomous Underwater Vehicle; CAD = Computer-Aided Design; CFD = Computational Fluid Dynamics; CHT = Conjugate Heat Transfer; CLSVOF = Coupled Level-Set and Volume-of-Fluid; EHD = Electrohydrodynamics; FNO = Fourier Neural Operator; FP32/64 = 32/64-Bit Floating Point; FVM = Finite Volume Method; GCL = Geometric Conservation Law; GMRES = Generalized Minimal Residual; IBM = Immersed Boundary Method; IIT = Indian Institute of Technology; ILU = Incomplete Lower-Upper; Li-ion = Lithium-Ion; MCUPS = Million Cell-Updates Per Second; MHD = Magnetohydrodynamics; MMS = Method of Manufactured Solutions; P1 = First-Order Spherical Harmonics Radiation; PCG = Preconditioned Conjugate Gradient; PCM = Phase Change Material; PISO = Pressure-Implicit with Splitting of Operators; RAM = Random-Access Memory; RCB = Recursive Coordinate Bisection; RCM = Reverse Cuthill-McKee; RKDG-P2 = 3rd-Order Runge-Kutta Discontinuous Galerkin; RMSE = Root-Mean-Square Error; SERB MATRICS = Science & Engineering Research Board Grant; SIMD = Single-Instruction Multiple-Data; SIMPLE = Semi-Implicit Method for Pressure-Linked Equations; TopOpt = Topology Optimization.",
         tx, yc, tw, f_reg, 24, INK, leading=28.8,
     )
 

@@ -33,9 +33,9 @@
 \definecolor{iitgice}{RGB}{240,245,252}
 \definecolor{iitgmint}{RGB}{226,244,241}
 
-% --- Native Error-Free >= 14.0 pt Times New Roman Font Scale ------------------
+% --- Native Error-Free >= 14.00 PDF/PostScript pt (14.15 TeX pt) Times New Roman Font Scale ---
 \renewcommand\normalsize{%
-  \@setfontsize\normalsize{14pt}{18pt}%
+  \@setfontsize\normalsize{14.15pt}{18.2pt}%
   \abovedisplayskip 12\p@ \@plus3\p@ \@minus4\p@
   \abovedisplayshortskip 2\p@ \@plus3\p@
   \belowdisplayshortskip 7\p@ \@plus3.5\p@ \@minus3\p@
@@ -53,23 +53,24 @@
 \renewcommand\Huge{\@setfontsize\Huge{28pt}{35pt}}
 \makeatother
 
-% Strict >= 14.0 pt across ALL math scripts, subscripts, superscripts, and fractions
-\DeclareMathSizes{5}{14}{14}{14}
-\DeclareMathSizes{6}{14}{14}{14}
-\DeclareMathSizes{7}{14}{14}{14}
-\DeclareMathSizes{8}{14}{14}{14}
-\DeclareMathSizes{9}{14}{14}{14}
-\DeclareMathSizes{10}{14}{14}{14}
-\DeclareMathSizes{10.95}{14}{14}{14}
-\DeclareMathSizes{11}{14}{14}{14}
-\DeclareMathSizes{12}{14}{14}{14}
-\DeclareMathSizes{14}{14}{14}{14}
-\DeclareMathSizes{14.4}{14.4}{14}{14}
-\DeclareMathSizes{16.5}{16.5}{14}{14}
-\DeclareMathSizes{17.28}{17.28}{14}{14}
-\DeclareMathSizes{19}{19}{14.5}{14}
-\DeclareMathSizes{20.74}{20.74}{15}{14}
-\DeclareMathSizes{22}{22}{16}{14}
+% Strict >= 14.00 PDF pt (14.15 TeX pt) across ALL math scripts, subscripts, superscripts, and fractions
+\DeclareMathSizes{5}{14.15}{14.15}{14.15}
+\DeclareMathSizes{6}{14.15}{14.15}{14.15}
+\DeclareMathSizes{7}{14.15}{14.15}{14.15}
+\DeclareMathSizes{8}{14.15}{14.15}{14.15}
+\DeclareMathSizes{9}{14.15}{14.15}{14.15}
+\DeclareMathSizes{10}{14.15}{14.15}{14.15}
+\DeclareMathSizes{10.95}{14.15}{14.15}{14.15}
+\DeclareMathSizes{11}{14.15}{14.15}{14.15}
+\DeclareMathSizes{12}{14.15}{14.15}{14.15}
+\DeclareMathSizes{14}{14.15}{14.15}{14.15}
+\DeclareMathSizes{14.15}{14.15}{14.15}{14.15}
+\DeclareMathSizes{14.4}{14.4}{14.15}{14.15}
+\DeclareMathSizes{16.5}{16.5}{14.15}{14.15}
+\DeclareMathSizes{17.28}{17.28}{14.15}{14.15}
+\DeclareMathSizes{19}{19}{14.5}{14.15}
+\DeclareMathSizes{20.74}{20.74}{15}{14.15}
+\DeclareMathSizes{22}{22}{16}{14.15}
 \DeclareMathSizes{24.88}{24.88}{17.5}{14.5}
 \DeclareMathSizes{25}{25}{17.5}{14.5}
 \DeclareMathSizes{28}{28}{19.5}{15.5}
@@ -104,8 +105,8 @@
   \let\tiny\normalsize
   \let\scshape\upshape
   \DeclareRobustCommand{\textsc}[1]{#1}%
-  \def\@textsuperscript#1{\raisebox{0.46ex}{\fontsize{14pt}{16pt}\selectfont #1}}%
-  \def\@textsubscript#1{\raisebox{-0.22ex}{\fontsize{14pt}{16pt}\selectfont #1}}%
+  \def\@textsuperscript#1{\raisebox{0.46ex}{\fontsize{14.15pt}{16.2pt}\selectfont #1}}%
+  \def\@textsubscript#1{\raisebox{-0.22ex}{\fontsize{14.15pt}{16.2pt}\selectfont #1}}%
   \normalsize
   \edef\tnr@stretch{\strip@pt\dimexpr 28pt*65536/\dimexpr\f@baselineskip\relax\relax}%
   \let\setspace@singlespace\tnr@stretch
