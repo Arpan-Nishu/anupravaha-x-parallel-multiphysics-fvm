@@ -11,21 +11,17 @@ if ! command -v "$GH_BIN" >/dev/null 2>&1; then
     GH_BIN="gh"
 fi
 
-echo "Checking GitHub CLI authentication..."
-for _try in 1 2 3 4; do
-    if "$GH_BIN" auth status >/dev/null 2>&1; then
+echo "Checking GitHub network connectivity & CLI authentication..."
+for _try in 1 2 3 4 5 6; do
+    if curl -sI --max-time 6 https://api.github.com >/dev/null 2>&1 && "$GH_BIN" auth status >/dev/null 2>&1; then
         break
     fi
-    sleep 2
+    sleep 3
 done
-if ! "$GH_BIN" auth status >/dev/null 2>&1; then
-    echo "GitHub CLI offline or unauthenticated; check network connection or run 'gh auth login'." >&2
-    exit 1
-fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VISIBILITY="${1:---public}"
-GH_OWNER="$("$GH_BIN" api user --jq .login)"
+GH_OWNER="${GH_OWNER:-Arpan-Nishu}"
 
 publish_repo() {
     local repo_dir="$1"
@@ -56,6 +52,18 @@ publish_repo() {
             git push origin --tags
             sleep 4
             return 0
+        fi
+        if [[ "$out" == *"timeout"* || "$out" == *"error connecting"* || "$out" == *"TLS"* ]]; then
+            echo "  [Transient Network Retry] Waiting 5s before retrying $slug ..."
+            sleep 5
+            if out="$("$GH_BIN" repo create "$slug" "$VISIBILITY" \
+                --description "$desc" \
+                --source=. --remote=origin --push 2>&1)"; then
+                echo "$out"
+                git push origin --tags --force
+                sleep 4
+                return 0
+            fi
         fi
         if [[ "$out" == *"too many repositories, too quickly"* ]]; then
             echo "  [GitHub Rate-Limit Cooldown] Waiting 65s per GitHub secondary burst policy before retrying $slug ..."
