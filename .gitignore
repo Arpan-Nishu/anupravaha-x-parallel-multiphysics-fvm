@@ -9,4 +9,6 @@ report/*.blg
 report/*.log
 report/*.out
 github_repos/
+.texpad/
+presentation/.texpad/
 .DS_Store

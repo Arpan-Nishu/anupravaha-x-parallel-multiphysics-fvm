@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AnuPravaha-X (v8.0.0) | Interactive C++20 Exascale Multiphysics CFD &amp; SciML Command Studio</title>
+<title>AnuPravaha-X | Interactive 3D &amp; Multiphysics C++20 Unstructured CFD Studio</title>
 <style>
   :root {
     --navy: #1B365D;
     --navy-deep: #13294B;
     --ink: #183153;
-    --muted: #4A658A;
-    --blue: #1F5FBF;
-    --sky: #3B7BD1;
-    --teal: #0D7468;
-    --emerald: #199E8E;
-    --crimson: #8A2438;
-    --gold: #B87C18;
-    --amber: #FFD98E;
-    --ice: #EEF3FA;
-    --mint: #E7F5F2;
-    --rose: #FCEEEF;
+    --muted: #475569;
+    --blue: #1D5AA6;
+    --sky: #3B82F6;
+    --teal: #0D7A68;
+    --emerald: #14A088;
+    --crimson: #A62639;
+    --gold: #1D5AA6;
+    --amber: #E8F0FC;
+    --ice: #F4F7FB;
+    --mint: #E6F5F1;
+    --rose: #FDEEEF;
     --card: #FFFFFF;
-    --border: #C9D7EA;
-    --bg: #F6F9FE;
-    --shadow: 0 8px 26px rgba(19, 41, 75, 0.08);
+    --border: #CBD5E1;
+    --bg: #F4F7FB;
+    --shadow: 0 6px 22px rgba(19, 41, 75, 0.06);
   }
   body.midnight {
     --navy: #8AB4F8;
@@ -382,57 +382,78 @@
 <body>
 
 <nav class="topbar">
-  <div class="brand">AnuPravaha-X <span>v8.0.0 Command Studio</span></div>
+  <div class="brand">AnuPravaha-X <span>3D &amp; Multiphysics Studio</span></div>
   <div class="nav-links">
-    <a href="#architecture">5-Stage Architecture</a>
-    <a href="#simulators">4 Live Physics Simulators</a>
-    <a href="#figures">8-Figure Retina Gallery</a>
-    <a href="#equations">Governing Equations</a>
-    <a href="#repositories">100-Solver Explorer</a>
-    <button class="theme-btn" id="themeBtn" type="button">Sapphire Midnight Mode</button>
+    <a href="#viewer3d">3D Mesh &amp; Hull Viewer</a>
+    <a href="#architecture">5-Stage Pipeline</a>
+    <a href="#simulators">Multiphysics Simulators</a>
+    <a href="#figures">Figures &amp; Overview</a>
+    <a href="#equations">Equations</a>
+    <a href="#repositories">100-Solver Suite</a>
+    <button class="theme-btn" id="themeBtn" type="button">Midnight Mode</button>
   </div>
 </nav>
 
 <header class="hero">
-  <div class="hero-badge">42-Gate Forensic Audited &bull; 33/33 C++20 ASan+UBSan PASS &bull; 100/100 Solvers Live on GitHub</div>
-  <h1>AnuPravaha-X (v8.0.0): 2D &amp; 3D C++20 Parallel, Conforming AMR, Modal RKDG-P2, CLSVOF, Micro-AUV IBM, Spectral FNO-2D &amp; Discrete-Adjoint Multiphysics Platform</h1>
-  <p>Engineered by Arpan Nishu (Indian Institute of Technology Guwahati, n.arpan@iitg.ac.in) with Prof. Nanda Kishore (Department of Chemical Engineering, IIT Guwahati), tailored to the AnuPravaha Computational Fluid Dynamics Laboratory of Prof. Amaresh Dalal (Department of Mechanical Engineering, IIT Guwahati).</p>
+  <h1>AnuPravaha-X: Two- and Three-Dimensional C++20 Parallel and Differentiable Finite-Volume Multiphysics Solver</h1>
+  <p>Arpan Nishu (Department of Biosciences and Bioengineering, Indian Institute of Technology Guwahati, n.arpan@iitg.ac.in) &middot; Nanda Kishore (Department of Chemical Engineering, Indian Institute of Technology Guwahati, nkishore@iitg.ac.in)</p>
   <div class="kpi-row">
-    <div class="kpi"><div class="val">33/33</div><div class="lbl">2D/3D + Gmsh CAD + AMR C++20 Tests</div></div>
-    <div class="kpi"><div class="val">11.74x</div><div class="lbl">ILU0-GMRES &amp; -50% FP32/64 RAM</div></div>
-    <div class="kpi"><div class="val">p = 3.01</div><div class="lbl">Modal RKDG-P2 (9,337x vs FVM1)</div></div>
-    <div class="kpi"><div class="val">-67.5%</div><div class="lbl">AUV IBM Drag &amp; 0.35% MHD Err</div></div>
-    <div class="kpi"><div class="val">-79.2%</div><div class="lbl">Adjoint TopOpt &amp; 3.27x P1 Rad</div></div>
-    <div class="kpi"><div class="val">100</div><div class="lbl">Live GitHub Solvers (40 Standalone)</div></div>
+    <div class="kpi"><div class="val">1,228</div><div class="lbl">ARM64 NEON &amp; Metal SpMV MCUPS</div></div>
+    <div class="kpi"><div class="val">11.74&times;</div><div class="lbl">ILU(0)-GMRES &amp; &minus;50% Mixed-FP RAM</div></div>
+    <div class="kpi"><div class="val">p = 3.01</div><div class="lbl">Modal RKDG-P2 (9,337&times; Lower Error)</div></div>
+    <div class="kpi"><div class="val">&minus;67.5%</div><div class="lbl">Micro-AUV IBM Drag &amp; 0.35% MHD Err</div></div>
+    <div class="kpi"><div class="val">&minus;79.2%</div><div class="lbl">Adjoint Fin Compliance &amp; 3.27&times; P1 Rad</div></div>
+    <div class="kpi"><div class="val">100</div><div class="lbl">Open-Source Multiphysics Solver Packages</div></div>
   </div>
   <div class="dl-bar">
-    <a class="dl-btn" href="https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/releases/tag/v8.0.0">Download v8.0.0 Release Assets</a>
-    <a class="dl-btn secondary" href="AnuPravaha_X_Parallel_Multiphysics_Dossier.pdf">14 pt Technical Dossier (PDF)</a>
-    <a class="dl-btn secondary" href="AnuPravaha_X_Parallel_Multiphysics_Dossier.docx">Editable Dossier (DOCX)</a>
-    <a class="dl-btn secondary" href="AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx">15-Slide Grade A+ Deck (PPTX)</a>
-    <a class="dl-btn secondary" href="AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf">A0 Showcase Poster (PDF)</a>
-    <a class="dl-btn secondary" href="https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm">Flagship GitHub Repository</a>
+    <a class="dl-btn" href="AnuPravaha_X_All_Documents.pdf">Combined All-Documents PDF</a>
+    <a class="dl-btn secondary" href="AnuPravaha_X_IEEEtran.pdf">1-Column 14 pt Manuscript (PDF)</a>
+    <a class="dl-btn secondary" href="AnuPravaha_X_IEEE_2Col_CameraReady.pdf">2-Column IEEE Manuscript (PDF)</a>
+    <a class="dl-btn secondary" href="AnuPravaha_X_IEEEtran.docx">Word Manuscript (DOCX)</a>
+    <a class="dl-btn secondary" href="AnuPravaha_X_Presentation.pptx">Presentation Slides (PPTX)</a>
+    <a class="dl-btn secondary" href="AnuPravaha_X_A0_Research_Poster.pdf">ISO A0 Research Poster (PDF)</a>
+    <a class="dl-btn secondary" href="Graphical_Abstract.pdf">Overview Diagram (PDF)</a>
+    <a class="dl-btn secondary" href="https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm">GitHub Repository</a>
   </div>
 </header>
 
 <main>
+  <!-- SECTION 0: 360-DEGREE ORBITABLE 3D HYBRID MESH & AUV HULL VIEWER -->
+  <div class="section-head" id="viewer3d">
+    <h2>1. Interactive 360&deg;-Orbitable 3D Hybrid Wedge+Hexahedron &amp; Myring Hull Cutaway Viewer</h2>
+    <span>Drag to orbit 360&deg;, scroll to zoom, and switch between 3D polyhedral flow, CHT thermal, and Myring AUV surface pressure</span>
+  </div>
+  <div class="card">
+    <div class="controls">
+      <button class="cat-pill active" type="button" onclick="set3DMode('wedge', this)">3D Wedge+Hex Cavity Flow</button>
+      <button class="cat-pill" type="button" onclick="set3DMode('cht', this)">3D Solid&ndash;Fluid CHT Thermal</button>
+      <button class="cat-pill" type="button" onclick="set3DMode('auv', this)">3D Myring Micro-AUV Hull</button>
+      <label>3D Cutaway Plane: <span id="cut3dVal">2</span>
+        <input type="range" id="cut3dSlider" min="1" max="4" step="1" value="2" />
+      </label>
+      <button class="cat-pill" type="button" id="spin3dBtn" onclick="toggle3DSpin()">Pause Orbit</button>
+    </div>
+    <canvas id="canvas3d" width="1100" height="340" style="height:330px;cursor:grab;"></canvas>
+    <div class="readout" id="readout3d">3D Conforming Hexahedron + Wedge Mesh (2,592 Polyhedra) &middot; Discrete GCL = 7.49 &times; 10&#8315;&sup1;&#8312; &middot; 3D MMS Order p = 1.94 &middot; Ku Cavity RMSE = 0.059</div>
+  </div>
+
   <!-- SECTION 1: INTERACTIVE SVG ARCHITECTURE INSPECTOR -->
   <div class="section-head" id="architecture">
-    <h2>1. Interactive Five-Stage C++20 Exascale Multiphysics Architecture</h2>
-    <span>Click any pipeline stage in the vector schematic to inspect its C++20 kernel, equation, and verified metrics</span>
+    <h2>2. Interactive Five-Stage C++20 Unstructured Multiphysics Pipeline</h2>
+    <span>Click any pipeline stage in the vector schematic to inspect its C++20 source files, governing equation, and benchmark metrics</span>
   </div>
   <div class="card">
     <div class="arch-wrap">
       <svg class="arch-svg" viewBox="0 0 980 215" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#B87C18" />
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D5AA6" />
           </marker>
         </defs>
-        <line x1="184" y1="106" x2="202" y2="106" stroke="#B87C18" stroke-width="2.6" marker-end="url(#arr)" />
-        <line x1="380" y1="106" x2="398" y2="106" stroke="#B87C18" stroke-width="2.6" marker-end="url(#arr)" />
-        <line x1="576" y1="106" x2="594" y2="106" stroke="#B87C18" stroke-width="2.6" marker-end="url(#arr)" />
-        <line x1="772" y1="106" x2="790" y2="106" stroke="#B87C18" stroke-width="2.6" marker-end="url(#arr)" />
+        <line x1="184" y1="106" x2="202" y2="106" stroke="#1D5AA6" stroke-width="2.6" marker-end="url(#arr)" />
+        <line x1="380" y1="106" x2="398" y2="106" stroke="#1D5AA6" stroke-width="2.6" marker-end="url(#arr)" />
+        <line x1="576" y1="106" x2="594" y2="106" stroke="#1D5AA6" stroke-width="2.6" marker-end="url(#arr)" />
+        <line x1="772" y1="106" x2="790" y2="106" stroke="#1D5AA6" stroke-width="2.6" marker-end="url(#arr)" />
         <path d="M 882 182 L 882 202 L 96 202 L 96 184" fill="none" stroke="#0D7468" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arr)" />
         <text x="490" y="197" text-anchor="middle" fill="#0D7468" font-size="13" font-weight="bold">Closed-Loop Discrete-Adjoint Sensitivity &amp; Kelly AMR Mesh Feedback</text>
 
@@ -477,13 +498,13 @@
         </g>
 
         <g class="arch-node" onclick="selectStage(4)">
-          <rect id="stRect4" x="792" y="26" width="180" height="154" rx="10" fill="#FDF6E9" stroke="#B87C18" stroke-width="2" />
-          <rect x="792" y="26" width="180" height="34" rx="10" fill="#B87C18" />
-          <text x="882" y="48" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="bold">5. Adjoint &amp; SciML</text>
+          <rect id="stRect4" x="792" y="26" width="180" height="154" rx="10" fill="#EEF2F6" stroke="#475569" stroke-width="2" />
+          <rect x="792" y="26" width="180" height="34" rx="10" fill="#475569" />
+          <text x="882" y="48" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="bold">5. Adjoint &amp; FNO-2D</text>
           <text x="882" y="82" text-anchor="middle" fill="#183153" font-size="13.5">Discrete Adjoint vs Dual AD</text>
-          <text x="882" y="106" text-anchor="middle" fill="#183153" font-size="13.5">SIMP Conductive-Fin TopOpt</text>
-          <text x="882" y="130" text-anchor="middle" fill="#183153" font-size="13.5">C++20 FNO-2D (77x) + C-ABI</text>
-          <text x="882" y="160" text-anchor="middle" fill="#1B365D" font-size="14" font-weight="bold">-79.2% Fin J | 100 Solvers</text>
+          <text x="882" y="106" text-anchor="middle" fill="#183153" font-size="13.5">SIMP Fin Optimization</text>
+          <text x="882" y="130" text-anchor="middle" fill="#183153" font-size="13.5">C++20 FNO-2D (77&times;) + C-ABI</text>
+          <text x="882" y="160" text-anchor="middle" fill="#1B365D" font-size="14" font-weight="bold">&minus;79.2% Fin J | 100 Solvers</text>
         </g>
       </svg>
     </div>
@@ -492,7 +513,7 @@
 
   <!-- SECTION 2: FOUR REAL-TIME INTERACTIVE PHYSICS & MESH SIMULATORS -->
   <div class="section-head" id="simulators">
-    <h2>2. Four Real-Time Interactive Multiphysics, Mesh &amp; Adjoint Simulators</h2>
+    <h2>3. Four Real-Time Interactive Multiphysics, Mesh &amp; Adjoint Simulators</h2>
     <span>Adjust physical dimensionless groups, mesh skewness, Kelly AMR, Hartmann number, and copper volume fraction live</span>
   </div>
   <div class="grid-2">
@@ -557,54 +578,54 @@
     </div>
   </div>
 
-  <!-- SECTION 3: 8-FIGURE 240-DPI RETINA GALLERY WITH CLICK-TO-ZOOM LIGHTBOX -->
+  <!-- SECTION 3: 9-FIGURE 240-DPI RETINA GALLERY WITH CLICK-TO-ZOOM LIGHTBOX -->
   <div class="section-head" id="figures">
-    <h2>3. Eight Publication-Grade Vector Figures (240-DPI Retina Visual Verification)</h2>
+    <h2>4. System Overview Diagram &amp; Eight Vector Benchmark Figures (240 DPI)</h2>
     <span>Click any figure card to open full-resolution inspection with its complete standalone Figure explanation</span>
   </div>
   <div class="fig-grid" id="figGallery"></div>
 
   <!-- SECTION 4: SELF-EXPLANATORY GOVERNING MATHEMATICAL FORMULATIONS -->
   <div class="section-head" id="equations">
-    <h2>4. Governing Closed-Form Formulations, Worked Examples &amp; Primary Citations</h2>
-    <span>Every numerical module is anchored to closed-form analytical equations and peer-reviewed primary literature</span>
+    <h2>5. Governing Closed-Form Formulations, Worked Examples &amp; Primary Citations</h2>
+    <span>Every numerical module is grounded in closed-form equations and primary literature references</span>
   </div>
   <div class="eq-grid">
     <div class="eq-card">
       <div class="eq-top"><span>Over-Relaxed Non-Orthogonal Flux Split</span><span class="eq-cite">Jasak (1996); Manik, Dalal &amp; Natarajan (2017)</span></div>
-      <div class="eq-formula">S_f = E_f + T_f, &nbsp; E_f = [(S_f &middot; S_f) / (d_PN &middot; S_f)] d_PN</div>
-      <p><b>Symbols &amp; Worked Example:</b> S_f denotes outward face area vector (m), E_f denotes implicit orthogonal vector along centroid displacement d_PN (m), and T_f = S_f - E_f denotes deferred skewness cross-diffusion. For S_f = (0.020, 0.005) m and d_PN = (0.020, 0) m, E_f = (0.02125, 0) m, cutting skewed MMS L2 error 318.1x (p = 1.97).</p>
+      <div class="eq-formula">S<sub>f</sub> = E<sub>f</sub> + T<sub>f</sub>, &nbsp; E<sub>f</sub> = [(S<sub>f</sub> &middot; S<sub>f</sub>) / (d<sub>PN</sub> &middot; S<sub>f</sub>)] d<sub>PN</sub></div>
+      <p><b>Symbols &amp; Worked Example:</b> S<sub>f</sub> denotes outward face area vector (m), E<sub>f</sub> denotes implicit orthogonal vector along centroid displacement d<sub>PN</sub> (m), and T<sub>f</sub> = S<sub>f</sub> &minus; E<sub>f</sub> denotes deferred skewness cross-diffusion. For S<sub>f</sub> = (0.020, 0.005) m and d<sub>PN</sub> = (0.020, 0) m, E<sub>f</sub> = (0.02125, 0) m, cutting skewed MMS L<sub>2</sub> error 318.1&times; (p = 1.97).</p>
     </div>
     <div class="eq-card">
-      <div class="eq-top"><span>Majumdar-Consistent Rhie-Chow Collocated Flux</span><span class="eq-cite">Rhie &amp; Chow (1983); Majumdar (1988)</span></div>
-      <div class="eq-formula">m_f* = u_f* &middot; S_f - d_f [(p_N - p_P) - grad(p)_f &middot; d_PN] + (1 - &alpha;_u)(m_f^old - u_f^old &middot; S_f)</div>
-      <p><b>Symbols &amp; Worked Example:</b> d_f denotes pressure-velocity conductance (s) and &alpha;_u denotes momentum under-relaxation. At steady state the (1 - &alpha;_u) consistency term guarantees exact relaxation invariance across 2D Ghia (RMSE 0.0062), 3D Ku (0.059), and De &amp; Dalal (2006) heated-cylinder convection (0.116% heat closure).</p>
+      <div class="eq-top"><span>Majumdar-Consistent Rhie&ndash;Chow Collocated Flux</span><span class="eq-cite">Rhie &amp; Chow (1983); Majumdar (1988)</span></div>
+      <div class="eq-formula">q<sub>f</sub>* = u<sub>f</sub>* &middot; S<sub>f</sub> &minus; d<sub>f</sub> [(p<sub>N</sub> &minus; p<sub>P</sub>) &minus; (&nabla;p)<sub>f</sub> &middot; d<sub>PN</sub>] + (1 &minus; &alpha;<sub>u</sub>)(q<sub>f</sub> &minus; u<sub>f</sub> &middot; S<sub>f</sub>)</div>
+      <p><b>Symbols &amp; Worked Example:</b> q<sub>f</sub>* denotes volumetric face flux (m&sup2;/s), d<sub>f</sub> denotes pressure-velocity conductance (s), and &alpha;<sub>u</sub> denotes momentum relaxation. At convergence the (1 &minus; &alpha;<sub>u</sub>) term enforces relaxation invariance across 2D Ghia (RMSE 0.0062), 3D Ku (0.059), and De &amp; Dalal (2006) convection (0.116% heat balance).</p>
     </div>
     <div class="eq-card">
-      <div class="eq-top"><span>Hartmann Lorentz MHD &amp; Marshak P1 Radiation</span><span class="eq-cite">Hartmann (1937); Modest (2013)</span></div>
-      <div class="eq-formula">u(&eta;)/u_max = [cosh(Ha) - cosh(Ha &eta;)] / [cosh(Ha) - 1], &nbsp; -div((1/3&kappa;_a) grad G) + &kappa;_a(G - 4&sigma;_SB T^4) = 0</div>
-      <p><b>Symbols &amp; Worked Example:</b> &eta; = 2y/H - 1 denotes normalized channel height at Hartmann number Ha, and G denotes incident radiation (W/m^2). At Ha = 8 and &eta; = 0.75, u/u_max = 0.8650 (0.352% FVM L2 error); monolithic Newton (T, G) P1 radiation boosts Nusselt 3.27x at 1.22e-13 energy balance.</p>
+      <div class="eq-top"><span>Hartmann Lorentz MHD &amp; Marshak P<sub>1</sub> Radiation</span><span class="eq-cite">Hartmann (1937); Modest (2013)</span></div>
+      <div class="eq-formula">u(&eta;)/u<sub>max</sub> = [cosh(Ha) &minus; cosh(Ha &eta;)] / [cosh(Ha) &minus; 1], &nbsp; &minus;&nabla;&middot;((1/3&kappa;<sub>a</sub>) &nabla;G) + &kappa;<sub>a</sub>(G &minus; 4&sigma;<sub>SB</sub> T<sup>4</sup>) = 0</div>
+      <p><b>Symbols &amp; Worked Example:</b> &eta; = 2y/H &minus; 1 denotes normalized channel coordinate at Hartmann number Ha, and G denotes incident radiation (W/m&sup2;). At Ha = 8 and &eta; = 0.75, u/u<sub>max</sub> = 0.8650 (0.352% FVM L<sub>2</sub> error); monolithic Newton (T, G) P<sub>1</sub> radiation raises Nusselt 3.27&times; at 1.22 &times; 10<sup>&minus;13</sup> energy balance.</p>
     </div>
     <div class="eq-card">
       <div class="eq-top"><span>Unstructured Discrete Adjoint &amp; CLSVOF Jump</span><span class="eq-cite">Giles &amp; Pierce (2000); Brackbill et al. (1992)</span></div>
-      <div class="eq-formula">(dR / dT)^T &lambda; = -(dJ / dT)^T, &nbsp;&nbsp; &Delta;p_capillary = &sigma; &kappa; = &sigma; / R</div>
-      <p><b>Symbols &amp; Worked Example:</b> &lambda; denotes the discrete adjoint multiplier for FVM residual R(T, &gamma;) = 0, giving all N_c sensitivities in 1 linear solve (3.48e-13 parity with Dual&lt;double&gt; AD and -79.20% SIMP fin compliance drop). For &sigma; = 0.50 N/m and R = 0.25 m, &Delta;p = 2.000 Pa (1.960 Pa in CLSVOF, 2.00% error).</p>
+      <div class="eq-formula">(&part;R / &part;T)<sup>T</sup> &lambda; = &minus;(&part;J / &part;T)<sup>T</sup>, &nbsp;&nbsp; &Delta;p = &sigma; &kappa; = &sigma; / R</div>
+      <p><b>Symbols &amp; Worked Example:</b> &lambda; denotes the discrete adjoint vector for FVM residual R(T, &gamma;) = 0, yielding all N<sub>c</sub> sensitivities in one linear solve (3.48 &times; 10<sup>&minus;13</sup> parity with Dual&lt;double&gt; AD and &minus;79.20% SIMP fin compliance drop). For &sigma; = 0.50 N/m and R = 0.25 m, &Delta;p = 2.000 Pa (1.960 Pa in CLSVOF, 2.00% error).</p>
     </div>
   </div>
 
   <!-- SECTION 5: CATEGORY-FILTERED 100-SOLVER GITHUB EXPLORER -->
   <div class="section-head" id="repositories">
-    <h2>5. Interactive 100-Repository Multiphysics CFD, Exascale HPC &amp; MIT-SciML Explorer</h2>
-    <span>Every row links directly to live verified source code on GitHub (40 standalone repositories + full 100-solver catalog)</span>
+    <h2>6. Interactive 100-Package Open-Source Multiphysics CFD &amp; SciML Suite</h2>
+    <span>Every row links directly to verified source code on GitHub across unstructured meshes, Krylov solvers, multiphase physics, and neural operators</span>
   </div>
   <div class="card">
     <div class="pill-row" id="catPills">
       <button class="cat-pill active" data-cat="all" type="button">All 100 Solvers</button>
-      <button class="cat-pill" data-cat="dalal" type="button">Prof. Dalal Lab &amp; Sponsored</button>
-      <button class="cat-pill" data-cat="mesh" type="button">2D/3D Mesh, AMR &amp; High-Order DG</button>
-      <button class="cat-pill" data-cat="hpc" type="button">Exascale Krylov, AMG &amp; GPU</button>
+      <button class="cat-pill" data-cat="dalal" type="button">Convection, EHD, PCM &amp; AUV</button>
+      <button class="cat-pill" data-cat="mesh" type="button">2D/3D Mesh, AMR &amp; Modal DG</button>
+      <button class="cat-pill" data-cat="hpc" type="button">Krylov, AMG &amp; Hardware SIMD</button>
       <button class="cat-pill" data-cat="multi" type="button">Multiphase, Phase-Change &amp; Energy</button>
-      <button class="cat-pill" data-cat="sciml" type="button">MIT-SciML, Adjoint &amp; UQ</button>
+      <button class="cat-pill" data-cat="sciml" type="button">SciML, Adjoint &amp; UQ</button>
     </div>
     <input type="text" id="repoSearch" class="search-bar" placeholder="Instant filter across 100 solvers (e.g., AUV, EHD, PCM, Adjoint, FNO, KAN, SINDy, 3D, LBM, MHD, ESP, VRFB, WENO5)..." />
     <div class="table-wrap">
@@ -631,7 +652,7 @@
 </div>
 
 <footer>
-  AnuPravaha-X v8.0.0 &bull; Arpan Nishu &amp; Prof. Nanda Kishore &bull; Indian Institute of Technology Guwahati &bull; Royal Academic Palette (#1B365D / #183153, Zero Pure-Black Ink)
+  AnuPravaha-X &bull; Arpan Nishu &amp; Nanda Kishore &bull; Indian Institute of Technology Guwahati
 </footer>
 
 <script>
@@ -683,7 +704,9 @@ function selectStage(idx) {
 }
 
 const FIGURES = [
-  ["Fig. 8", "fig8_exascale_architecture_3d_cad_amr_pipeline.png", "3D Wedge+Hex CAD, Kelly AMR & 5-Stage Exascale Architecture",
+  ["Overview", "Graphical_Abstract.png", "System Overview: Hybrid Mesh & Krylov, Multiphysics & 3D CAD/Adjoint",
+   "Native vector overview summarizing 1,228 MCUPS ARM64 NEON/Metal SpMV, 11.74× ILU(0)-GMRES, 21700 3C battery-PCM clamping (313.1 K to 303.9 K), 3D conforming wedge-hexahedron CAD, Red-Green Kelly AMR, and −79.2% Discrete-Adjoint fin optimization."],
+  ["Fig. 8", "fig8_exascale_architecture_3d_cad_amr_pipeline.png", "3D Wedge+Hex CAD, Kelly AMR & 5-Stage Unstructured Pipeline",
    "Panel (a) shows conforming 3D hexahedron + triangular-prism wedge topology (GCL = 7.49e-18, p_3D = 1.94) alongside Red-Green Kelly AMR closure (2.32x error cut, GCL = 0). Panel (b) maps the 5-stage C++20 solver architecture from Gmsh CAD/RCM to Discrete-Adjoint TopOpt and FNO-2D."],
   ["Fig. 1", "fig1_mms_hybrid_convergence.png", "Skewed Hybrid Tri+Quad Mesh & 2nd-Order MMS Convergence",
    "Panel (a) illustrates mixed triangle-quadrilateral topology and Jasak's over-relaxed split S_f = E_f + T_f. Panel (b) proves p = 1.97 second-order convergence (318.1x lower error than naive uncorrected FVM across 216 to 13,824 cells)."],
@@ -1146,15 +1169,115 @@ function renderRepos() {
   tb.innerHTML = REPOS.filter(r => repoMatchesCat(r[0], activeCat) && r.join(" ").toLowerCase().includes(ql))
     .map(r => {
       const n = parseInt(r[0], 10);
-      const isStandalone = n <= 39;
+      const isStandalone = n <= 49;
       const url = isStandalone
         ? `https://github.com/Arpan-Nishu/${r[1]}`
         : `https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/tree/main/companion_solvers/${r[1]}`;
-      const badgeLbl = isStandalone ? "Standalone + PASS" : "Catalog + PASS";
+      const badgeLbl = isStandalone ? "Standalone Repo" : "Companion Suite";
       const badgeCls = isStandalone ? "badge standalone" : "badge";
       return `<tr><td><b>${r[0]}</b></td><td><a href="${url}" target="_blank" rel="noopener"><code>${r[1]}</code></a></td><td>${r[2]}</td><td><span class="${badgeCls}">${badgeLbl}</span></td></tr>`;
     }).join("");
 }
+
+/* 360-Degree Orbitable 3D Hybrid Wedge+Hexahedron & Myring AUV Viewer */
+let mode3d = "wedge", spin3d = true, rotX3d = -0.58, rotZ3d = 0.64, zoom3d = 1.05, drag3d = false, lx3d = 0, ly3d = 0;
+const cv3d = document.getElementById("canvas3d"), ctx3d = cv3d.getContext("2d");
+const STOPS3D = [[228,239,252],[96,165,250],[29,90,166],[13,122,104],[27,54,93]];
+const WARM3D  = [[230,240,252],[59,130,246],[20,160,136],[214,69,93],[166,38,57]];
+function cmap3d(t, warm) {
+  t = Math.max(0, Math.min(1, t));
+  const st = warm ? WARM3D : STOPS3D;
+  const s = t * (st.length - 1), i = Math.min(Math.floor(s), st.length - 2), f = s - i;
+  const a = st[i], b = st[i + 1];
+  return `rgb(${Math.round(a[0]+(b[0]-a[0])*f)},${Math.round(a[1]+(b[1]-a[1])*f)},${Math.round(a[2]+(b[2]-a[2])*f)})`;
+}
+function proj3d(x, y, z, w, h) {
+  const cz = Math.cos(rotZ3d), sz = Math.sin(rotZ3d), cx = Math.cos(rotX3d), sx = Math.sin(rotX3d);
+  const x1 = x * cz - y * sz, y1 = x * sz + y * cz;
+  const y2 = y1 * cx - z * sx, z2 = y1 * sx + z * cx;
+  const sc = Math.min(w, h) * 0.58 * zoom3d / (1.85 + y2 * 0.28);
+  return [w * 0.5 + x1 * sc, h * 0.50 - z2 * sc, y2];
+}
+function set3DMode(m, btn) {
+  mode3d = m;
+  btn.parentElement.querySelectorAll("button.cat-pill").forEach(b => { if (b.id !== "spin3dBtn") b.classList.remove("active"); });
+  btn.classList.add("active");
+  const rd = document.getElementById("readout3d");
+  if (m === "wedge") rd.textContent = "3D Conforming Hexahedron + Wedge Mesh (2,592 Polyhedra) · Discrete GCL = 7.49 × 10⁻¹⁸ · 3D MMS Order p = 1.94 · Ku Cavity RMSE = 0.059";
+  else if (m === "cht") rd.textContent = "3D Monolithic Harmonic Conjugate Heat Transfer · Interface T = 390.82 K (Exact 390.91 K) · Solid–Fluid Flux Closure = 3.29 × 10⁻¹⁰";
+  else rd.textContent = "3D Isovolumetric Myring Micro-AUV Hull (Brinkman IBM) · Drag Coefficient CD: 5.88 → 1.91 (−67.53% Hydrodynamic Drag Reduction)";
+}
+function toggle3DSpin() {
+  spin3d = !spin3d;
+  document.getElementById("spin3dBtn").textContent = spin3d ? "Pause Orbit" : "Resume Orbit";
+}
+cv3d.addEventListener("pointerdown", e => { drag3d = true; lx3d = e.clientX; ly3d = e.clientY; cv3d.setPointerCapture(e.pointerId); });
+cv3d.addEventListener("pointerup", () => { drag3d = false; });
+cv3d.addEventListener("pointermove", e => {
+  if (!drag3d) return;
+  rotZ3d += (e.clientX - lx3d) * 0.008;
+  rotX3d = Math.max(-1.42, Math.min(0.25, rotX3d + (e.clientY - ly3d) * 0.008));
+  lx3d = e.clientX; ly3d = e.clientY;
+});
+cv3d.addEventListener("wheel", e => { e.preventDefault(); zoom3d = Math.max(0.7, Math.min(1.55, zoom3d - e.deltaY * 0.0008)); }, { passive: false });
+document.getElementById("cut3dSlider").addEventListener("input", e => { document.getElementById("cut3dVal").textContent = e.target.value; });
+
+function render3DLoop() {
+  const w = cv3d.width, h = cv3d.height;
+  const cut = parseInt(document.getElementById("cut3dSlider").value, 10);
+  ctx3d.fillStyle = document.body.classList.contains("midnight") ? "#102039" : "#FFFFFF";
+  ctx3d.fillRect(0, 0, w, h);
+  if (spin3d && !drag3d) rotZ3d += 0.007;
+  const faces = [];
+  if (mode3d === "wedge" || mode3d === "cht") {
+    const N = 4, warm = (mode3d === "cht");
+    for (let k = 0; k < N; k++) {
+      for (let j = 0; j < N; j++) {
+        for (let i = 0; i < N; i++) {
+          if (i >= cut && j >= cut && k >= Math.max(1, cut - 1)) continue;
+          const x0 = -0.82 + i * 0.41, x1 = x0 + 0.39;
+          const y0 = -0.82 + j * 0.41, y1 = y0 + 0.39;
+          const z0 = -0.68 + k * 0.34, z1 = z0 + 0.32;
+          const val = warm ? (1.0 - 0.82 * ((k + 0.3) / N)) : (0.12 + 0.88 * ((k + 0.5) / N) * (0.65 + 0.35 * Math.sin(Math.PI * (i + 0.5) / N)));
+          if ((i + j) % 2 === 0) {
+            const V = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]].map(p => proj3d(p[0],p[1],p[2],w,h));
+            [[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach(idx => {
+              const pts = idx.map(m => V[m]);
+              faces.push({ pts, d: 0.25*(pts[0][2]+pts[1][2]+pts[2][2]+pts[3][2]), fill: cmap3d(val, warm), stroke: "rgba(24,49,83,0.40)" });
+            });
+          } else {
+            const V = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1]].map(p => proj3d(p[0],p[1],p[2],w,h));
+            [[0,1,2],[3,4,5],[0,1,4,3],[1,2,5,4],[2,0,3,5]].forEach(idx => {
+              const pts = idx.map(m => V[m]);
+              faces.push({ pts, d: pts.reduce((a,p)=>a+p[2],0)/pts.length, fill: cmap3d(Math.min(1,val+0.08), warm), stroke: "rgba(29,90,166,0.46)" });
+            });
+          }
+        }
+      }
+    }
+  } else {
+    const NS = 26, NT = 20;
+    const rad = s => s < 0.35 ? 0.34 * Math.pow(1 - Math.pow((0.35 - s)/0.35, 2.2), 1/2.2) : (s < 0.68 ? 0.34 : 0.34 * (1 - (3*Math.pow((s-0.68)/0.32,2) - 2*Math.pow((s-0.68)/0.32,3))));
+    for (let i = 0; i < NS; i++) {
+      const s0 = i / NS, s1 = (i + 1) / NS, x0 = -1.12 + 2.24 * s0, x1 = -1.12 + 2.24 * s1;
+      const r0 = rad(s0), r1 = rad(s1), cp = 1.0 - 0.85 * Math.sin(Math.PI * Math.min(1, s0 * 1.15));
+      for (let j = 0; j < NT; j++) {
+        if (cut < 4 && j >= cut * 5 && i > 6 && i < 20) continue;
+        const a0 = j * 2 * Math.PI / NT, a1 = (j + 1) * 2 * Math.PI / NT;
+        const pts = [proj3d(x0,r0*Math.cos(a0),r0*Math.sin(a0),w,h), proj3d(x1,r1*Math.cos(a0),r1*Math.sin(a0),w,h), proj3d(x1,r1*Math.cos(a1),r1*Math.sin(a1),w,h), proj3d(x0,r0*Math.cos(a1),r0*Math.sin(a1),w,h)];
+        faces.push({ pts, d: 0.25*(pts[0][2]+pts[1][2]+pts[2][2]+pts[3][2]), fill: cmap3d(cp, false), stroke: "rgba(24,49,83,0.32)" });
+      }
+    }
+  }
+  faces.sort((a, b) => b.d - a.d);
+  faces.forEach(f => {
+    ctx3d.beginPath(); ctx3d.moveTo(f.pts[0][0], f.pts[0][1]);
+    for (let m = 1; m < f.pts.length; m++) ctx3d.lineTo(f.pts[m][0], f.pts[m][1]);
+    ctx3d.closePath(); ctx3d.fillStyle = f.fill; ctx3d.fill(); ctx3d.strokeStyle = f.stroke; ctx3d.lineWidth = 0.95; ctx3d.stroke();
+  });
+  requestAnimationFrame(render3DLoop);
+}
+render3DLoop();
 
 document.querySelectorAll(".cat-pill").forEach(btn => {
   btn.addEventListener("click", () => {

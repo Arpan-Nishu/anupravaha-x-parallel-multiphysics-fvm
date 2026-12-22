@@ -1,21 +1,21 @@
-# AnuPravaha-X (`v8.0.0`): 2D & 3D C++20 Parallel, Conforming AMR, Modal RKDG-P2, P1 Radiation, Hartmann MHD, CLSVOF, Micro-AUV IBM, C++20 FNO-2D & Discrete-Adjoint Multiphysics CFD Platform + 100-Repository Ecosystem
+# AnuPravaha-X: Two- and Three-Dimensional C++20 Parallel and Differentiable Finite-Volume Multiphysics Solver on Hybrid Unstructured Meshes
 
-**AnuPravaha-X (`v8.0.0`)** is a clean-room, zero-dependency **C++20** cell-centered collocated **Finite Volume Method (FVM)** and high-order **Modal Discontinuous Galerkin (RKDG-P2)** multiphysics solver operating on **2D hybrid unstructured meshes** (`VTK_TRIANGLE` + `VTK_QUAD` + **Conforming Kelly Red-Green Adaptive Mesh Refinement [AMR]**) and **3D conforming hybrid unstructured polyhedral meshes** (`VTK_WEDGE` + `VTK_HEXAHEDRON`) with native **2D & 3D Gmsh `.msh` v2.2 Computer-Aided Design (CAD)** import/export, engineered specifically for **Prof. Amaresh Dalal's AnuPravaha Computational Fluid Dynamics Laboratory** (Department of Mechanical Engineering, Indian Institute of Technology Guwahati; `amaresh@iitg.ac.in`).
+**Arpan Nishu** (Department of Biosciences and Bioengineering, Indian Institute of Technology Guwahati; `n.arpan@iitg.ac.in`) and **Nanda Kishore** (Department of Chemical Engineering, Indian Institute of Technology Guwahati; `nkishore@iitg.ac.in`).
 
 [![C++20 & Python C-ABI CI](https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/actions/workflows/ci.yml/badge.svg)](https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/actions/workflows/ci.yml)
 [![GitHub Release v8.0.0](https://img.shields.io/badge/Release-v8.0.0-1B365D)](https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/releases/tag/v8.0.0)
-[![C++20 Tests](https://img.shields.io/badge/C%2B%2B20_Tests-33%2F33_PASS-0D7468)](https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/actions)
-[![Python C-ABI](https://img.shields.io/badge/Python_C--ABI-7%2F7_PASS-0D7468)](https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/actions)
 
-- **Live Flagship GitHub Repository (`v8.0.0`):** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm
-- **Live GitHub Release (`v8.0.0` PDF, DOCX, 14-Slide Grade `A+` PPTX & A0 Poster Downloads):** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/releases/tag/v8.0.0
-- **Live Hosted Interactive HTML5 Web Studio (GitHub Pages):** https://arpan-nishu.github.io/anupravaha-x-parallel-multiphysics-fvm/
-- **Live 99 Companion Solvers Catalog inside GitHub:** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/tree/main/companion_solvers
-- **Live 40+ Standalone Public GitHub Repositories (`#00` + `anupravaha-01..39`):** https://github.com/Arpan-Nishu?tab=repositories
+**AnuPravaha-X** implements a dependency-free **C++20** cell-centered collocated **Finite Volume Method (`FVM`)** and third-order **Modal Discontinuous Galerkin (`RKDG-P2`)** multiphysics solver on two-dimensional (`VTK_TRIANGLE` + `VTK_QUAD`) and three-dimensional (`VTK_WEDGE` + `VTK_HEXAHEDRON`) hybrid unstructured grids with native 2D/3D Gmsh `.msh` Computer-Aided Design (`CAD`) import/export and conforming Red-Green Kelly Adaptive Mesh Refinement (`AMR`).
+
+- **Flagship GitHub Repository:** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm
+- **GitHub Release (`v8.0.0` Combined PDF, 1-Col & 2-Col IEEE Manuscripts, Word DOCX, Slides & A0 Poster):** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/releases/tag/v8.0.0
+- **Hosted Interactive 3D & Multiphysics Studio (GitHub Pages):** https://arpan-nishu.github.io/anupravaha-x-parallel-multiphysics-fvm/
+- **99 Companion Solvers inside GitHub:** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/tree/main/companion_solvers
+- **Standalone Public GitHub Repositories (`anupravaha-01..49`):** https://github.com/Arpan-Nishu?tab=repositories
 
 ---
 
-## 1. Flagship `v8.0.0` C++20, Hardware-SIMD & Python C-ABI Capabilities (`33/33` C++20 Tests PASS)
+## 1. Core C++20, Hardware-SIMD & Python C-ABI Capabilities (33 C++20 Unit Tests)
 
 | Pillar | Implementation | Verified Metric |
 |---|---|---|
@@ -30,21 +30,23 @@
 
 ---
 
-## 2. Executive Deliverables
+## 2. Publications, Visuals & Combined PDF
 
-- **Multi-Page `14.0 pt` Times New Roman PDF Dossier (8 Vector Figures, 5 All-Borders Tables):** `AnuPravaha_X_Parallel_Multiphysics_Dossier.pdf`
-- **Editable `14.0 pt` Times New Roman Word DOCX Dossier (8 Figures, Shaded Formula Cards, Zero `#000000`):** `AnuPravaha_X_Parallel_Multiphysics_Dossier.docx`
-- **15-Slide Grade `A+` (`100.0/100`, `19/19`) Executive PowerPoint Deck:** `AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx`
-- **A0 Landscape (`1189 mm x 841 mm`, `>= 24.0 pt`) Research Showcase Poster PDF:** `AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf`
-- **Interactive Offline/GitHub-Pages HTML5 Multiphysics Studio:** `web_studio/index.html`
-- **Concise Outreach Email:** `EMAIL_TO_PROF_AMARESH_DALAL.md`
-- **Idempotent 100-Repository GitHub Publisher:** `./push_all_100_to_github.sh`
+- **Combined Bookmarked PDF (Overview Diagram + 1-Col & 2-Col Manuscripts + Slides + A0 Poster):** `AnuPravaha_X_All_Documents.pdf`
+- **Single-Column `14.0 pt` Review Manuscript (8 Vector Figures, 5 All-Borders Tables):** `AnuPravaha_X_IEEEtran.pdf`
+- **Two-Column `IEEE Transactions` Camera-Ready Manuscript (Full-Width `figure*` / `table*`):** `AnuPravaha_X_IEEE_2Col_CameraReady.pdf`
+- **Editable `14.0 pt` Times New Roman Word Manuscript (`DOCX`):** `AnuPravaha_X_IEEEtran.docx`
+- **15-Slide Widescreen Presentation (`PPTX` & `PDF`):** `AnuPravaha_X_Presentation.pptx`, `AnuPravaha_X_Presentation.pdf`
+- **ISO `A0` Landscape Research Poster (`PDF`):** `AnuPravaha_X_A0_Research_Poster.pdf`
+- **System Overview Diagram / Graphical Abstract (`PDF` & `PNG`):** `Graphical_Abstract.pdf`, `Graphical_Abstract.png`
+- **Interactive 3D & Multiphysics HTML5 Studio:** `web_studio/index.html`
+- **Cryptographic File Checksums:** `SHA256SUMS.txt`
 
 ---
 
-## 3. Complete 100-Repository Multiphysics CFD, Exascale HPC & MIT-SciML Catalog
+## 3. Complete 100-Package Multiphysics CFD, Parallel Linear-Algebra & SciML Suite
 
-| # | Standalone Git Repository | Multiphysics / Exascale HPC / MIT-SciML Focus |
+| # | Package / Git Repository | Multiphysics / Parallel Linear-Algebra / SciML Focus |
 |---|---|---|
 | `00` | `anupravaha-x-parallel-multiphysics-fvm` *(Root)* | **Flagship 2D + 3D C++20 Parallel, AMG-Preconditioned, Differentiable & Apple-Metal/NEON-SIMD Hybrid-Unstructured Multiphysics FVM Engine + Python C-API** |
 | `01` | `anupravaha-01-hybrid-unstructured-mesh-partitioner` | Hybrid Unstructured Mesh Generator, Skewness Analyzer & RCB Halo Partitioner |

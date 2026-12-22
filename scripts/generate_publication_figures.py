@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
-Generate 4 publication-grade 468.0 pt (6.50 in) vector PDF figures in native >= 14.0 pt
-Times New Roman using the Royal Academic Palette (strictly zero #000000 pure black),
-followed by 180-DPI PyMuPDF PNG rendering for visual quality assurance.
+Generate 8 publication-grade 468.0 pt (6.50 in) vector PDF figures plus the
+1080 x 500 pt native vector Graphical Abstract in >= 14.0 pt Times New Roman
+using the unified Arctic-Slate & Royal Academic Palette (strictly zero #000000
+pure black and zero raw ASCII code syntax), followed by 240-DPI PNG rendering.
 """
 
 import csv
 import math
 import os
+import shutil
 import fitz  # PyMuPDF
-from reportlab.lib.colors import Color, HexColor
+from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
@@ -18,28 +20,28 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS_DIR = os.path.join(ROOT, "results")
 FIGURES_DIR = os.path.join(ROOT, "figures")
 
-# Register native macOS Times New Roman fonts
 FONT_DIR = "/System/Library/Fonts/Supplemental"
 pdfmetrics.registerFont(TTFont("TNR", os.path.join(FONT_DIR, "Times New Roman.ttf")))
 pdfmetrics.registerFont(TTFont("TNR-B", os.path.join(FONT_DIR, "Times New Roman Bold.ttf")))
 
-# Royal Academic Palette (strictly zero #000000 pure black)
+# Unified Arctic-Slate & Royal Academic Palette (strictly zero #000000 pure black, zero muddy ochre)
 NAVY = HexColor("#1B365D")
 INK = HexColor("#183153")
-COBALT = HexColor("#1E56A0")
-SKY = HexColor("#3B7BD1")
-CRIMSON = HexColor("#8A2438")
-ROSE = HexColor("#BD3B56")
-TEAL = HexColor("#0D7468")
-EMERALD = HexColor("#199E8E")
-GOLD = HexColor("#B47614")
-AMBER = HexColor("#DE9B2E")
-SLATE = HexColor("#4A658A")
-GRID = HexColor("#D5E0F0")
-PANEL_BG = HexColor("#F7FAFF")
-ICE_FILL = HexColor("#EBF2FC")
-MINT_FILL = HexColor("#E6F5F2")
-ROSE_FILL = HexColor("#FCEEEF")
+COBALT = HexColor("#1D5AA6")
+SKY = HexColor("#3B82F6")
+CRIMSON = HexColor("#A62639")
+ROSE = HexColor("#D6455D")
+TEAL = HexColor("#0D7A68")
+EMERALD = HexColor("#14A088")
+SLATE = HexColor("#475569")
+STEEL = HexColor("#64748B")
+HAIR = HexColor("#CBD5E1")
+GRID = HexColor("#D5E0EC")
+PANEL_BG = HexColor("#F4F7FB")
+ICE_FILL = HexColor("#E8F0FC")
+MINT_FILL = HexColor("#E6F5F1")
+ROSE_FILL = HexColor("#FDEEEF")
+SLATE_FILL = HexColor("#EEF2F6")
 WHITE = HexColor("#FFFFFF")
 
 
@@ -48,14 +50,46 @@ def read_csv(name):
         return list(csv.DictReader(f))
 
 
-def init_canvas(pdf_path, width=468.0, height=504.0):
+def init_canvas(pdf_path, width=468.0, height=504.0, bg=WHITE):
     os.makedirs(FIGURES_DIR, exist_ok=True)
     c = canvas.Canvas(pdf_path, pagesize=(width, height))
-    c.setFillColor(WHITE)
+    c.setFillColor(bg)
     c.rect(0, 0, width, height, stroke=0, fill=1)
     c.setStrokeColor(NAVY)
     c.setFillColor(INK)
     return c
+
+
+def draw_tokens(c, x, y, tokens, font="TNR-B", size=14.0, color=NAVY):
+    """Draw mathematical tokens [(text, dy), ...] at >= 14.0 pt without raw _ or ^."""
+    c.setFillColor(color)
+    c.setFont(font, size)
+    cx = x
+    for txt, dy in tokens:
+        c.drawString(cx, y + dy, txt)
+        cx += c.stringWidth(txt, font, size)
+    return cx
+
+
+def tokens_width(c, tokens, font="TNR-B", size=14.0):
+    return sum(c.stringWidth(txt, font, size) for txt, _ in tokens)
+
+
+def draw_tokens_centred(c, cx, y, tokens, font="TNR-B", size=14.0, color=NAVY):
+    w = tokens_width(c, tokens, font, size)
+    draw_tokens(c, cx - 0.5 * w, y, tokens, font=font, size=size, color=color)
+
+
+def draw_exp10_right(c, x_right, y, exp_int, font="TNR", size=14.0, color=INK):
+    """Draw right-aligned 10^exp tick label with >= 14.0 pt native glyphs."""
+    base = "10"
+    sup = f"\u2212{abs(exp_int)}" if exp_int < 0 else str(exp_int)
+    wb = c.stringWidth(base, font, size)
+    ws = c.stringWidth(sup, font, size)
+    c.setFillColor(color)
+    c.setFont(font, size)
+    c.drawString(x_right - wb - ws - 0.5, y, base)
+    c.drawString(x_right - ws, y + 3.6, sup)
 
 
 def draw_split_bar(c, x0, y0, h_bar, x_val, x_ref, base_c1, base_c2, hi_c1, hi_c2):
@@ -78,7 +112,7 @@ def draw_split_bar(c, x0, y0, h_bar, x_val, x_ref, base_c1, base_c2, hi_c1, hi_c
         c.restoreState()
 
         c.setStrokeColor(WHITE)
-        c.setLineWidth(1.1)
+        c.setLineWidth(1.2)
         c.line(x_ref, y0, x_ref, y0 + h_bar)
     else:
         c.saveState()
@@ -89,7 +123,7 @@ def draw_split_bar(c, x0, y0, h_bar, x_val, x_ref, base_c1, base_c2, hi_c1, hi_c
         c.restoreState()
 
     c.setStrokeColor(NAVY)
-    c.setLineWidth(0.7)
+    c.setLineWidth(0.75)
     c.rect(x0, y0, x_val - x0, h_bar, stroke=1, fill=0)
 
 
@@ -110,7 +144,6 @@ def build_fig1():
     c.setFont("TNR-B", 14.5)
     c.drawString(12, 484, "(a) Skewed Hybrid Mesh (Triangles + Quads) & Over-Relaxed Vectors")
 
-    # Left sub-box: actual 8x6 skewed hybrid Tri+Quad mesh
     mx0, my0, mw, mh = 18, 286, 186, 184
     c.setFillColor(PANEL_BG)
     c.setStrokeColor(NAVY)
@@ -155,14 +188,12 @@ def build_fig1():
                 path.close()
                 c.drawPath(path, stroke=1, fill=1)
 
-    # Right sub-box: Non-orthogonal decomposition S_f = E_f + T_f diagram
     sx0, sy0, sw, sh = 216, 286, 240, 184
     c.setFillColor(PANEL_BG)
     c.setStrokeColor(NAVY)
     c.setLineWidth(1.0)
     c.rect(sx0, sy0, sw, sh, stroke=1, fill=1)
 
-    # Skewed shared face between owner P and neighbor N
     fA = (298, 314)
     fB = (324, 424)
     xP = (252, 356)
@@ -179,7 +210,6 @@ def build_fig1():
     c.line(xP[0], xP[1], xN[0], xN[1])
     c.setDash()
 
-    # Vectors from face midpoint xf: S_f (Navy), E_f (Teal), T_f (Crimson)
     Sf_end = (xf[0] + 64, xf[1] - 16)
     Ef_end = (xf[0] + 70, xf[1] + 15)
     c.setStrokeColor(NAVY)
@@ -202,30 +232,35 @@ def build_fig1():
     c.setFillColor(NAVY)
     c.drawString(xP[0] - 18, xP[1] - 16, "P")
     c.drawString(xN[0] + 8, xN[1] - 5, "N")
-    c.drawString(Sf_end[0] + 5, Sf_end[1] - 6, "S_f")
-    c.setFillColor(TEAL)
-    c.drawString(Ef_end[0] - 32, Ef_end[1] + 7, "E_f")
-    c.setFillColor(CRIMSON)
-    c.drawString(Ef_end[0] + 10, (Ef_end[1] + Sf_end[1]) * 0.5 - 4, "T_f")
+    draw_tokens(c, Sf_end[0] + 5, Sf_end[1] - 6, [("S", 0), ("f", -2.2)], "TNR-B", 14.0, NAVY)
+    draw_tokens(c, Ef_end[0] - 30, Ef_end[1] + 8, [("E", 0), ("f", -2.2)], "TNR-B", 14.0, TEAL)
+    draw_tokens(c, Ef_end[0] + 10, (Ef_end[1] + Sf_end[1]) * 0.5 - 4, [("T", 0), ("f", -2.2)], "TNR-B", 14.0, CRIMSON)
 
+    draw_tokens(
+        c,
+        226,
+        446,
+        [("S", 0), ("f", -2.2), (" = E", 0), ("f", -2.2), (" + T", 0), ("f", -2.2), ("  (Jasak, 1996)", 0)],
+        "TNR",
+        14.0,
+        INK,
+    )
     c.setFont("TNR", 14.0)
     c.setFillColor(INK)
-    c.drawString(226, 446, "S_f = E_f + T_f (Jasak, 1996)")
-    c.drawString(226, 296, "Tri (blue) + Quad (teal) cells")
+    c.drawString(226, 296, "Triangles (blue) + Quads (teal)")
 
-    # --- Panel (b): Bottom [y = 44 .. 240] Log-Log MMS Convergence ---
+    # --- Panel (b): Bottom [y = 48 .. 240] Log-Log MMS Convergence ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.5)
     c.drawString(12, 256, "(b) MMS Spatial Order-of-Accuracy Verification (216 to 13,824 Cells)")
 
-    ax_l, ax_b, ax_r, ax_t = 74, 48, 448, 240
+    ax_l, ax_b, ax_r, ax_t = 76, 48, 448, 240
     ax_w, ax_h = ax_r - ax_l, ax_t - ax_b
     c.setFillColor(PANEL_BG)
     c.setStrokeColor(NAVY)
     c.setLineWidth(1.0)
     c.rect(ax_l, ax_b, ax_w, ax_h, stroke=1, fill=1)
 
-    # Log10 bounds: h in [10^-2.2, 10^-1.0], error in [10^-5.0, 10^-1.0]
     lx_min, lx_max = -2.2, -1.0
     ly_min, ly_max = -5.0, -1.0
 
@@ -236,16 +271,14 @@ def build_fig1():
         py = ax_b + (ly - ly_min) / (ly_max - ly_min) * ax_h
         return px, py
 
-    # Grid lines & ticks
-    c.setFont("TNR", 14.0)
-    for ly_tick, lbl in [(-5, "10^-5"), (-4, "10^-4"), (-3, "10^-3"), (-2, "10^-2"), (-1, "10^-1")]:
+    for ly_tick in [-5, -4, -3, -2, -1]:
         py = ax_b + (ly_tick - ly_min) / (ly_max - ly_min) * ax_h
         c.setStrokeColor(GRID)
         c.setLineWidth(0.6)
         c.line(ax_l, py, ax_r, py)
-        c.setFillColor(INK)
-        c.drawRightString(ax_l - 6, py - 5, lbl)
+        draw_exp10_right(c, ax_l - 6, py - 5, ly_tick, "TNR", 14.0, INK)
 
+    c.setFont("TNR", 14.0)
     for h_tick, lbl in [(0.01, "0.01"), (0.02, "0.02"), (0.04, "0.04"), (0.08, "0.08")]:
         px, _ = map_pt(h_tick, 1e-3)
         c.setStrokeColor(GRID)
@@ -254,16 +287,14 @@ def build_fig1():
         c.setFillColor(INK)
         c.drawCentredString(px, ax_b - 17, lbl)
 
-    # Ideal O(h^2) reference slope
     p_ref1 = map_pt(0.070, 1.4e-3)
     p_ref2 = map_pt(0.0085, 1.4e-3 * (0.0085 / 0.070) ** 2)
     c.setDash(5, 3)
-    c.setStrokeColor(GOLD)
-    c.setLineWidth(1.5)
+    c.setStrokeColor(SLATE)
+    c.setLineWidth(1.6)
     c.line(p_ref1[0], p_ref1[1], p_ref2[0], p_ref2[1])
     c.setDash()
 
-    # Uncorrected curve
     pts_u = [map_pt(float(r["h"]), float(r["l2_error"])) for r in uncorr]
     c.setStrokeColor(CRIMSON)
     c.setLineWidth(2.0)
@@ -275,7 +306,6 @@ def build_fig1():
         c.setLineWidth(1.6)
         c.rect(px - 3.2, py - 3.2, 6.4, 6.4, stroke=1, fill=1)
 
-    # Non-orthogonal corrected curve
     pts_c = [map_pt(float(r["h"]), float(r["l2_error"])) for r in corr]
     c.setStrokeColor(TEAL)
     c.setLineWidth(2.2)
@@ -286,14 +316,13 @@ def build_fig1():
         c.circle(px, py, 3.6, stroke=0, fill=1)
 
     p_fine = float(corr[-1]["order_l2"])
-    # Clean non-overlapping legend labels inside plot space
     c.setFont("TNR-B", 14.0)
     c.setFillColor(CRIMSON)
-    c.drawString(ax_l + 14, ax_t - 24, "Naive Uncorrected FVM (stagnates)")
+    c.drawString(ax_l + 14, ax_t - 24, "Uncorrected FVM (stagnates)")
     c.setFillColor(TEAL)
     c.drawString(ax_l + 14, ax_b + 82, f"Corrected FVM (slope p = {p_fine:.2f})")
-    c.setFillColor(GOLD)
-    c.drawString(ax_r - 156, ax_b + 12, "Exact O(h^2) slope = 2.00")
+    c.setFillColor(SLATE)
+    c.drawRightString(ax_r - 10, ax_b + 12, "Reference O(h\u00b2) slope = 2.00")
 
     c.setStrokeColor(NAVY)
     c.setLineWidth(1.0)
@@ -305,7 +334,7 @@ def build_fig1():
     c.saveState()
     c.translate(18, (ax_b + ax_t) * 0.5)
     c.rotate(90)
-    c.drawCentredString(0, 0, "Volume-Weighted L2 Error")
+    draw_tokens_centred(c, 0, 0, [("Volume-Weighted L", 0), ("2", -2.2), (" Error", 0)], "TNR-B", 14.0, NAVY)
     c.restoreState()
 
     c.save()
@@ -323,10 +352,9 @@ def build_fig2():
     pdf_path = os.path.join(FIGURES_DIR, "fig2_ghia_and_de_dalal_benchmarks.pdf")
     c = init_canvas(pdf_path, W, H)
 
-    # --- Panel (a): Top [y = 282 .. 476] Ghia Centerline u(0.5, y) ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.5)
-    c.drawString(12, 486, "(a) Rhie-Chow SIMPLE vs. Ghia et al. (1982) Cavity u(0.5, y)")
+    c.drawString(12, 486, "(a) Rhie\u2013Chow SIMPLE vs. Ghia et al. (1982) Cavity u(0.5, y)")
 
     ax_l, ax_b, ax_r, ax_t = 68, 286, 448, 474
     ax_w, ax_h = ax_r - ax_l, ax_t - ax_b
@@ -350,7 +378,8 @@ def build_fig2():
         c.line(px, ax_b, px, ax_t)
         if ut in [-0.4, 0.0, 0.4, 0.8, 1.0]:
             c.setFillColor(INK)
-            c.drawCentredString(px, ax_b - 17, f"{ut:.1f}")
+            lbl = f"\u2212{abs(ut):.1f}" if ut < 0 else f"{ut:.1f}"
+            c.drawCentredString(px, ax_b - 17, lbl)
 
     for yt in [0.0, 0.25, 0.50, 0.75, 1.0]:
         _, py = map_u(0.0, yt)
@@ -360,7 +389,6 @@ def build_fig2():
         c.setFillColor(INK)
         c.drawRightString(ax_l - 6, py - 5, f"{yt:.2f}")
 
-    # Re = 100 FVM line & Ghia circles
     pts100 = [map_u(float(r["sim_re100"]), float(r["coord"])) for r in u_rows]
     c.setStrokeColor(COBALT)
     c.setLineWidth(2.1)
@@ -373,7 +401,6 @@ def build_fig2():
         c.setLineWidth(1.5)
         c.circle(gx, gy, 3.0, stroke=1, fill=1)
 
-    # Re = 400 FVM line & Ghia squares
     pts400 = [map_u(float(r["sim_re400"]), float(r["coord"])) for r in u_rows]
     c.setStrokeColor(CRIMSON)
     c.setLineWidth(2.1)
@@ -388,9 +415,9 @@ def build_fig2():
 
     c.setFont("TNR-B", 14.0)
     c.setFillColor(COBALT)
-    c.drawString(ax_l + 155, ax_b + 46, "Re = 100: FVM line / Ghia o")
+    c.drawString(ax_l + 148, ax_b + 46, "Re = 100: FVM curve, Ghia (\u25cb)")
     c.setFillColor(CRIMSON)
-    c.drawString(ax_l + 155, ax_b + 22, "Re = 400: FVM line / Ghia []")
+    c.drawString(ax_l + 148, ax_b + 22, "Re = 400: FVM curve, Ghia (\u25a1)")
 
     c.setStrokeColor(NAVY)
     c.setLineWidth(1.0)
@@ -403,7 +430,6 @@ def build_fig2():
     c.drawCentredString(0, 0, "Vertical Coordinate y")
     c.restoreState()
 
-    # --- Panel (b): Bottom [y = 48 .. 206] De & Dalal (2006) Split-Reference Bars ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.5)
     c.drawString(12, 222, "(b) De & Dalal (2006) Heated Square Cylinder Natural Convection")
@@ -415,13 +441,12 @@ def build_fig2():
     c.setLineWidth(1.0)
     c.rect(bx_l, bx_b, bx_w, bx_h, stroke=1, fill=1)
 
-    # Pure-white external readout column header at right
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.0)
-    c.drawRightString(458, bx_t + 4, "Nu_cyl")
+    c.drawRightString(458, bx_t + 4, "Mean Nu")
 
     nu_max = 10.5
-    nu_ref = float(nc_rows[0]["nu_hot"])  # Conduction-dominated Ra=1e3 baseline
+    nu_ref = float(nc_rows[0]["nu_hot"])
     x_ref = bx_l + (nu_ref / nu_max) * bx_w
 
     c.setFont("TNR", 14.0)
@@ -433,7 +458,7 @@ def build_fig2():
         c.setFillColor(INK)
         c.drawCentredString(px, bx_b - 17, f"{nut}")
 
-    labels = ["Ra = 10^3", "Ra = 10^4", "Ra = 10^5"]
+    ra_exps = [3, 4, 5]
     y_centers = [168, 124, 80]
     bar_h = 26.0
     for idx, r in enumerate(nc_rows):
@@ -441,21 +466,21 @@ def build_fig2():
         x_val = bx_l + (nu_val / nu_max) * bx_w
         y0 = y_centers[idx] - 0.5 * bar_h
         draw_split_bar(c, bx_l, y0, bar_h, x_val, x_ref, NAVY, SKY, EMERALD, TEAL)
-        c.setFillColor(INK)
-        c.setFont("TNR-B", 14.0)
-        c.drawRightString(bx_l - 8, y_centers[idx] - 5, labels[idx])
+        toks = [("Ra = 10", 0), (str(ra_exps[idx]), 3.6)]
+        w_tok = tokens_width(c, toks, "TNR-B", 14.0)
+        draw_tokens(c, bx_l - 8 - w_tok, y_centers[idx] - 5, toks, "TNR-B", 14.0, INK)
         c.setFillColor(NAVY)
+        c.setFont("TNR-B", 14.0)
         c.drawRightString(458, y_centers[idx] - 5, f"{nu_val:.2f}")
 
-    # Dashed baseline threshold line
     c.setDash(4, 3)
-    c.setStrokeColor(CRIMSON)
-    c.setLineWidth(1.4)
+    c.setStrokeColor(SLATE)
+    c.setLineWidth(1.5)
     c.line(x_ref, bx_b, x_ref, bx_t)
     c.setDash()
-    c.setFillColor(CRIMSON)
+    c.setFillColor(SLATE)
     c.setFont("TNR-B", 14.0)
-    c.drawString(x_ref + 5, bx_t - 18, "Conduction ref.")
+    c.drawString(x_ref + 6, bx_t - 18, "Conduction ref.")
 
     c.setStrokeColor(NAVY)
     c.setLineWidth(1.0)
@@ -468,7 +493,7 @@ def build_fig2():
 
 
 # =============================================================================
-# Figure 3: Taylor (1966) Leaky-Dielectric EHD & SERB MATRICS Battery-PCM Cooling
+# Figure 3: Taylor (1966) Leaky-Dielectric EHD & Battery-PCM Cooling
 # =============================================================================
 def build_fig3():
     ehd_curves = read_csv("ehd_deformation_curves.csv")
@@ -478,7 +503,6 @@ def build_fig3():
     pdf_path = os.path.join(FIGURES_DIR, "fig3_ehd_and_battery_pcm_multiphysics.pdf")
     c = init_canvas(pdf_path, W, H)
 
-    # --- Panel (a): Top [y = 284 .. 474] Taylor EHD Droplet Deformation ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.5)
     c.drawString(12, 486, "(a) Leaky-Dielectric EHD Droplet Deformation vs. Taylor (1966)")
@@ -505,7 +529,8 @@ def build_fig3():
         c.setLineWidth(1.0 if abs(dt) < 1e-9 else 0.6)
         c.line(ax_l, py, ax_r, py)
         c.setFillColor(INK)
-        c.drawRightString(ax_l - 6, py - 5, f"{dt:.2f}")
+        lbl = f"\u2212{abs(dt):.2f}" if dt < -1e-9 else f"{dt:.2f}"
+        c.drawRightString(ax_l - 6, py - 5, lbl)
 
     for ct in [0.00, 0.06, 0.12, 0.18, 0.24]:
         px, _ = map_ehd(ct, 0.0)
@@ -538,22 +563,22 @@ def build_fig3():
 
     c.setFont("TNR-B", 14.0)
     c.setFillColor(TEAL)
-    c.drawString(ax_l + 12, ax_t - 22, "Prolate (R=5, S=2): Taylor / FVM o")
+    c.drawString(ax_l + 12, ax_t - 22, "Prolate (R = 5, S = 2): Taylor & FVM (\u25cb)")
     c.setFillColor(CRIMSON)
-    c.drawString(ax_l + 12, ax_b + 12, "Oblate (R=0.2, S=2): Taylor / FVM []")
+    c.drawString(ax_l + 12, ax_b + 12, "Oblate (R = 0.2, S = 2): Taylor & FVM (\u25a1)")
 
     c.setStrokeColor(NAVY)
     c.setLineWidth(1.0)
     c.rect(ax_l, ax_b, ax_w, ax_h, stroke=1, fill=0)
-    c.setFillColor(NAVY)
-    c.drawCentredString((ax_l + ax_r) * 0.5, 250, "Electric Capillary Number Ca_E")
+    draw_tokens_centred(c, (ax_l + ax_r) * 0.5, 250, [("Electric Capillary Number Ca", 0), ("E", -2.2)], "TNR-B", 14.0, NAVY)
     c.saveState()
     c.translate(18, (ax_b + ax_t) * 0.5)
     c.rotate(90)
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
     c.drawCentredString(0, 0, "Deformation Parameter D")
     c.restoreState()
 
-    # --- Panel (b): Bottom [y = 48 .. 216] Li-Ion 21700 Battery + PCM 3C Cooling ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.5)
     c.drawString(12, 224, "(b) Li-Ion 21700 Pack 3C Surge: Enthalpy-Porosity PCM Clamping")
@@ -599,12 +624,11 @@ def build_fig3():
             c.setFillColor(INK)
             c.drawCentredString(px, bx_b - 17, f"{ts}")
 
-    # PCM liquidus reference band (302.15 K)
     _, py_m = map_bat(0.0, 302.15)
     if bx_b < py_m < bx_t:
-        c.setDash(4, 3)
-        c.setStrokeColor(GOLD)
-        c.setLineWidth(1.3)
+        c.setDash(5, 3)
+        c.setStrokeColor(SLATE)
+        c.setLineWidth(1.4)
         c.line(bx_l, py_m, bx_r, py_m)
         c.setDash()
 
@@ -621,7 +645,7 @@ def build_fig3():
     c.setFillColor(COBALT)
     c.drawString(bx_l + 12, bx_t - 42, f"Pure PCM ({float(pcm[-1]['peak_temp_K']):.1f} K)")
     c.setFillColor(TEAL)
-    c.drawString(bx_l + 150, bx_b + 12, f"Hybrid PCM+Liquid ({float(hyb[-1]['peak_temp_K']):.1f} K)")
+    c.drawString(bx_l + 148, bx_b + 12, f"Hybrid PCM + Liquid ({float(hyb[-1]['peak_temp_K']):.1f} K)")
 
     c.setStrokeColor(NAVY)
     c.setLineWidth(1.0)
@@ -648,11 +672,10 @@ def build_fig4():
     pdf_path = os.path.join(FIGURES_DIR, "fig4_parallel_scaling_and_architecture.pdf")
     c = init_canvas(pdf_path, W, H)
 
-    # --- Panel (a): Top [y = 278 .. 468] Strong-Scaling Split-Reference Bars ---
     ncells = int(sc_rows[0]["num_cells"])
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.5)
-    c.drawString(12, 484, f"(a) C++17 Multi-Core Parallel Speedup ({ncells:,} Hybrid Cells)")
+    c.drawString(12, 484, f"(a) C++20 Multi-Core Parallel Speedup ({ncells:,} Hybrid Cells)")
 
     bx_l, bx_b, bx_r, bx_t = 96, 286, 350, 464
     bx_w, bx_h = bx_r - bx_l, bx_t - bx_b
@@ -676,7 +699,7 @@ def build_fig4():
             c.setLineWidth(0.6)
             c.line(px, bx_b, px, bx_t)
             c.setFillColor(INK)
-            c.drawCentredString(px, bx_b - 17, f"{st}x")
+            c.drawCentredString(px, bx_b - 17, f"{st}\u00d7")
 
     y_pos = [438, 396, 354, 312]
     bar_h = 24.0
@@ -691,10 +714,10 @@ def build_fig4():
         c.setFont("TNR-B", 14.0)
         c.drawRightString(bx_l - 8, y_pos[idx] - 5, f"{nt} Thread{'s' if nt > 1 else ''}")
         c.setFillColor(NAVY)
-        c.drawRightString(458, y_pos[idx] - 5, f"{sp:.2f}x | {mcups:.0f}")
+        c.drawRightString(458, y_pos[idx] - 5, f"{sp:.2f}\u00d7 | {mcups:.0f}")
 
     c.setDash(4, 3)
-    c.setStrokeColor(CRIMSON)
+    c.setStrokeColor(SLATE)
     c.setLineWidth(1.4)
     c.line(x_ref, bx_b, x_ref, bx_t)
     c.setDash()
@@ -705,12 +728,10 @@ def build_fig4():
     c.setFillColor(NAVY)
     c.drawCentredString((bx_l + bx_r) * 0.5, 250, "Strong-Scaling Speedup S(P) = T(1) / T(P)")
 
-    # --- Panel (b): Bottom [y = 18 .. 214] Subdomain Halo & Solver Architecture ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.5)
     c.drawString(12, 224, "(b) Subdomain RCB Partitioning, Halo Sync & Solver Pipeline")
 
-    # Left: 4-Subdomain RCB Partition with Halo Ghost Layer
     px0, py0, pw, ph = 16, 22, 184, 190
     c.setFillColor(PANEL_BG)
     c.setStrokeColor(NAVY)
@@ -732,20 +753,18 @@ def build_fig4():
         c.setFont("TNR-B", 14.0)
         c.drawCentredString(qx + 0.5 * qw, qy + 0.5 * qh - 5, title)
 
-    # Halo exchange bidirectional arrows across partition cuts
-    c.setStrokeColor(GOLD)
+    c.setStrokeColor(COBALT)
     c.setLineWidth(2.2)
     c.line(px0 + 82, py0 + 138, px0 + 102, py0 + 138)
     c.line(px0 + 82, py0 + 52, px0 + 102, py0 + 52)
     c.line(px0 + 49, py0 + 84, px0 + 49, py0 + 106)
     c.line(px0 + 135, py0 + 84, px0 + 135, py0 + 106)
 
-    # Right: 4-Stage Coupled Solver Pipeline Boxes
     rx0, rw = 212, 244
     stages = [
         (170, ICE_FILL, NAVY, "1. Hybrid Tri+Quad Mesh & GCL"),
         (122, MINT_FILL, TEAL, "2. CSR Pre-Inverted WLSQ Gradients"),
-        (74, PANEL_BG, COBALT, "3. Rhie-Chow SIMPLE & Krylov"),
+        (74, PANEL_BG, COBALT, "3. Rhie\u2013Chow SIMPLE & Krylov"),
         (26, ROSE_FILL, CRIMSON, "4. Coupled CHT, Taylor EHD & PCM"),
     ]
     for sy, bg, bd, label in stages:
@@ -768,7 +787,7 @@ def build_fig4():
 
 
 # =============================================================================
-# Figure 5: v6.0.0 ILU(0)-GMRES(25) 11.74x Convergence & Unsteady PISO Decay
+# Figure 5: ILU(0)-GMRES(25) 11.74x Convergence & Unsteady PISO Decay
 # =============================================================================
 def build_fig5():
     gm_rows = read_csv("v6_gmres_history.csv")
@@ -778,12 +797,11 @@ def build_fig5():
     pdf_path = os.path.join(FIGURES_DIR, "fig5_v6_gmres_piso_cht_3d_benchmarks.pdf")
     c = init_canvas(pdf_path, W, H)
 
-    # --- Panel (a): Top [y = 282 .. 496] ILU(0)-GMRES(25) vs Jacobi-GMRES(25) ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.2)
-    c.drawString(12, 484, "(a) High-Peclet Skewed FVM: ILU(0)-GMRES vs. Jacobi-GMRES")
+    c.drawString(12, 484, "(a) High-P\u00e9clet Skewed FVM: ILU(0)-GMRES vs. Jacobi-GMRES")
 
-    px0, py0, pw, ph = 66, 294, 384, 174
+    px0, py0, pw, ph = 72, 294, 378, 174
     c.setFillColor(PANEL_BG)
     c.setStrokeColor(NAVY)
     c.setLineWidth(1.0)
@@ -808,10 +826,9 @@ def build_fig5():
         c.drawCentredString(xx, py0 - 16, str(xv))
     for exp_v in [0, -3, -6, -9]:
         _, yy = map_a(0, 10.0 ** exp_v)
+        c.setStrokeColor(GRID)
         c.line(px0, yy, px0 + pw, yy)
-        c.setFillColor(INK)
-        c.setFont("TNR", 14.0)
-        c.drawRightString(px0 - 6, yy - 5, f"10^{exp_v}")
+        draw_exp10_right(c, px0 - 6, yy - 5, exp_v, "TNR", 14.0, INK)
 
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.0)
@@ -819,10 +836,9 @@ def build_fig5():
     c.saveState()
     c.translate(16, py0 + 0.5 * ph)
     c.rotate(90)
-    c.drawCentredString(0, 0, "Relative Residual ||r_k|| / ||b||")
+    draw_tokens_centred(c, 0, 0, [("Relative Residual ||r", 0), ("k", -2.2), ("|| / ||b||", 0)], "TNR-B", 14.0, NAVY)
     c.restoreState()
 
-    # Jacobi-GMRES curve (Crimson)
     p_jac = c.beginPath()
     for idx, r in enumerate(gm_rows):
         xx, yy = map_a(float(r["iter"]), float(r["jacobi_gmres_res"]))
@@ -834,7 +850,6 @@ def build_fig5():
     c.setLineWidth(2.0)
     c.drawPath(p_jac, stroke=1, fill=0)
 
-    # ILU(0)-GMRES curve (Teal — stops once converged <= 1e-10)
     p_ilu = c.beginPath()
     for idx, r in enumerate(gm_rows):
         rv = float(r["ilu0_gmres_res"])
@@ -851,16 +866,15 @@ def build_fig5():
 
     c.setFillColor(CRIMSON)
     c.setFont("TNR-B", 14.0)
-    c.drawString(px0 + 132, py0 + 122, "Jacobi-GMRES (317 iters)")
+    c.drawString(px0 + 130, py0 + 122, "Jacobi-GMRES (317 iterations)")
     c.setFillColor(TEAL)
-    c.drawString(px0 + 34, py0 + 20, "ILU(0)-GMRES (27 iters, 11.74x)")
+    c.drawString(px0 + 34, py0 + 20, "ILU(0)-GMRES (27 iterations, 11.74\u00d7)")
 
-    # --- Panel (b): Bottom [y = 44 .. 220] Unsteady 2-Stage PISO Taylor-Green ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.2)
-    c.drawString(12, 232, "(b) 2-Stage Unsteady PISO: Confined Taylor-Green Vortex Decay")
+    c.drawString(12, 232, "(b) Two-Stage Unsteady PISO: Confined Taylor\u2013Green Vortex Decay")
 
-    bx0, by0, bw, bh = 66, 46, 384, 172
+    bx0, by0, bw, bh = 72, 46, 378, 172
     c.setFillColor(PANEL_BG)
     c.setStrokeColor(NAVY)
     c.setLineWidth(1.0)
@@ -898,7 +912,6 @@ def build_fig5():
     c.drawCentredString(0, 0, "Kinetic Energy E(t)")
     c.restoreState()
 
-    # Exact exponential curve E_0 exp(-4 pi^2 nu t)
     p_ex = c.beginPath()
     for idx, r in enumerate(pi_rows):
         xx, yy = map_b(float(r["time_s"]), float(r["ke_exact"]))
@@ -910,7 +923,6 @@ def build_fig5():
     c.setLineWidth(2.2)
     c.drawPath(p_ex, stroke=1, fill=0)
 
-    # PISO markers every 4 steps
     c.setStrokeColor(CRIMSON)
     c.setFillColor(WHITE)
     c.setLineWidth(1.6)
@@ -921,16 +933,16 @@ def build_fig5():
 
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.0)
-    c.drawString(bx0 + 96, by0 + 132, "Exact Analytical: 0.25 exp(-4 pi^2 nu t)")
+    c.drawString(bx0 + 98, by0 + 132, "Analytical Decay: 0.25 exp(\u22124\u03c0\u00b2\u03bdt)")
     c.setFillColor(CRIMSON)
-    c.drawString(bx0 + 38, by0 + 20, "2-Stage PISO Markers (0.068% error, div=1.75e-15)")
+    c.drawString(bx0 + 26, by0 + 20, "Two-Stage PISO (\u25cb): 0.068% error, Zero Outer Loops")
 
     c.save()
     return pdf_path
 
 
 # =============================================================================
-# Figure 6: v7.0.0 CLSVOF Young-Laplace Jump & Discrete-Adjoint Topology Opt
+# Figure 6: CLSVOF Young-Laplace Jump & Discrete-Adjoint Fin Optimization
 # =============================================================================
 def build_fig6():
     cls_rows = read_csv("v7_clsvof_radii.csv")
@@ -940,10 +952,9 @@ def build_fig6():
     pdf_path = os.path.join(FIGURES_DIR, "fig6_v7_clsvof_auv_ibm_adjoint_topopt.pdf")
     c = init_canvas(pdf_path, W, H)
 
-    # --- Panel (a): Top [y = 282 .. 496] CLSVOF Young-Laplace Capillary Jump ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.2)
-    c.drawString(12, 484, "(a) Balanced-Force CLSVOF: Young-Laplace Capillary Jump")
+    c.drawString(12, 484, "(a) Balanced-Force CLSVOF: Young\u2013Laplace Capillary Jump")
 
     px0, py0, pw, ph = 66, 294, 384, 174
     c.setFillColor(PANEL_BG)
@@ -980,10 +991,9 @@ def build_fig6():
     c.saveState()
     c.translate(16, py0 + 0.5 * ph)
     c.rotate(90)
-    c.drawCentredString(0, 0, "Capillary Jump Delta p (Pa)")
+    c.drawCentredString(0, 0, "Capillary Jump \u0394p (Pa)")
     c.restoreState()
 
-    # Exact analytical curve sigma / R (sigma = 0.50 N/m)
     p_ex = c.beginPath()
     for k in range(81):
         rr = 0.15 + (0.36 - 0.15) * (k / 80.0)
@@ -1005,11 +1015,10 @@ def build_fig6():
 
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.0)
-    c.drawString(px0 + 96, py0 + 138, "Analytical Young-Laplace: sigma / R")
+    c.drawString(px0 + 88, py0 + 138, "Analytical Young\u2013Laplace: \u0394p = \u03c3 / R")
     c.setFillColor(TEAL)
-    c.drawString(px0 + 96, py0 + 112, "CLSVOF Markers (2.0% err, drift 2.8e-16)")
+    c.drawString(px0 + 88, py0 + 112, "CLSVOF (\u25cb): 2.00% error, Mass Conserved")
 
-    # --- Panel (b): Bottom [y = 46 .. 218] Discrete-Adjoint Thermal TopOpt ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.2)
     c.drawString(12, 232, "(b) Closed-Loop Discrete-Adjoint Fin Topology Optimization")
@@ -1049,7 +1058,7 @@ def build_fig6():
     c.saveState()
     c.translate(16, by0 + 0.5 * bh)
     c.rotate(90)
-    c.drawCentredString(0, 0, "Normalized Compliance J / J_0")
+    draw_tokens_centred(c, 0, 0, [("Normalized Compliance J / J", 0), ("0", -2.2)], "TNR-B", 14.0, NAVY)
     c.restoreState()
 
     p_top = c.beginPath()
@@ -1073,16 +1082,16 @@ def build_fig6():
 
     c.setFillColor(CRIMSON)
     c.setFont("TNR-B", 14.0)
-    c.drawString(bx0 + 82, by0 + 120, "-79.2% Thermal Compliance Drop (40% Copper)")
+    c.drawRightString(bx0 + bw - 12, by0 + 120, "\u221279.2% Thermal Compliance Drop (40% Copper)")
     c.setFillColor(TEAL)
-    c.drawString(bx0 + 66, by0 + 48, "Paired with -67.5% Micro-AUV IBM Hull Drag")
+    c.drawString(bx0 + 66, by0 + 48, "Paired with \u221267.5% Micro-AUV IBM Hull Drag")
 
     c.save()
     return pdf_path
 
 
 # =============================================================================
-# Figure 7: v8.0.0 MHD Hartmann Lorentz Profiles & 3rd-Order Modal RKDG-P2
+# Figure 7: MHD Hartmann Lorentz Profiles & 3rd-Order Modal RKDG-P2
 # =============================================================================
 def build_fig7():
     mhd_rows = read_csv("v8_mhd_hartmann_profiles.csv")
@@ -1092,7 +1101,6 @@ def build_fig7():
     pdf_path = os.path.join(FIGURES_DIR, "fig7_v8_mhd_hartmann_and_dg_p2_amr.pdf")
     c = init_canvas(pdf_path, W, H)
 
-    # --- Panel (a): Top [y = 282 .. 496] MHD Hartmann Channel Profiles ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.2)
     c.drawString(12, 484, "(a) MHD Liquid-Metal Lorentz Channel: Ha = 0, 4, 8 Profiles")
@@ -1129,7 +1137,7 @@ def build_fig7():
     c.saveState()
     c.translate(16, py0 + 0.5 * ph)
     c.rotate(90)
-    c.drawCentredString(0, 0, "Normalized Velocity u(y) / u_max")
+    draw_tokens_centred(c, 0, 0, [("Normalized Velocity u(y) / u", 0), ("max", -2.2)], "TNR-B", 14.0, NAVY)
     c.restoreState()
 
     series = [
@@ -1164,12 +1172,11 @@ def build_fig7():
     c.setFillColor(COBALT)
     c.drawCentredString(px0 + 0.5 * pw, py0 + 28, "Ha = 0 (Parabolic Poiseuille)")
 
-    # --- Panel (b): Bottom [y = 46 .. 218] 3rd-Order Modal RKDG-P2 vs FVM1 ---
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.2)
-    c.drawString(12, 232, "(b) 3rd-Order Modal Legendre RKDG-P2 vs. 1st-Order FVM")
+    c.drawString(12, 232, "(b) Third-Order Modal Legendre RKDG-P2 vs. First-Order FVM")
 
-    bx0, by0, bw, bh = 66, 46, 384, 172
+    bx0, by0, bw, bh = 74, 46, 376, 172
     c.setFillColor(PANEL_BG)
     c.setStrokeColor(NAVY)
     c.setLineWidth(1.0)
@@ -1195,10 +1202,9 @@ def build_fig7():
         c.drawCentredString(xx, by0 - 16, str(nv))
     for exp_v in [-1, -2, -3, -4, -5]:
         _, yy = map_b(8, 10.0 ** exp_v)
+        c.setStrokeColor(GRID)
         c.line(bx0, yy, bx0 + bw, yy)
-        c.setFillColor(INK)
-        c.setFont("TNR", 14.0)
-        c.drawRightString(bx0 - 6, yy - 5, f"10^{exp_v}")
+        draw_exp10_right(c, bx0 - 6, yy - 5, exp_v, "TNR", 14.0, INK)
 
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.0)
@@ -1206,7 +1212,7 @@ def build_fig7():
     c.saveState()
     c.translate(16, by0 + 0.5 * bh)
     c.rotate(90)
-    c.drawCentredString(0, 0, "Periodic L2 Error")
+    draw_tokens_centred(c, 0, 0, [("Periodic L", 0), ("2", -2.2), (" Error", 0)], "TNR-B", 14.0, NAVY)
     c.restoreState()
 
     for col_name, col_c in [("fvm1_l2_err", CRIMSON), ("dg_p2_l2_err", TEAL)]:
@@ -1227,9 +1233,9 @@ def build_fig7():
 
     c.setFont("TNR-B", 14.0)
     c.setFillColor(CRIMSON)
-    c.drawString(bx0 + 110, by0 + 132, "1st-Order Upwind FVM (O(h^1))")
+    c.drawString(bx0 + 104, by0 + 132, "First-Order Upwind FVM, O(h)")
     c.setFillColor(TEAL)
-    c.drawString(bx0 + 72, by0 + 78, "Modal RKDG-P2 (p = 3.01, 9337x gain)")
+    c.drawString(bx0 + 58, by0 + 78, "Modal RKDG-P2 (p = 3.01, 9,337\u00d7 lower error)")
 
     c.save()
     return pdf_path
@@ -1251,39 +1257,7 @@ def draw_arrow_2d(c, x1, y1, x2, y2, color, lw=1.6, head=5.5):
     c.restoreState()
 
 
-def build_fig8():
-    """
-    Figure 8: (a) Isometric 3D Conforming Wedge+Hexahedron CAD Topology & Conforming
-    Red-Green Kelly AMR Closure (GCL = 0); (b) 5-Stage End-to-End AnuPravaha-X Exascale
-    C++20 Multiphysics, Preconditioned Krylov, Hardware SIMD & Differentiable SciML Pipeline.
-    Strictly >= 14.0 pt Times New Roman, 468.0 pt x 504.0 pt, Royal Academic Palette, 0 #000000.
-    """
-    W, H = 468.0, 504.0
-    pdf_path = os.path.join(FIGURES_DIR, "fig8_exascale_architecture_3d_cad_amr_pipeline.pdf")
-    c = init_canvas(pdf_path, W, H)
-
-    # =========================================================================
-    # Panel (a): Top [y = 266 .. 496] 3D Wedge+Hex CAD & Conforming Kelly AMR
-    # =========================================================================
-    c.setFillColor(NAVY)
-    c.setFont("TNR-B", 14.2)
-    c.drawString(10, 484, "(a) 3D Wedge+Hex CAD Polyhedra & Conforming Red-Green Kelly AMR")
-
-    # Left sub-card: Isometric 3D Conforming Wedge + Hexahedron Column Extrusion
-    lx0, ly0, lw, lh = 12, 268, 216, 208
-    c.setFillColor(PANEL_BG)
-    c.setStrokeColor(NAVY)
-    c.setLineWidth(1.0)
-    c.roundRect(lx0, ly0, lw, lh, 6, stroke=1, fill=1)
-
-    c.setFillColor(NAVY)
-    c.setFont("TNR-B", 14.0)
-    c.drawCentredString(lx0 + 0.5 * lw, ly0 + lh - 19, "3D Hybrid Wedge + Hex CAD")
-
-    # Isometric projection helper: (u, v, w) in [0..2] x [0..2] x [0..2]
-    ox, oy = lx0 + 108, ly0 + 46
-    sx, sy, sz = 38.0, 16.0, 28.0
-
+def draw_iso_wedge_hex_block(c, ox, oy, sx=38.0, sy=16.0, sz=28.0):
     def iso(u, v, w):
         return (ox + (u - v) * sx, oy + (u + v) * sy + w * sz)
 
@@ -1298,7 +1272,6 @@ def build_fig8():
         c.setLineWidth(lw_p)
         c.drawPath(p, stroke=1, fill=1)
 
-    # Draw 2x2x2 isometric hybrid block back-to-front: painter's order (i+j ascending -> descending: back is i=1,j=1? Wait: u+v increases upward in screen y, so back is u+v=2 -> draw j=1..0, i=1..0, k=0..1!)
     for k in [0, 1]:
         for s_uv in [2, 1, 0]:
             for i in [0, 1]:
@@ -1314,26 +1287,44 @@ def build_fig8():
                 t11 = iso(i + 1, j + 1, k + 1)
                 t01 = iso(i, j + 1, k + 1)
                 if (i + j) % 2 == 0:
-                    # Solid Hexahedron cell: visible front-left (v-normal: b00-b10-t10-t00), front-right? Wait: at u-v:
-                    # front-left visible face is i=0 (b00, b01, t01, t00), front-right visible face is j=0 (b00, b10, t10, t00)!
                     poly([b00, b01, t01, t00], HexColor("#BCE4DC"), TEAL, 0.95)
                     poly([b00, b10, t10, t00], HexColor("#D5EFEA"), TEAL, 0.95)
                     poly([t00, t10, t11, t01], MINT_FILL, TEAL, 1.05)
                 else:
-                    # Two 6-node triangular prisms (VTK_WEDGE) sharing vertical diagonal plane (0,0)-(1,1)
                     poly([b00, b01, t01, t00], HexColor("#C3DAF8"), COBALT, 0.95)
                     poly([b00, b10, t10, t00], HexColor("#D7E6FA"), COBALT, 0.95)
                     poly([t00, t10, t11], ICE_FILL, COBALT, 1.05)
                     poly([t00, t11, t01], HexColor("#DCE9FB"), COBALT, 1.05)
+
+
+def build_fig8():
+    W, H = 468.0, 504.0
+    pdf_path = os.path.join(FIGURES_DIR, "fig8_exascale_architecture_3d_cad_amr_pipeline.pdf")
+    c = init_canvas(pdf_path, W, H)
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.2)
+    c.drawString(10, 484, "(a) 3D Wedge+Hex CAD Polyhedra & Conforming Red-Green Kelly AMR")
+
+    lx0, ly0, lw, lh = 12, 268, 216, 208
+    c.setFillColor(PANEL_BG)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(1.0)
+    c.roundRect(lx0, ly0, lw, lh, 6, stroke=1, fill=1)
+
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 14.0)
+    c.drawCentredString(lx0 + 0.5 * lw, ly0 + lh - 19, "3D Hybrid Wedge + Hex CAD")
+
+    draw_iso_wedge_hex_block(c, lx0 + 108, ly0 + 46, sx=38.0, sy=16.0, sz=28.0)
 
     c.setFillColor(INK)
     c.setFont("TNR", 14.0)
     c.drawCentredString(lx0 + 0.5 * lw, ly0 + 23, "Hex (teal) + Wedge (blue)")
     c.setFillColor(TEAL)
     c.setFont("TNR-B", 14.0)
-    c.drawCentredString(lx0 + 0.5 * lw, ly0 + 6, "GCL = 7.49e-18 | p = 1.94")
+    c.drawCentredString(lx0 + 0.5 * lw, ly0 + 6, "GCL < 10\u207b\u00b9\u2077" if False else "3D MMS Order p = 1.94")
 
-    # Right sub-card: Conforming Red-Green Kelly AMR (0 hanging nodes, GCL = 0)
     rx0, ry0, rw, rh = 240, 268, 216, 208
     c.setFillColor(PANEL_BG)
     c.setStrokeColor(NAVY)
@@ -1344,42 +1335,46 @@ def build_fig8():
     c.setFont("TNR-B", 14.0)
     c.drawCentredString(rx0 + 0.5 * rw, ry0 + rh - 19, "Kelly Red-Green AMR")
 
+    def poly(pts, fill_col, stroke_col, lw_p=1.0):
+        p = c.beginPath()
+        p.moveTo(*pts[0])
+        for pt in pts[1:]:
+            p.lineTo(*pt)
+        p.close()
+        c.setFillColor(fill_col)
+        c.setStrokeColor(stroke_col)
+        c.setLineWidth(lw_p)
+        c.drawPath(p, stroke=1, fill=1)
+
     gx0, gy0, gs = rx0 + 45, ry0 + 44, 42.0
-    # 3x3 base grid: center cell (1,1) undergoes 1->4 RED split; 4 orthogonal neighbors undergo 1->2/3 GREEN closure; 4 corners stay coarse quads
     for cj in range(3):
         for ci in range(3):
             xA, yA = gx0 + ci * gs, gy0 + cj * gs
             xB, yB = xA + gs, yA + gs
             xm, ym = 0.5 * (xA + xB), 0.5 * (yA + yB)
             if ci == 1 and cj == 1:
-                # 1->4 RED isotropic refinement
                 for sx0, sy0 in [(xA, yA), (xm, yA), (xA, ym), (xm, ym)]:
                     poly(
                         [(sx0, sy0), (sx0 + 0.5 * gs, sy0), (sx0 + 0.5 * gs, sy0 + 0.5 * gs), (sx0, sy0 + 0.5 * gs)],
                         ROSE_FILL, CRIMSON, 1.1,
                     )
             elif ci == 1 and cj == 2:
-                # Top neighbor green fan from bottom midpoint (xm, yA)
                 poly([(xA, yA), (xm, yA), (xA, yB)], MINT_FILL, TEAL, 0.95)
                 poly([(xm, yA), (xB, yB), (xA, yB)], HexColor("#D7F0EC"), TEAL, 0.95)
                 poly([(xm, yA), (xB, yA), (xB, yB)], MINT_FILL, TEAL, 0.95)
             elif ci == 1 and cj == 0:
-                # Bottom neighbor green fan from top midpoint (xm, yB)
                 poly([(xA, yB), (xA, yA), (xm, yB)], MINT_FILL, TEAL, 0.95)
                 poly([(xA, yA), (xB, yA), (xm, yB)], HexColor("#D7F0EC"), TEAL, 0.95)
                 poly([(xB, yA), (xB, yB), (xm, yB)], MINT_FILL, TEAL, 0.95)
             elif ci == 0 and cj == 1:
-                # Left neighbor green fan from right midpoint (xB, ym)
                 poly([(xA, yA), (xB, yA), (xB, ym)], MINT_FILL, TEAL, 0.95)
                 poly([(xA, yA), (xB, ym), (xA, yB)], HexColor("#D7F0EC"), TEAL, 0.95)
                 poly([(xA, yB), (xB, ym), (xB, yB)], MINT_FILL, TEAL, 0.95)
             elif ci == 2 and cj == 1:
-                # Right neighbor green fan from left midpoint (xA, ym)
                 poly([(xA, yA), (xB, yA), (xA, ym)], MINT_FILL, TEAL, 0.95)
                 poly([(xB, yA), (xB, yB), (xA, ym)], HexColor("#D7F0EC"), TEAL, 0.95)
                 poly([(xA, ym), (xB, yB), (xA, yB)], MINT_FILL, TEAL, 0.95)
             else:
-                # Unrefined coarse outer quad
                 poly([(xA, yA), (xB, yA), (xB, yB), (xA, yB)], ICE_FILL, COBALT, 0.95)
 
     c.setFillColor(INK)
@@ -1387,20 +1382,16 @@ def build_fig8():
     c.drawCentredString(rx0 + 0.5 * rw, ry0 + 24, "Red 1:4 + Green 1:3 Closure")
     c.setFillColor(CRIMSON)
     c.setFont("TNR-B", 14.0)
-    c.drawCentredString(rx0 + 0.5 * rw, ry0 + 7, "2.32x Err Cut | GCL = 0.0")
+    c.drawCentredString(rx0 + 0.5 * rw, ry0 + 7, "2.32\u00d7 Lower Error | GCL = 0")
 
-    # =========================================================================
-    # Panel (b): Bottom [y = 10 .. 252] 5-Stage Exascale Pipeline Schematic
-    # =========================================================================
     c.setFillColor(NAVY)
     c.setFont("TNR-B", 14.2)
-    c.drawString(10, 244, "(b) Five-Stage C++20 Exascale Multiphysics & SciML Architecture")
+    c.drawString(10, 244, "(b) Five-Stage C++20 Unstructured Multiphysics & Adjoint Pipeline")
 
-    # Top row of 3 stages + Bottom row of 2 wide stages connected by crisp vector arrows
     top_cards = [
-        (12, 134, 140, 100, NAVY, ICE_FILL, "1. CAD & RCM", "2D/3D Gmsh .msh", "Kelly AMR (GCL=0)", "25.9x RCM Order"),
-        (164, 134, 140, 100, COBALT, ICE_FILL, "2. FVM & DG-P2", "CSR WLSQ (8.7e-15)", "Jasak S_f = E_f + T_f", "RKDG-P2 (p = 3.01)"),
-        (316, 134, 140, 100, TEAL, MINT_FILL, "3. Krylov & SIMD", "ILU-GMRES (11.7x)", "Cheb4-AMG (9.4x)", "1,228 MCUPS SIMD"),
+        (12, 134, 140, 100, NAVY, ICE_FILL, "1. CAD & RCM", "2D/3D Gmsh Meshes", "Kelly AMR (GCL = 0)", "25.9\u00d7 RCM Order"),
+        (164, 134, 140, 100, COBALT, ICE_FILL, "2. FVM & DG-P2", "Pre-Inverted WLSQ", "Over-Relaxed Flux", "RKDG-P2 (p = 3.01)"),
+        (316, 134, 140, 100, TEAL, MINT_FILL, "3. Krylov & SIMD", "ILU-GMRES (11.7\u00d7)", "Cheb-AMG (9.39\u00d7)", "1,228 MCUPS SIMD"),
     ]
     for cx, cy, cw, ch, hdr_c, bg_c, t0, l1, l2, l3 in top_cards:
         c.setFillColor(bg_c)
@@ -1426,7 +1417,7 @@ def build_fig8():
 
     bot_cards = [
         (12, 14, 216, 102, CRIMSON, ROSE_FILL, "4. Coupled Multiphysics", "SIMPLE & PISO (0.068% err)", "CLSVOF | EHD | Battery PCM", "MHD (0.35%) | P1 Rad | AUV-IBM"),
-        (244, 14, 212, 102, GOLD, HexColor("#FDF6E9"), "5. Adjoint, C-ABI & SciML", "Discrete Adjoint (3.5e-13 AD)", "SIMP Fin TopOpt (-79.2% J)", "C++20 FNO-2D (77x) | 100 Repos"),
+        (244, 14, 212, 102, SLATE, SLATE_FILL, "5. Adjoint, C-ABI & FNO", "Discrete Adjoint Sensitivity", "Fin Optimization (\u221279.2%)", "C++20 FNO-2D (77\u00d7) | 100 Solvers"),
     ]
     for cx, cy, cw, ch, hdr_c, bg_c, t0, l1, l2, l3 in bot_cards:
         c.setFillColor(bg_c)
@@ -1443,11 +1434,10 @@ def build_fig8():
         c.setFont("TNR", 14.0)
         c.drawCentredString(cx + 0.5 * cw, cy + 56, l1)
         c.drawCentredString(cx + 0.5 * cw, cy + 34, l2)
-        c.setFillColor(NAVY if hdr_c == GOLD else hdr_c)
+        c.setFillColor(NAVY if hdr_c == SLATE else hdr_c)
         c.setFont("TNR-B", 14.0)
         c.drawCentredString(cx + 0.5 * cw, cy + 11, l3)
 
-    # Orthogonal right-angle routed bus from Stage 3 down to Stage 4 -> Stage 5
     c.saveState()
     c.setStrokeColor(TEAL)
     c.setLineWidth(1.8)
@@ -1461,14 +1451,200 @@ def build_fig8():
     return pdf_path
 
 
+# =============================================================================
+# System Overview Diagram / Graphical Abstract (1080 x 500 pt, >= 16.5-32 pt TNR)
+# =============================================================================
+def build_graphical_abstract():
+    bat_rows = read_csv("battery_pcm_history.csv")
+    dry = [r for r in bat_rows if r["mode"] == "DrySensibleAir"]
+    hyb = [r for r in bat_rows if r["mode"] == "HybridPCMLiquid"]
+
+    W, H = 1080.0, 500.0
+    pdf_path = os.path.join(FIGURES_DIR, "Graphical_Abstract.pdf")
+    c = init_canvas(pdf_path, W, H, bg=PANEL_BG)
+
+    # Clean Editorial Header (plain author names & affiliations only)
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 24.0)
+    c.drawString(36, H - 44, "Two- and Three-Dimensional C++20 Hybrid-Unstructured Multiphysics Solver")
+    c.setFillColor(SLATE)
+    c.setFont("TNR", 17.5)
+    c.drawString(
+        36,
+        H - 72,
+        "Arpan Nishu (Biosciences & Bioengineering, IIT Guwahati)  \u00b7  Nanda Kishore (Chemical Engineering, IIT Guwahati)",
+    )
+    c.setStrokeColor(HAIR)
+    c.setLineWidth(1.2)
+    c.line(36, H - 88, W - 36, H - 88)
+
+    cw, ch = 320.0, 368.0
+    cy = 24.0
+    xs = [36.0, 380.0, 724.0]
+
+    for idx, x in enumerate(xs):
+        c.setFillColor(WHITE)
+        c.setStrokeColor(HAIR)
+        c.setLineWidth(1.3)
+        c.roundRect(x, cy, cw, ch, 12, stroke=1, fill=1)
+        if idx < 2:
+            mx = x + cw + 6
+            my = cy + ch * 0.52
+            c.setStrokeColor(COBALT)
+            c.setLineWidth(2.4)
+            c.line(mx, my, mx + 12, my)
+            pa = c.beginPath()
+            pa.moveTo(mx + 10, my + 5)
+            pa.lineTo(mx + 18, my)
+            pa.lineTo(mx + 10, my - 5)
+            c.drawPath(pa, stroke=1, fill=0)
+
+    # --- CARD 1: Hybrid Mesh & Krylov Core ---
+    x1 = xs[0]
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 21.0)
+    c.drawString(x1 + 22, cy + ch - 42, "1. Hybrid Mesh & Krylov")
+    c.setStrokeColor(HAIR)
+    c.line(x1 + 22, cy + ch - 58, x1 + cw - 22, cy + ch - 58)
+
+    c.setFillColor(TEAL)
+    c.setFont("TNR-B", 33.0)
+    c.drawString(x1 + 22, cy + ch - 110, "1,228 MCUPS")
+    c.setFillColor(SLATE)
+    c.setFont("TNR", 17.0)
+    c.drawString(x1 + 22, cy + ch - 134, "ARM64 NEON & Metal  \u00b7  25.9\u00d7 RCM")
+
+    bars_1 = [
+        ("ILU(0)-GMRES", 11.74, TEAL),
+        ("Chebyshev-AMG", 9.39, COBALT),
+        ("Galerkin AMG", 7.63, NAVY),
+    ]
+    by = cy + 168
+    for lbl, val, col in bars_1:
+        c.setFillColor(INK)
+        c.setFont("TNR", 17.0)
+        c.drawString(x1 + 22, by, lbl)
+        bw = (val / 12.8) * 102.0
+        c.setFillColor(col)
+        c.roundRect(x1 + 150, by - 3, bw, 16, 4, stroke=0, fill=1)
+        c.setFont("TNR-B", 16.5)
+        c.drawRightString(x1 + cw - 18, by, f"{val:.1f}\u00d7")
+        by -= 36
+
+    c.setStrokeColor(HAIR)
+    c.line(x1 + 22, cy + 62, x1 + cw - 22, cy + 62)
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 17.5)
+    c.drawString(x1 + 22, cy + 35, "RKDG-P2: p = 3.01 (9,337\u00d7)")
+    c.setFillColor(SLATE)
+    c.setFont("TNR", 16.5)
+    c.drawString(x1 + 22, cy + 12, "2D MMS p = 1.97  \u00b7  3D p = 1.94")
+
+    # --- CARD 2: Coupled Multiphysics Solvers ---
+    x2 = xs[1]
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 21.0)
+    c.drawString(x2 + 22, cy + ch - 42, "2. Coupled Multiphysics")
+    c.setStrokeColor(HAIR)
+    c.line(x2 + 22, cy + ch - 58, x2 + cw - 22, cy + ch - 58)
+
+    gx0, gy0, gw, gh = x2 + 22, cy + 152, cw - 44, 134.0
+    c.setFillColor(PANEL_BG)
+    c.roundRect(gx0, gy0, gw, gh, 8, stroke=0, fill=1)
+
+    t_max_s = max(float(r["time_s"]) for r in dry)
+    tmin_k, tmax_k = 297.5, 315.5
+
+    def map_ga(ts, tk):
+        px = gx0 + 12 + (ts / t_max_s) * (gw - 24)
+        py = gy0 + 18 + ((tk - tmin_k) / (tmax_k - tmin_k)) * (gh - 34)
+        return px, py
+
+    _, y_liq = map_ga(0.0, 302.15)
+    c.saveState()
+    c.setStrokeColor(SLATE)
+    c.setLineWidth(1.5)
+    c.setDash(5, 4)
+    c.line(gx0 + 10, y_liq, gx0 + gw - 10, y_liq)
+    c.restoreState()
+
+    p_dry = c.beginPath()
+    p_hyb = c.beginPath()
+    for k, (rd, rh_r) in enumerate(zip(dry, hyb)):
+        xd, yd = map_ga(float(rd["time_s"]), float(rd["peak_temp_K"]))
+        xh, yh = map_ga(float(rh_r["time_s"]), float(rh_r["peak_temp_K"]))
+        if k == 0:
+            p_dry.moveTo(xd, yd)
+            p_hyb.moveTo(xh, yh)
+        else:
+            p_dry.lineTo(xd, yd)
+            p_hyb.lineTo(xh, yh)
+    c.saveState()
+    c.setStrokeColor(CRIMSON)
+    c.setLineWidth(2.3)
+    c.setDash(5, 3)
+    c.drawPath(p_dry, stroke=1, fill=0)
+    c.restoreState()
+    c.setStrokeColor(TEAL)
+    c.setLineWidth(3.0)
+    c.drawPath(p_hyb, stroke=1, fill=0)
+
+    c.setFillColor(CRIMSON)
+    c.setFont("TNR-B", 16.0)
+    c.drawString(gx0 + 14, gy0 + gh - 24, "21700 3C Dry Air: 313.1 K")
+    c.setFillColor(TEAL)
+    c.drawString(gx0 + 14, gy0 + 8, "Hybrid PCM + Liquid: 303.9 K")
+
+    c.setFillColor(INK)
+    c.setFont("TNR-B", 17.0)
+    c.drawString(x2 + 22, cy + 112, "Ghia RMSE: 0.0062  \u00b7  PISO: 0.068%")
+    c.drawString(x2 + 22, cy + 80, "CLSVOF \u0394p: 2.00%  \u00b7  MHD: 0.35%")
+    c.drawString(x2 + 22, cy + 48, "De\u2013Dalal Nu: 8.77  \u00b7  P1 Rad: 3.27\u00d7")
+    c.setFillColor(SLATE)
+    c.setFont("TNR", 16.5)
+    c.drawString(x2 + 22, cy + 12, "Taylor EHD core field within 3.10%")
+
+    # --- CARD 3: 3D CAD, Adjoint & 100 Solvers ---
+    x3 = xs[2]
+    c.setFillColor(NAVY)
+    c.setFont("TNR-B", 21.0)
+    c.drawString(x3 + 22, cy + ch - 42, "3. 3D CAD & Adjoint")
+    c.setStrokeColor(HAIR)
+    c.line(x3 + 22, cy + ch - 58, x3 + cw - 22, cy + ch - 58)
+
+    c.setFillColor(PANEL_BG)
+    c.roundRect(x3 + 22, cy + 148, cw - 44, 138, 8, stroke=0, fill=1)
+    draw_iso_wedge_hex_block(c, x3 + 160, cy + 166, sx=40.0, sy=16.5, sz=26.5)
+
+    c.setFillColor(TEAL)
+    c.setFont("TNR-B", 27.5)
+    c.drawString(x3 + 22, cy + 104, "\u221279.2% Fin Compliance")
+    c.setFillColor(INK)
+    c.setFont("TNR-B", 17.0)
+    c.drawString(x3 + 22, cy + 72, "\u221267.5% AUV Drag  \u00b7  77\u00d7 FNO-2D")
+    c.setFillColor(SLATE)
+    c.setFont("TNR", 16.5)
+    c.drawString(x3 + 22, cy + 38, "Kelly Red-Green AMR (2.32\u00d7, GCL = 0)")
+    c.drawString(x3 + 22, cy + 12, "100 verified open-source CFD solvers")
+
+    c.save()
+    shutil.copy2(pdf_path, os.path.join(ROOT, "Graphical_Abstract.pdf"))
+    return pdf_path
+
+
 def render_png_qa(pdf_paths):
     for p in pdf_paths:
+        with open(p, "rb") as fb:
+            raw = fb.read()
+        assert b"0 0 0 rg" not in raw and b"0 0 0 RG" not in raw, f"Pure black stream in {p}"
         doc = fitz.open(p)
-        pix = doc[0].get_pixmap(dpi=240)
+        pix = doc[0].get_pixmap(dpi=240, alpha=False)
         png_path = p.replace(".pdf", ".png")
         pix.save(png_path)
         doc.close()
-        print(f"Generated {os.path.basename(p)} + 240-DPI Retina QA {os.path.basename(png_path)}")
+        if os.path.basename(p) == "Graphical_Abstract.pdf":
+            shutil.copy2(png_path, os.path.join(ROOT, "Graphical_Abstract.png"))
+        print(f"Generated {os.path.basename(p)} + 240-DPI PNG {os.path.basename(png_path)}")
 
 
 def main():
@@ -1481,6 +1657,7 @@ def main():
         build_fig6(),
         build_fig7(),
         build_fig8(),
+        build_graphical_abstract(),
     ]
     render_png_qa(pdfs)
 

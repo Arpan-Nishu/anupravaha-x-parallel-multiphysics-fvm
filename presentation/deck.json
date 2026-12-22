@@ -1,23 +1,23 @@
 {
   "meta": {
-    "filename": "AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal",
+    "filename": "AnuPravaha_X_Presentation",
     "title": "AnuPravaha-X: C++20 Parallel and Differentiable Hybrid-Unstructured Multiphysics Solver",
-    "short_title": "AnuPravaha-X Parallel Multiphysics Solver Showcase",
-    "subtitle": "A zero-dependency C++20 cell-centered Finite Volume Method (FVM) framework across two-dimensional and three-dimensional hybrid unstructured grids with Algebraic Multigrid (AMG), Discrete Adjoint, and 100 verified open-source repositories.",
+    "short_title": "AnuPravaha-X Parallel Multiphysics Solver",
+    "subtitle": "A dependency-free C++20 cell-centered Finite Volume Method framework across two-dimensional and three-dimensional hybrid unstructured grids with Algebraic Multigrid, Discrete Adjoint optimization, and 100 open-source solver packages.",
     "presenter": "Arpan Nishu",
-    "presenter_role": "PhD Scholar, Department of Biosciences and Bioengineering",
-    "supervisor": "Prof. Nanda Kishore",
-    "supervisor_role": "Department of Chemical Engineering",
+    "presenter_role": "Department of Biosciences and Bioengineering (n.arpan@iitg.ac.in)",
+    "supervisor": "Nanda Kishore",
+    "supervisor_role": "Department of Chemical Engineering (nkishore@iitg.ac.in)",
     "institute": "Indian Institute of Technology Guwahati",
-    "event": "Research Capability Briefing for Prof. Amaresh Dalal",
-    "date": "19 December 2026",
+    "event": "Indian Institute of Technology Guwahati",
+    "date": "December 2026",
     "logo": "/Users/arpannishu/TeXPad Projects/SoAS Master Report (Overleaf)/IIT_Guwahati_Logo.png",
     "sections": [
       "Architecture",
       "Verification",
       "Multiphysics",
-      "Parallel HPC",
-      "Defense Q&A"
+      "Parallel Solvers",
+      "Discussion"
     ],
     "glossary": {
       "CFD": "Computational Fluid Dynamics",
@@ -47,11 +47,8 @@
       "FNO": "Fourier Neural Operator",
       "GPU": "Graphics Processing Unit",
       "HPC": "High-Performance Computing",
-      "METIS": "Multilevel Graph Partitioning Package",
       "DRAM": "Dynamic Random-Access Memory",
       "FLOP": "Floating-Point Operation",
-      "SERB": "Science and Engineering Research Board",
-      "MATRICS": "Mathematical Research Impact Centric Support",
       "AI": "Artificial Intelligence",
       "ML": "Machine Learning",
       "NPTEL": "National Programme on Technology Enhanced Learning",
@@ -62,9 +59,9 @@
       "AMG": "Algebraic Multigrid",
       "PCG": "Preconditioned Conjugate Gradient",
       "SIMD": "Single-Instruction Multiple-Data",
-      "NEON": "Apple 128-Bit Vector Hardware Extension",
+      "NEON": "64-Bit Advanced RISC 128-Bit Vector Extension",
       "API": "Application Programming Interface",
-      "ELLPACK": "padded-row Elliptic Sparse Matrix Format",
+      "ABI": "Application Binary Interface",
       "GMRES": "Generalized Minimal Residual",
       "ILU": "Incomplete Lower-Upper Factorization",
       "PISO": "Pressure-Implicit with Splitting of Operators",
@@ -73,7 +70,12 @@
       "IBM": "Immersed Boundary Method",
       "AMR": "Adaptive Mesh Refinement",
       "MHD": "Magnetohydrodynamics",
-      "DG": "Discontinuous Galerkin"
+      "DG": "Discontinuous Galerkin",
+      "RKDG": "Runge-Kutta Discontinuous Galerkin",
+      "FP32": "32-Bit Single-Precision Floating-Point",
+      "FP64": "64-Bit Double-Precision Floating-Point",
+      "RAM": "Random-Access Memory",
+      "PDE": "Partial Differential Equation"
     }
   },
   "slides": [
@@ -81,34 +83,34 @@
       "type": "cover",
       "kpis": [
         {
-          "value": "33/33",
-          "label": "Verified C++20 solver tests"
+          "value": "1,228",
+          "label": "Hardware vector million updates/s"
         },
         {
-          "value": "11.74x",
-          "label": "High-Peclet Krylov speedup"
+          "value": "11.74×",
+          "label": "Skewed Krylov iteration speedup"
         },
         {
-          "value": "-79.2%",
-          "label": "Adjoint fin thermal resistance"
+          "value": "−79.2%",
+          "label": "Adjoint fin thermal compliance"
         },
         {
           "value": "100",
-          "label": "Live GitHub solver packages"
+          "label": "Open-source solver packages"
         }
       ],
-      "notes": "Good morning, Prof. Dalal. Thank you for giving me ten minutes to present AnuPravaha-X. After reading your Current Openings call for coding and parallelizing an in-house multiphysics Computational Fluid Dynamics solver, I built a clean-room, zero-dependency C++20 cell-centered Finite Volume Method and modal Discontinuous Galerkin framework operating on genuine two-dimensional Triangle and Quadrilateral meshes as well as three-dimensional Wedge and Hexahedron meshes. Alongside the compiled C++20 solver and technical dossier, I created one hundred unit-tested open-source solver packages covering your group's research lines, from buoyancy-driven bluff-body convection and leaky-dielectric electrohydrodynamics to hybrid battery phase-change cooling, micro autonomous underwater vehicle hull drag, and discrete adjoint scientific machine learning."
+      "notes": "This presentation introduces AnuPravaha-X, a dependency-free C++20 cell-centered Finite Volume Method and modal Discontinuous Galerkin framework for coupled multiphysics simulations. The core library operates directly on two-dimensional mixed triangle-quadrilateral meshes and three-dimensional conforming wedge-hexahedron meshes imported from Gmsh geometry files. Every mesh topology structure, preconditioned Krylov solver, unsteady pressure-velocity splitter, sharp two-phase interface tracker, and discrete-adjoint sensitivity transpose is written from scratch without commercial solver wrappers, accompanied by ninety-nine companion partial differential equation packages."
     },
     {
       "type": "progress",
       "section": 0,
-      "kicker": "Architecture · Deliverable Readiness",
-      "headline": "All eight C++20 solver stages and 100 open-source repositories pass 100% of automated tests",
+      "kicker": "Architecture · Module Completion",
+      "headline": "All five C++20 solver subsystems complete automated conservation and benchmark checks",
       "items": [
         {
           "label": "2D and 3D hybrid mesh core",
           "pct": 100,
-          "metric": "GCL < 1e-14",
+          "metric": "GCL = 7.5e−18",
           "status": "done",
           "detail": "Triangles, quads, wedges, hexahedra"
         },
@@ -117,69 +119,69 @@
           "pct": 100,
           "metric": "p = 1.97",
           "status": "done",
-          "detail": "318x lower L2 error on skewed grids"
+          "detail": "318× lower L2 error on skewed grids"
         },
         {
           "label": "Collocated fluid and thermal",
           "pct": 100,
           "metric": "0.12% flux err",
           "status": "done",
-          "detail": "Ghia 1982 and De-Dalal 2006"
+          "detail": "Ghia 1982 and De–Dalal 2006"
         },
         {
           "label": "Coupled EHD and battery PCM",
           "pct": 100,
-          "metric": "-9.2 K peak",
+          "metric": "−9.2 K peak",
           "status": "done",
           "detail": "Taylor 1966 and hybrid cooling"
         },
         {
-          "label": "AMG, Adjoint, SIMD, 100 repos",
+          "label": "AMG, Adjoint, SIMD, 100 solvers",
           "pct": 100,
-          "metric": "1228 MCUPS",
+          "metric": "1,228 MCUPS",
           "status": "done",
-          "detail": "11.7x ILU-GMRES, 7.6x AMG, C-API"
+          "detail": "11.7× ILU-GMRES, 9.4× Cheb-AMG"
         }
       ],
-      "banner": "Every 2D/3D mesh kernel, Gmsh CAD reader, AMG/ILU Krylov solver, unsteady PISO, CHT, and Discrete Adjoint is written from scratch.",
-      "source": "AnuPravaha-X v8.0.0 Automated C++20 (33/33) and Pytest Suite",
-      "notes": "This status dashboard summarizes what is already compiled and passing automated verification today. First, both the two-dimensional triangle-quadrilateral topology and the three-dimensional wedge-hexahedron topology satisfy the Geometric Conservation Law to machine precision below ten to the minus fourteen. Second, Jasak over-relaxed non-orthogonal cross-diffusion recovers formal second-order accuracy at slope one point nine seven on skewed hybrid grids. Third, Majumdar-consistent Rhie-Chow SIMPLE coupling matches Ghia cavity profiles and your 2006 heated square-cylinder natural convection benchmark within zero point one two percent global heat balance. Fourth, coupled leaky-dielectric electrohydrodynamics and enthalpy-porosity battery phase-change cooling are verified, alongside one hundred open-source solver packages."
+      "banner": "All 2D/3D mesh kernels, Gmsh CAD readers, AMG/ILU Krylov solvers, unsteady PISO, CHT, and Discrete Adjoint modules compile without external dependencies.",
+      "source": "Manuscript Section III & Table V; C++20 Automated Test Suite",
+      "notes": "This overview tracks the five verified subsystems of the codebase. First, both the two-dimensional triangle-quadrilateral topology and the three-dimensional wedge-hexahedron topology satisfy the discrete Geometric Conservation Law to machine precision near seven point five times ten to the minus eighteen. Second, over-relaxed non-orthogonal cross-diffusion recovers second-order spatial convergence at slope one point nine seven on skewed hybrid grids. Third, Majumdar-consistent Rhie-Chow SIMPLE coupling matches Ghia cavity profiles and De and Dalal heated square-cylinder natural convection within zero point one two percent heat-flux balance. Fourth, leaky-dielectric electrohydrodynamics and battery phase-change cooling run alongside preconditioned Krylov and adjoint optimization modules."
     },
     {
       "type": "hero",
       "section": 0,
       "kicker": "Architecture · 3D CAD, AMR & Pipeline",
-      "headline": "Conforming 3D wedge-hexahedron CAD and Red-Green Kelly AMR feed a five-stage C++20 exascale pipeline",
+      "headline": "Conforming 3D wedge-hexahedron CAD and Red-Green Kelly AMR feed a five-stage C++20 solver pipeline",
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig8_exascale_architecture_3d_cad_amr_pipeline.png",
       "fig_label": "Fig. 8",
-      "caption": "3D Wedge+Hex CAD, Kelly AMR, and 5-stage pipeline",
-      "explanation": "Panel (a) pairs 3D hexahedra and wedges (GCL = 7.5e-18) with Kelly AMR (0 hanging nodes, 2.32x error cut); Panel (b) maps the 5-stage C++20 pipeline.",
+      "caption": "3D Wedge+Hex CAD, Kelly AMR, and 5-stage C++20 pipeline",
+      "explanation": "Panel (a) pairs 3D hexahedra and wedges (p = 1.94) with Kelly AMR (0 hanging nodes, 2.32× error cut); Panel (b) maps the 5-stage C++20 pipeline.",
       "tiles": [
         {
-          "value": "7.5e-18",
+          "value": "7.5e−18",
           "label": "3D Wedge+Hex GCL"
         },
         {
-          "value": "2.32x",
+          "value": "2.32×",
           "label": "Kelly AMR error cut"
         },
         {
           "value": "5-Stage",
-          "label": "CAD to Adjoint SciML"
+          "label": "CAD to Adjoint FNO"
         }
       ],
-      "source": "Dossier Section IV & Fig. 8; Kelly (1983); George & Liu (1981)",
-      "notes": "Before diving into individual physics benchmarks, Figure 8 illustrates the unified software architecture of AnuPravaha-X. In panel a on the left, our three-dimensional Computer-Aided Design kernel extrudes conforming columns of eight-node hexahedra and six-node triangular-prism wedges directly from Gmsh version 2.2 mesh files, satisfying the three-dimensional Geometric Conservation Law to seven point four nine times ten to the minus eighteen. Next to it, our Red-Green Kelly Adaptive Mesh Refinement module subdivides high-gradient control volumes one-into-four and closes neighboring cells with green triangles so there are zero hanging nodes and zero conservation drift. Panel b traces how these meshes flow through Reverse Cuthill-McKee ordering, Weighted Least-Squares and modal Discontinuous Galerkin discretization, preconditioned Krylov and hardware vector kernels, coupled multiphysics solvers, and closed-loop Discrete-Adjoint Scientific Machine Learning."
+      "source": "Manuscript Section IV & Fig. 8; Kelly (1983); George & Liu (1981)",
+      "notes": "Figure 8 shows the end-to-end data flow of AnuPravaha-X. In panel a on the left, the three-dimensional Computer-Aided Design kernel extrudes conforming columns of eight-node hexahedra and six-node triangular-prism wedges directly from Gmsh version 2.2 mesh files, satisfying the three-dimensional Geometric Conservation Law to seven point four nine times ten to the minus eighteen. Beside it, the Red-Green Kelly Adaptive Mesh Refinement module subdivides high-gradient control volumes one-into-four and closes neighboring cells with green triangles so there are zero hanging nodes. Panel b traces how these grids pass through Reverse Cuthill-McKee ordering, Weighted Least-Squares and Discontinuous Galerkin discretization, Krylov solvers, coupled multiphysics, and Discrete-Adjoint optimization."
     },
     {
       "type": "hero",
       "section": 1,
       "kicker": "Verification · Skewed Hybrid Grids",
-      "headline": "Over-relaxed non-orthogonal flux splitting cuts skewed hybrid mesh error by 318x at p = 1.97",
+      "headline": "Over-relaxed non-orthogonal flux splitting cuts skewed hybrid mesh error by 318× at p = 1.97",
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig1_mms_hybrid_convergence.png",
       "fig_label": "Fig. 1",
       "caption": "Skewed Tri+Quad mesh and MMS order verification",
-      "explanation": "Panel (a) splits face area S_f into orthogonal E_f and cross-diffusion T_f; Panel (b) proves 2nd-order L2 convergence from 216 to 13,824 cells while naive FVM stagnates.",
+      "explanation": "Panel (a) splits face area Sf into orthogonal Ef and cross-diffusion Tf; Panel (b) confirms second-order L2 convergence from 216 to 13,824 cells.",
       "tiles": [
         {
           "value": "1.97",
@@ -190,29 +192,29 @@
           "label": "3D Wedge+Hex order"
         },
         {
-          "value": "8.7e-15",
+          "value": "8.7e−15",
           "label": "WLSQ linear error"
         }
       ],
-      "source": "Dossier Table II & Fig. 1; Jasak (1996); Roache (2002)",
-      "notes": "On genuinely skewed unstructured meshes mixing triangles and quadrilaterals, the centroid segment between owner P and neighbor N is not parallel to the face normal. If a solver ignores skewness and cross-diffusion, the red curve in panel b shows that spatial error stagnates near one point four times ten to the minus two no matter how fine we refine the grid. By pre-inverting vertex-stencil Weighted Least-Squares matrices in Compressed Sparse Row format and applying Jasak over-relaxed orthogonal splitting, our green curve tracks the theoretical second-order slope at p equals one point nine seven in two dimensions and one point nine four on three-dimensional wedge-hexahedron grids."
+      "source": "Manuscript Table II & Fig. 1; Jasak (1996); Roache (2002)",
+      "notes": "On skewed unstructured meshes mixing triangles and quadrilaterals, the centroid segment between owner P and neighbor N is not parallel to the face normal. When a solver omits skewness and cross-diffusion corrections, the crimson curve in panel b stagnates near one point four times ten to the minus two regardless of grid refinement. Pre-inverting vertex-stencil Weighted Least-Squares matrices in Compressed Sparse Row format and applying Jasak over-relaxed orthogonal splitting restores second-order spatial convergence at p equals one point nine seven in two dimensions and one point nine four on three-dimensional wedge-hexahedron grids."
     },
     {
       "type": "formula",
       "section": 1,
       "kicker": "Verification · Governing Discretization",
-      "headline": "Majumdar-consistent Rhie-Chow interpolation prevents checkerboard pressure modes independently of relaxation",
+      "headline": "Majumdar-consistent Rhie–Chow interpolation prevents checkerboard pressure modes independently of relaxation",
       "bands": [
         {
           "title": "Relaxation-invariant collocated face flux",
           "cite": "Rhie & Chow (1983), AIAA J.; Majumdar (1988), Numer. Heat Transf.",
-          "eq": "m_f* = u_f* · S_f - d_f [(p_N - p_P) - grad(p)_f · d_PN] + (1 - α_u)(m_f^old - u_f^old · S_f)",
-          "symbols": "where m_f* denotes face flux (m^2/s), S_f denotes outward face vector (m), d_f denotes pressure conductance (s), p_P and p_N denote cell pressures, and α_u denotes momentum relaxation.",
-          "example": "For u_f* · S_f = 0.012 m^2/s, d_f = 0.050 s, p_N - p_P = 0.24, grad(p)_f · d_PN = 0.20, and converged relaxation term 0, m_f* = 0.010 m^2/s."
+          "eq": "qf* = uf* · Sf − df [(pN − pP) − (grad p)f · dPN] + (1 − αu)(qf − uf · Sf)",
+          "symbols": "where qf* denotes volumetric face flux (m²/s), Sf denotes outward face vector (m), df denotes pressure conductance (s), pP and pN denote cell pressures, and αu denotes momentum relaxation.",
+          "example": "For uf* · Sf = 0.012 m²/s, df = 0.050 s, pN − pP = 0.24, (grad p)f · dPN = 0.20, and converged relaxation residual 0, qf* = 0.010 m²/s."
         }
       ],
-      "source": "Dossier Section II.C, Eq. (3); Dalal, Eswaran & Biswas (2008)",
-      "notes": "Here is the exact collocated pressure-velocity coupling equation implemented on our hybrid faces. Standard Rhie-Chow damps fourth-order pressure oscillations using the difference between the compact face pressure jump and the interpolated cell gradient projected along d_PN. However, without Majumdar's under-relaxation consistency term on the right, the converged steady velocity depends artificially on the momentum relaxation factor alpha_u. Including that term ensures that at steady state the relaxation parameter cancels algebraically, giving rapid convergence across both lid-driven cavities and stiff Boussinesq natural convection."
+      "source": "Manuscript Section II.C, Eq. (3); Dalal, Eswaran & Biswas (2008)",
+      "notes": "This slide states the collocated pressure-velocity coupling equation evaluated across every interior hybrid face. Standard Rhie-Chow damps fourth-order pressure oscillations using the difference between the compact face pressure jump and the interpolated cell gradient projected along dPN. Without Majumdar's under-relaxation consistency term on the right, the converged steady velocity field depends on the momentum under-relaxation factor alpha u. Retaining the prior-iteration flux difference cancels alpha u algebraically at convergence, keeping steady cavity and buoyancy solutions invariant to relaxation."
     },
     {
       "type": "hero",
@@ -221,7 +223,7 @@
       "headline": "Collocated SIMPLE matches Ghia within 0.0062 RMSE and reproduces De and Dalal cylinder plumes",
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig2_ghia_and_de_dalal_benchmarks.png",
       "fig_label": "Fig. 2",
-      "caption": "Ghia cavity profiles and De-Dalal cylinder Nusselt scaling",
+      "caption": "Ghia cavity profiles and De–Dalal cylinder Nusselt scaling",
       "explanation": "Panel (a) overlays unstructured FVM u(0.5, y) on Ghia (1982) at Re = 100 and 400; Panel (b) shows heated square-cylinder Nusselt growth from 4.80 to 8.77.",
       "tiles": [
         {
@@ -230,15 +232,15 @@
         },
         {
           "value": "8.77",
-          "label": "Cylinder Nu at Ra=10^5"
+          "label": "Cylinder Nu at Ra=10⁵"
         },
         {
           "value": "0.12%",
           "label": "Global heat imbalance"
         }
       ],
-      "source": "Dossier Table III & Fig. 2; Ghia et al. (1982); De & Dalal (2006)",
-      "notes": "Figure 2 tests the collocated Navier-Stokes and energy coupling against two classic benchmarks. In panel a, Taylor-reconstructed centerline velocities on a mixed triangle-quadrilateral grid match Ghia, Ghia, and Shin within zero point zero zero six two root-mean-square error at Reynolds number one hundred and zero point zero one nine six at four hundred. In panel b, we excise a concentric heated square cylinder inside a cold square enclosure, reproducing your 2006 International Journal of Heat and Mass Transfer geometry. Surface-averaged Nusselt number climbs from four point eight zero at Rayleigh one thousand to eight point seven seven at one hundred thousand with zero point one two percent heat flux closure."
+      "source": "Manuscript Table III & Fig. 2; Ghia et al. (1982); De & Dalal (2006)",
+      "notes": "Figure 2 evaluates the collocated Navier-Stokes and energy coupling against two reference benchmarks. In panel a, centerline horizontal velocities on a 2,904-cell mixed triangle-quadrilateral mesh agree with Ghia, Ghia, and Shin within zero point zero zero six two root-mean-square error at Reynolds number one hundred and zero point zero one nine six at four hundred. In panel b, excising a concentric heated square cylinder inside a cold square enclosure reproduces the De and Dalal 2006 benchmark, raising surface-averaged Nusselt number from four point eight zero at Rayleigh one thousand to eight point seven seven at one hundred thousand."
     },
     {
       "type": "hero",
@@ -248,7 +250,7 @@
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig3_ehd_and_battery_pcm_multiphysics.png",
       "fig_label": "Fig. 3",
       "caption": "Taylor (1966) EHD deformation and 21700 battery PCM cooling",
-      "explanation": "Panel (a) matches Taylor prolate (R=5, S=2) and oblate (R=0.2, S=2) droplet curves; Panel (b) compares dry air, pure PCM, and hybrid PCM+liquid cooling.",
+      "explanation": "Panel (a) matches Taylor prolate (R = 5, S = 2) and oblate (R = 0.2, S = 2) droplet curves; Panel (b) compares dry air, pure PCM, and hybrid cooling.",
       "tiles": [
         {
           "value": "3.10%",
@@ -259,51 +261,51 @@
           "label": "Hybrid 3C peak T"
         },
         {
-          "value": "-9.2 K",
+          "value": "−9.2 K",
           "label": "Clamping vs dry air"
         }
       ],
-      "source": "Dossier Table III & Fig. 3; Taylor (1966); Brent, Voller & Reid (1988)",
-      "notes": "Figure 3 extends the unstructured framework to two multiphysics areas central to your group. In panel a, harmonic-conductivity potential discretization with Keller-symmetric diffuse properties reproduces interior droplet electric fields within three point one percent and reverses the four-vortex Taylor circulation between prolate R equals five and oblate R equals zero point two droplets. In panel b, aligned with your SERB MATRICS hybrid battery cooling project, a multi-zone enthalpy-porosity solver models a 21700 lithium-ion cell under 3C discharge: pure paraffin lowers peak temperature from 313.1 Kelvin to 307.1 Kelvin, while conductive-fin PCM plus liquid cold plates clamp it to 303.9 Kelvin."
+      "source": "Manuscript Table III & Fig. 3; Taylor (1966); Brent, Voller & Reid (1988)",
+      "notes": "Figure 3 tests coupled electrostatics and phase-change heat transfer on unstructured grids. In panel a, harmonic-conductivity electric potential discretization with geometric interface properties reproduces interior droplet electric fields within three point one percent and reverses the four-vortex Taylor circulation between prolate R equals five and oblate R equals zero point two droplets. In panel b, an enthalpy-porosity solver models a 21700 lithium-ion module during a 360-second 3C discharge. Pure paraffin lowers peak temperature from 313.1 Kelvin to 307.1 Kelvin, while conductive-fin phase change material with liquid cold plates holds peak temperature to 303.9 Kelvin."
     },
     {
       "type": "hero",
       "section": 3,
-      "kicker": "Parallel HPC · Scaling and RCM",
-      "headline": "Lock-free threads reach 2.55x, Galerkin AMG cuts iterations 7.6x, and vector SIMD hits 1,228 MCUPS",
+      "kicker": "Parallel Solvers · Scaling and RCM",
+      "headline": "Lock-free threads reach 2.55×, Chebyshev-AMG cuts iterations 9.4×, and vector SIMD hits 1,228 MCUPS",
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig4_parallel_scaling_and_architecture.png",
       "fig_label": "Fig. 4",
       "caption": "Strong scaling on 86,400 cells and subdomain halo architecture",
       "explanation": "Panel (a) benchmarks 1 to 8 threads on 86,400 skewed hybrid cells (158,400 faces); Panel (b) shows 4-way subdomain ghost-cell halo synchronization.",
       "tiles": [
         {
-          "value": "7.63x",
-          "label": "AMG speedup"
+          "value": "9.39×",
+          "label": "Chebyshev-AMG speedup"
         },
         {
-          "value": "1228",
+          "value": "1,228",
           "label": "SIMD MCUPS"
         },
         {
-          "value": "3.5e-13",
-          "label": "Adjoint parity"
+          "value": "25.9×",
+          "label": "RCM bandwidth cut"
         }
       ],
-      "source": "Dossier Table IV & Fig. 4; George & Liu (1981)",
-      "notes": "To address solver parallelization directly, I replaced operating-system condition-variable wakeups with a C++20 lock-free atomic spin-yield barrier and paired it with a two-dimensional Recursive Coordinate Bisection partitioner that exchanges ghost-cell halos across subdomain cuts with bit-exact parity. Across 86,400 hybrid cells, shared-memory execution reaches 2.55x speedup and 43.0 Million Cell-Updates Per Second, limited only by unified DRAM memory bandwidth. Furthermore, George-Liu Reverse Cuthill-McKee reordering compresses unstructured matrix bandwidth 25.9-fold from 1,426 down to 55, and our unstructured Discrete Adjoint matches Dual-number automatic differentiation sensitivities to three point four eight times ten to the minus thirteen in one linear solve."
+      "source": "Manuscript Table IV & Fig. 4; George & Liu (1981); Adams et al. (2003)",
+      "notes": "To avoid operating-system mutex wakeup latency on fine-grained sparse loops, the solver pairs a C++20 lock-free atomic spin-yield barrier with a Recursive Coordinate Bisection partitioner that exchanges ghost-cell halos across subdomain cuts. Across 86,400 hybrid cells, shared-memory execution reaches 2.55-fold speedup and 43.0 Million Cell-Updates Per Second, saturating unified memory bandwidth. George-Liu Reverse Cuthill-McKee reordering compresses sparse matrix bandwidth 25.9-fold from 1,426 down to 55, synchronization-free Chebyshev Algebraic Multigrid accelerates Poisson solves 9.39-fold without inner reductions, and 128-bit ARM64 NEON and Apple Metal kernels reach 1,228 Million Cell-Updates Per Second."
     },
     {
       "type": "hero",
       "section": 3,
-      "kicker": "Parallel HPC · Krylov, PISO & CHT",
-      "headline": "ILU-preconditioned GMRES cuts skewed transport iterations 11.7x while unsteady PISO matches vortex decay within 0.068%",
+      "kicker": "Parallel Solvers · Krylov, PISO & CHT",
+      "headline": "ILU-preconditioned GMRES cuts skewed transport iterations 11.7× while unsteady PISO matches vortex decay within 0.068%",
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig5_v6_gmres_piso_cht_3d_benchmarks.png",
       "fig_label": "Fig. 5",
-      "caption": "High-Peclet ILU-GMRES acceleration and unsteady PISO decay",
-      "explanation": "Panel (a) shows ILU-GMRES converging to 1e-10 in 27 iterations vs 317 for Jacobi-GMRES; Panel (b) matches analytical Taylor-Green kinetic-energy decay without outer loops.",
+      "caption": "High-Péclet ILU-GMRES acceleration and unsteady PISO decay",
+      "explanation": "Panel (a) shows ILU-GMRES reaching 10⁻¹⁰ in 27 iterations vs 317 for Jacobi-GMRES; Panel (b) matches analytical Taylor–Green kinetic-energy decay.",
       "tiles": [
         {
-          "value": "11.74x",
+          "value": "11.74×",
           "label": "ILU-GMRES speedup"
         },
         {
@@ -311,12 +313,12 @@
           "label": "PISO decay error"
         },
         {
-          "value": "3.3e-10",
+          "value": "3.3e−10",
           "label": "CHT flux balance"
         }
       ],
-      "source": "Dossier Table V & Fig. 5; Saad & Schultz (1986); Issa (1986); Patankar (1980)",
-      "notes": "In version six, I added four production capabilities needed in a general-purpose unstructured CFD solver. First, zero-fill Incomplete Lower-Upper factorization coupled with right-preconditioned restarted Generalized Minimal Residual cuts strongly non-symmetric high-Peclet advection-diffusion iterations across 1,176 skewed hybrid cells from 317 down to 27, an 11.74-fold speedup. Second, two-stage unsteady Pressure-Implicit with Splitting of Operators advances the exact confined Taylor-Green vortex without outer nonlinear iterations, tracking analytical viscous kinetic-energy decay within 0.068 percent at 1.75e-15 divergence. Third, monolithic harmonic-interface Conjugate Heat Transfer conserves solid-to-fluid heat flux to 3.29e-10 alongside full two-dimensional and three-dimensional Gmsh CAD import."
+      "source": "Manuscript Table V & Fig. 5; Saad & Schultz (1986); Issa (1986); Patankar (1980)",
+      "notes": "Figure 5 benchmarks non-symmetric Krylov preconditioning and transient pressure-velocity splitting. In panel a, zero-fill Incomplete Lower-Upper factorization coupled with right-preconditioned restarted Generalized Minimal Residual reduces high-Peclet advection-diffusion iterations across 1,176 skewed hybrid cells from 317 down to 27, an 11.74-fold speedup. In panel b, two-stage unsteady Pressure-Implicit with Splitting of Operators advances the confined Taylor-Green vortex without outer nonlinear loops, tracking analytical viscous kinetic-energy decay within 0.068 percent at 1.75e-15 maximum velocity divergence alongside monolithic harmonic Conjugate Heat Transfer."
     },
     {
       "type": "hero",
@@ -325,34 +327,34 @@
       "headline": "Balanced-force CLSVOF matches capillary jumps within 2.0% while adjoint optimization cuts thermal compliance 79.2%",
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig6_v7_clsvof_auv_ibm_adjoint_topopt.png",
       "fig_label": "Fig. 6",
-      "caption": "CLSVOF Young-Laplace scaling and Discrete-Adjoint fin optimization",
-      "explanation": "Panel (a) matches analytical sigma/R across R = 0.16 to 0.35 m; Panel (b) lowers heated-plate compliance 79.2% at 40% copper alongside 67.5% Micro-AUV IBM drag drop.",
+      "caption": "CLSVOF Young–Laplace scaling and Discrete-Adjoint fin optimization",
+      "explanation": "Panel (a) matches analytical Δp = σ/R across R = 0.16 to 0.35 m; Panel (b) lowers heated-plate compliance 79.2% at 40% copper volume fraction.",
       "tiles": [
         {
           "value": "2.00%",
           "label": "CLSVOF Laplace err"
         },
         {
-          "value": "-67.5%",
+          "value": "−67.5%",
           "label": "Micro-AUV IBM drag"
         },
         {
-          "value": "-79.2%",
+          "value": "−79.2%",
           "label": "Adjoint fin J drop"
         }
       ],
-      "source": "Dossier Table V & Fig. 6; Brackbill (1992); Mittal (2005); Bendsoe (2003)",
-      "notes": "In version seven, I added five capabilities directly aligned with your AnuPravaha multiphase group and Technology Innovation Hub underwater vehicle project. Panel a shows our balanced-force Coupled Level-Set and Volume-of-Fluid solver on skewed hybrid meshes matching the analytical Young-Laplace capillary pressure jump sigma over R within two percent across five droplet radii while conserving Volume-of-Fluid mass to 2.8e-16. Panel b connects our unstructured Discrete Adjoint into an optimality-criteria conductive-fin topology optimizer that lowers thermal compliance by 79.2 percent under an exact 40 percent copper budget, paired with a Brinkman Immersed Boundary Method that cuts isovolumetric Micro-AUV hull drag by 67.5 percent and a C++20 spectral Fourier Neural Operator running 77 times faster than iterative FVM."
+      "source": "Manuscript Table V & Fig. 6; Brackbill (1992); Mittal (2005); Bendsoe (2003)",
+      "notes": "Figure 6 covers sharp interface surface tension and gradient-based geometry synthesis. Panel a shows the balanced-force Coupled Level-Set and Volume-of-Fluid solver on skewed hybrid meshes matching the analytical Young-Laplace capillary pressure jump sigma over R within two percent across five droplet radii while conserving Volume-of-Fluid mass to 2.8e-16. Panel b feeds unstructured Discrete-Adjoint sensitivities into an optimality-criteria conductive-fin topology optimizer that lowers thermal compliance by 79.2 percent under a 40 percent copper volume constraint, paired with a Brinkman Immersed Boundary Method that reduces isovolumetric Micro-AUV Myring hull drag by 67.5 percent."
     },
     {
       "type": "hero",
       "section": 2,
       "kicker": "Multiphysics · MHD, P1 Radiation, AMR & DG",
-      "headline": "Hartmann MHD matches exact profiles within 0.35% while third-order modal DG cuts wave error 9,337x",
+      "headline": "Hartmann MHD matches exact profiles within 0.35% while third-order modal DG cuts wave error 9,337×",
       "image": "/Users/arpannishu/.gemini/antigravity/scratch/AnuPravaha_Parallel_Multiphysics_Solver_Prof_Amaresh_Dalal/figures/fig7_v8_mhd_hartmann_and_dg_p2_amr.png",
       "fig_label": "Fig. 7",
       "caption": "MHD Hartmann Lorentz flattening and third-order DG convergence",
-      "explanation": "Panel (a) matches analytical Ha = 0, 4, 8 velocity profiles; Panel (b) confirms p = 3.01 modal DG accuracy alongside Kelly AMR (GCL = 0) and 3.27x P1 radiative transfer.",
+      "explanation": "Panel (a) matches analytical Ha = 0, 4, 8 velocity profiles; Panel (b) confirms p = 3.01 modal RKDG-P2 accuracy versus first-order upwind FVM.",
       "tiles": [
         {
           "value": "0.35%",
@@ -363,109 +365,109 @@
           "label": "Modal DG order"
         },
         {
-          "value": "-50%",
+          "value": "−50%",
           "label": "Mixed Krylov memory"
         }
       ],
-      "source": "Dossier Table V & Fig. 7; Hartmann (1937); Cockburn & Shu (1989); Kelly (1983)",
-      "notes": "In version eight, expanding the engine to 33 verified C++20 tests, I added five frontier numerical and multiphysics solvers. Panel a validates unstructured liquid-metal Magnetohydrodynamics across Hartmann numbers zero, four, and eight, capturing Lorentz plug-core flattening within 0.35 percent relative error. Panel b demonstrates third-order modal Legendre Discontinuous Galerkin accuracy at slope 3.01, cutting advection error 9,337-fold compared to first-order finite volumes. Alongside these, conforming Red-Green Kelly Adaptive Mesh Refinement cuts localized sharp-gradient error 2.32-fold with zero hanging nodes, monolithic P1 participating-media radiation boosts wall heat transfer 3.27-fold at 1.2e-13 energy closure, and mixed-precision 32-bit/64-bit iterative refinement halves preconditioner memory while reaching 3.5e-14 residual."
+      "source": "Manuscript Table V & Fig. 7; Hartmann (1937); Cockburn & Shu (1989); Carson & Higham (2018)",
+      "notes": "Figure 7 presents liquid-metal magnetohydrodynamics and high-order modal wave transport. Panel a validates unstructured Hartmann channel velocity profiles across Hartmann numbers zero, four, and eight, capturing Lorentz plug-core flattening within 0.35 percent relative error. Panel b demonstrates third-order modal Legendre Runge-Kutta Discontinuous Galerkin accuracy at slope 3.01, lowering periodic advection error 9,337-fold compared to first-order upwind finite volumes. Alongside these solvers, monolithic P1 participating-media radiation raises wall heat transfer 3.27-fold at 1.2e-13 energy balance, and mixed-precision FP32/FP64 iterative refinement halves preconditioner memory while reaching 3.5e-14 residual."
     },
     {
       "type": "cards",
       "section": 3,
-      "kicker": "Parallel HPC · Doctoral Competency & Governance",
-      "headline": "Physics-constrained AI and ML surrogates rest on verified coursework and strict data segregation",
+      "kicker": "Parallel Solvers · Surrogate & Data Governance",
+      "headline": "Physics-constrained AI and ML surrogates pair verified coursework with strict train-test data segregation",
       "cards": [
         {
-          "tag": "Doctoral Bridge",
-          "title": "3-Pillar Bio-Thermal",
-          "text": "Wearable thermal twins, FHIR software, PINN docking."
+          "tag": "3-Pillar Scope",
+          "title": "Bio-Thermal Bridge",
+          "text": "Wearable device thermal twins, FHIR patient software, PINN drug docking."
         },
         {
           "tag": "AI versus ML",
           "title": "Merits and limits",
-          "text": "Symbolic rules versus neural surrogates."
+          "text": "Differentiate symbolic AI rules from ML surrogates, merits and limitations."
         },
         {
           "tag": "Coursework",
           "title": "Online foundation",
-          "text": "Verified NPTEL, SWAYAM, and Coursera courses."
+          "text": "Structured online AI courses and ML courses on NPTEL, SWAYAM, Coursera."
         },
         {
           "tag": "Governance",
           "title": "Data safety",
-          "text": "Offline safety, anti-misuse, strict segregation."
+          "text": "Offline data safety, unknowing and knowing anti-misuse, strict segregation."
         }
       ],
-      "banner": "Physics-based FVM remains the ground-truth solver; machine learning accelerates parametric sweeps inside verified bounds.",
-      "source": "IIT Guwahati Doctoral Computational Competency & Governance Protocol",
-      "notes": "This slide shows how my doctoral training at IIT Guwahati strengthens my solver engineering. First, my doctoral work integrates three computational pillars: wearable biomedical device thermal twins, offline FHIR patient-data software, and phytochemical docking drug development pipelines. Second, when coupling Scientific Machine Learning surrogates such as Fourier Neural Operators with unstructured CFD, we formally differentiate overarching Artificial Intelligence governance from statistical Machine Learning function approximation, documenting both merits such as microsecond inference and limitations such as out-of-distribution extrapolation error. Third, this competency is anchored in structured online AI courses and ML courses on NPTEL, SWAYAM, and Coursera, enforcing strict data safety, preventing unknowing split leakage and knowing seed misuse, and maintaining train-test data segregation."
+      "banner": "Finite-volume conservation remains the ground-truth solver; neural operators accelerate parametric sweeps only inside verified bounds.",
+      "source": "Manuscript Section IV; Li et al. (2021)",
+      "notes": "Coupling Scientific Machine Learning surrogates such as our 77-fold faster C++20 Fourier Neural Operator with unstructured CFD requires clear methodological boundaries. First, the broader computational program connects thermal digital twins, offline FHIR data pipelines, and physics-informed docking models. Second, overarching Artificial Intelligence rule governance is formally separated from statistical Machine Learning function approximation, documenting both fast surrogate inference and out-of-distribution extrapolation limits. Third, algorithmic implementation rests on structured NPTEL, SWAYAM, and Coursera coursework, enforcing air-gapped data safety, preventing split leakage or seed selection bias, and maintaining disjoint train, validation, calibration, and test partitions."
     },
     {
       "type": "plan",
       "section": 3,
-      "kicker": "Parallel HPC · Immediate Lab Roadmap",
-      "headline": "A three-stage roadmap scales AnuPravaha-X to 3D MPI+GPU multiphase and AUV runs on cluster nodes",
+      "kicker": "Parallel Solvers · Distributed Extension Roadmap",
+      "headline": "A three-stage roadmap extends AnuPravaha-X to multi-node 3D MPI+GPU multiphase and hull runs",
       "tasks": [
         {
-          "task": "Port 3D Wedge+Hex FVM and Gmsh CAD kernel to distributed MPI halos",
-          "owner": "Arpan",
+          "task": "Port 3D Wedge+Hex FVM and Gmsh CAD kernel to MPI halos",
+          "owner": "Stage 1",
           "due": "Month 1",
           "status": "on-track"
         },
         {
-          "task": "Integrate 3D CLSVOF + EHD and Micro-AUV immersed boundary solver",
-          "owner": "Arpan",
+          "task": "Integrate 3D CLSVOF, EHD, and AUV immersed boundary solver",
+          "owner": "Stage 2",
           "due": "Month 3",
           "status": "planned"
         },
         {
           "task": "Couple Discrete Adjoint and FNO surrogates for battery cooling",
-          "owner": "Arpan",
+          "owner": "Stage 3",
           "due": "Month 6",
           "status": "planned"
         }
       ],
-      "banner": "All 100 open-source solver packages, Python C-API bindings, and cluster batch scripts are verified.",
-      "source": "AnuPravaha-X 100-Repository GitHub Ecosystem",
-      "notes": "This six-month plan shows how I can contribute immediately to your group's codebase. Month one ports our verified three-dimensional wedge-hexahedron kernel and Reverse Cuthill-McKee reorderer into your distributed MPI framework on IIT Guwahati's PARAM Kamrupa cluster. Month two integrates our synchronization-free Chebyshev polynomial multigrid smoother to eliminate global MPI_Allreduce bottlenecks on multi-node runs. Months three and four couple three-dimensional CLSVOF interfacial tracking and ghost-cell immersed boundaries for your ongoing deep-sea micro-AUV project. Months five and six wrap discrete adjoint sensitivities around battery thermal management."
+      "banner": "All 100 open-source solver packages, Python C-ABI bindings, and SLURM cluster scripts are available in the repository.",
+      "source": "Manuscript Section IV; AnuPravaha-X Repository Suite",
+      "notes": "This six-month technical roadmap scales the single-node C++20 engine to distributed cluster nodes. Stage one couples the three-dimensional wedge-hexahedron mesh kernel and Reverse Cuthill-McKee reorderer with non-blocking Message Passing Interface halo exchanges under SLURM batch scheduling. Stage two combines synchronization-free Chebyshev polynomial multigrid smoothing with three-dimensional Coupled Level-Set and Volume-of-Fluid interface tracking and Brinkman immersed boundaries for underwater hull geometries. Stage three wraps three-dimensional discrete-adjoint sensitivity analysis and spectral Fourier Neural Operator surrogates around multi-cell battery-pack cooling channels."
     },
     {
       "type": "qa",
       "section": 4,
-      "kicker": "Defense Q&A · Discretization & Parallelism",
-      "headline": "Anticipated questions on unstructured corner gradients and multi-core memory bandwidth saturation",
+      "kicker": "Discussion · Discretization & Parallelism",
+      "headline": "Technical discussion on boundary corner gradient conditioning and memory-bandwidth scaling limits",
       "pairs": [
         {
           "q": "How do you prevent singular least-squares gradient matrices on boundary corner triangles?",
-          "a": "A corner triangle has only one interior face neighbor, making face-only 2x2 normal matrices rank-deficient. Building WLSQ over vertex-sharing cell stencils gives 8 to 14 neighbors everywhere, achieving 8.75e-15 linear error."
+          "a": "A corner triangle shares only one interior face neighbor, making face-only 2×2 normal matrices rank-deficient. Assembling WLSQ over vertex-sharing cell stencils provides 8 to 14 neighbors everywhere and reaches 8.75e−15 linear error."
         },
         {
-          "q": "Why does 8-thread unstructured FVM speedup saturate at 2.55x on unified-memory processors?",
-          "a": "Sparse CSR matrix products and WLSQ have low arithmetic intensity (~0.25 FLOP/byte), saturating DRAM bandwidth by 4 performance cores. RCM bandwidth reduction (25.9x) and fused flux passes maximize cache reuse."
+          "q": "Why does 8-thread unstructured FVM speedup saturate at 2.55× on unified-memory processors?",
+          "a": "Sparse CSR matrix products and WLSQ stencils have low arithmetic intensity (~0.25 FLOP/byte), saturating DRAM bandwidth by 4 cores. RCM bandwidth reduction (25.9×) and fused flux passes maximize cache locality."
         }
       ],
-      "source": "AnuPravaha-X v8.0.0 C++20 Verification Logs (Cycles 1 to 13, 33/33 Tests)",
-      "notes": "Here are two deep solver implementation questions that come up immediately in unstructured coding. First, on hybrid grids, a triangle in a domain corner can have two boundary edges and only a single interior face neighbor, which makes a face-neighbor-only least-squares matrix rank-one. By assembling Weighted Least-Squares over all vertex-sharing neighbors and pre-inverting each 2x2 or 3x3 matrix once into CSR weights, every cell is well-conditioned and exact to machine epsilon. Second, sparse unstructured stencils are memory-bandwidth bound rather than compute bound, which is why Reverse Cuthill-McKee cache reordering and fused operator loops are essential."
+      "source": "Manuscript Sections II.B & III.D; Dalal et al. (2008); George & Liu (1981)",
+      "notes": "Two recurring implementation questions arise in unstructured finite-volume solvers. First, on hybrid grids, a triangle in a domain corner can have two boundary faces and only one interior face neighbor, rendering a face-neighbor-only least-squares matrix rank-one. Assembling Weighted Least-Squares over all vertex-sharing neighbors and pre-inverting each 2x2 or 3x3 normal matrix once into Compressed Sparse Row weights keeps every cell well-conditioned to machine precision. Second, sparse unstructured stencils are memory-bandwidth bound rather than compute bound, making Reverse Cuthill-McKee cache ordering essential."
     },
     {
       "type": "qa",
       "section": 4,
       "q_offset": 2,
-      "kicker": "Defense Q&A · Multiphysics & Adjoints",
-      "headline": "Anticipated questions on leaky-dielectric parasitic currents and differentiable shock limiters",
+      "kicker": "Discussion · Multiphysics & Adjoints",
+      "headline": "Technical discussion on leaky-dielectric interfacial charge conservation and smooth shock limiters",
       "pairs": [
         {
-          "q": "How did you eliminate spurious bulk charge and asymmetric diffuse shifts in two-phase EHD?",
-          "a": "We combine Keller-symmetric geometric mixture sigma = R^alpha with harmonic face conductivities and Gauss-flux charge q_v = div(eps E), giving machine-zero bulk charge and 3.10% interior field accuracy."
+          "q": "How do you eliminate spurious bulk charge and asymmetric diffuse shifts in two-phase EHD?",
+          "a": "Combining phase-symmetric geometric conductivity with harmonic face conductivities and Gauss-theorem interfacial charge flux keeps bulk charge at machine zero and matches core droplet fields within 3.10%."
         },
         {
-          "q": "Why choose Venkatakrishnan's limiter over minmod or Barth-Jespersen for compressible/adjoint CFD?",
-          "a": "Minmod and Barth-Jespersen use non-differentiable min/max kinks that stall Newton and discrete-adjoint convergence. Venkatakrishnan's smooth rational function stays infinitely differentiable while capturing Sod's shock to 0.27% L1 error."
+          "q": "Why select Venkatakrishnan's limiter over minmod or Barth–Jespersen for differentiable CFD?",
+          "a": "Minmod and Barth–Jespersen introduce non-differentiable min/max corners that stall Newton and discrete-adjoint convergence. Venkatakrishnan's smooth rational function preserves differentiability while capturing Sod's shock to 0.27% error."
         }
       ],
-      "source": "AnuPravaha-X C++20 Verification Logs; Taylor (1966); Venkatakrishnan (1995)",
-      "notes": "On the multiphysics side, naive arithmetic averaging across a diffuse droplet interface shifts the effective electrical barrier inward for insulating drops R less than one, while finite-differencing electric displacement creates parasitic bulk charge. Using Keller phase-interchange-symmetric geometric conductivity R to the alpha, harmonic face fluxes, and discrete Gauss-theorem divergence keeps bulk charge identically zero and matches analytical core fields within 3.1 percent. Finally, for shock capturing and differentiable CFD, Venkatakrishnan's smooth rational limiter avoids non-differentiable kinks that break discrete-adjoint and Dual-number sensitivities while maintaining 0.27 percent L1 accuracy on Sod's shock tube."
+      "source": "Manuscript Sections II.D & III.D; Taylor (1966); Venkatakrishnan (1995)",
+      "notes": "On two-phase electrohydrodynamics, arithmetic conductivity averaging across a diffuse droplet interface shifts the electrical barrier inward for insulating droplets R below one, while finite-differencing electric displacement introduces parasitic bulk charge. Phase-interchange-symmetric geometric conductivity R to the alpha paired with harmonic face fluxes and discrete Gauss divergence keeps bulk charge at machine zero and matches analytical core fields within 3.10 percent. For compressible and adjoint solvers, Venkatakrishnan's smooth rational limiter avoids non-differentiable kinks that corrupt discrete-adjoint sensitivities while holding Sod shock-tube density error to 0.27 percent."
     }
   ]
 }

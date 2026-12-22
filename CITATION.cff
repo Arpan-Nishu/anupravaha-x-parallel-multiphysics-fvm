@@ -3,8 +3,11 @@ message: "If you use AnuPravaha-X in research or solver benchmarking, please cit
 authors:
   - family-names: "Nishu"
     given-names: "Arpan"
-    affiliation: "Indian Institute of Technology Guwahati"
-title: "AnuPravaha-X: C++17 Parallel Cell-Centered Finite Volume Multiphysics Solver on Hybrid Unstructured Meshes"
-version: 1.0.0
-date-released: 2026-12-19
+    affiliation: "Department of Biosciences and Bioengineering, Indian Institute of Technology Guwahati"
+  - family-names: "Kishore"
+    given-names: "Nanda"
+    affiliation: "Department of Chemical Engineering, Indian Institute of Technology Guwahati"
+title: "AnuPravaha-X: A Two- and Three-Dimensional C++20 Parallel and Differentiable Finite-Volume Multiphysics Solver on Hybrid Unstructured Meshes"
+version: 8.0.0
+date-released: 2026-12-20
 license: MIT

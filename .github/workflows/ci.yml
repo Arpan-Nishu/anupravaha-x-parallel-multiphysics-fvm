@@ -41,15 +41,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Stage interactive Web Studio, 240-DPI figures, and downloadable executive deliverables
+      - name: Stage interactive Web Studio, 240-DPI figures, and downloadable publications
         run: |
           mkdir -p _site/figures
           cp web_studio/index.html _site/index.html
           cp figures/*.png _site/figures/
-          cp AnuPravaha_X_Parallel_Multiphysics_Dossier.pdf _site/
-          cp AnuPravaha_X_Parallel_Multiphysics_Dossier.docx _site/
-          cp AnuPravaha_X_Meeting_Deck_Prof_Amaresh_Dalal.pptx _site/
-          cp AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf _site/
+          cp Graphical_Abstract.pdf _site/
+          cp Graphical_Abstract.png _site/
+          cp AnuPravaha_X_All_Documents.pdf _site/
+          cp AnuPravaha_X_IEEEtran.pdf _site/
+          cp AnuPravaha_X_IEEE_2Col_CameraReady.pdf _site/
+          cp AnuPravaha_X_IEEEtran.docx _site/
+          cp AnuPravaha_X_Presentation.pptx _site/
+          cp AnuPravaha_X_Presentation.pdf _site/
+          cp AnuPravaha_X_A0_Research_Poster.pdf _site/
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload GitHub Pages artifact

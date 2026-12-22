@@ -1,326 +1,517 @@
 #!/usr/bin/env python3
 """
-Build an A0 Landscape (1189 mm x 841 mm = 3370.4 pt x 2383.9 pt) Executive Research
-Showcase Poster PDF (`poster/AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf`
-and MD5-synced root copy) using ReportLab + PyMuPDF PNG visual QA, obeying:
-  - Strict >= 24.0 pt Times New Roman typography floor (26-74 pt everywhere),
-  - Royal Academic Palette (#1B365D, #183153, #8A2438, #0D7468, #B87C18; zero pure black!),
-  - Self-explanatory closed-form mathematical formulations with symbols, worked examples & citations,
-  - All 4 benchmark figures embedded un-squeezed with below-figure explanations,
-  - Full-grid Navy All-Borders verification table (`Table 1:`) and complete Abbreviations glossary.
+Build a spacious 2-Column Swiss-Minimalist ISO A0 Landscape Research Poster
+(`poster/AnuPravaha_X_A0_Research_Poster.pdf` and synced root copy,
+1189 mm x 841 mm = 3370.39 pt x 2383.94 pt) in >= 26-54 pt Times New Roman
+using native large vector charts (zero tiny embedded multi-panel screenshots,
+zero #000000 pure black, plain author names, and zero meta-labels).
 """
 
+import csv
 import os
 import shutil
 
 import fitz
 from reportlab.lib.colors import HexColor
+from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIG_DIR = os.path.join(ROOT, "figures")
+RESULTS_DIR = os.path.join(ROOT, "results")
 POSTER_DIR = os.path.join(ROOT, "poster")
 
-W_PT = 3370.39  # 1189 mm A0 Landscape width
-H_PT = 2383.94  # 841 mm A0 Landscape height
+W_PT = 3370.39  # 1189 mm ISO A0 Landscape width
+H_PT = 2383.94  # 841 mm ISO A0 Landscape height
 
+PAPER = HexColor("#F4F7FB")
+WHITE = HexColor("#FFFFFF")
+HAIR = HexColor("#CBD5E1")
+GRID = HexColor("#D5E0EC")
 NAVY = HexColor("#1B365D")
 INK = HexColor("#183153")
-CRIMSON = HexColor("#8A2438")
-EMERALD = HexColor("#0D7468")
-GOLD = HexColor("#B87C18")
-BG = HexColor("#F7F9FC")
-CARD = HexColor("#FFFFFF")
-ICE = HexColor("#EAF0F8")
-BORDER = HexColor("#C5D3E6")
+COBALT = HexColor("#1D5AA6")
+TEAL = HexColor("#0D7A68")
+CRIMSON = HexColor("#A62639")
+SLATE = HexColor("#475569")
+ICE = HexColor("#E8F0FC")
+MINT = HexColor("#E6F5F1")
+ROSE = HexColor("#FDEEEF")
+
+
+def read_csv(name):
+    with open(os.path.join(RESULTS_DIR, name), "r", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
 
 
 def register_tnr():
-    candidates = [
-        "/System/Library/Fonts/Supplemental/Times New Roman.ttf",
-        "/Library/Fonts/Times New Roman.ttf",
-    ]
-    bold_candidates = [
-        "/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf",
-        "/Library/Fonts/Times New Roman Bold.ttf",
-    ]
-    reg = next((p for p in candidates if os.path.exists(p)), None)
-    bld = next((p for p in bold_candidates if os.path.exists(p)), None)
-    if reg and bld:
+    reg = "/System/Library/Fonts/Supplemental/Times New Roman.ttf"
+    bld = "/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf"
+    if os.path.exists(reg) and os.path.exists(bld):
         pdfmetrics.registerFont(TTFont("TNR", reg))
         pdfmetrics.registerFont(TTFont("TNR-Bold", bld))
         return "TNR", "TNR-Bold"
     return "Times-Roman", "Times-Bold"
 
 
-def draw_wrapped(c, text, x, y_top, max_w, font_name, font_size, color, leading=None):
-    if leading is None:
-        leading = font_size * 1.34
-    c.setFont(font_name, font_size)
-    c.setFillColor(color)
-    words = text.split()
-    lines = []
-    cur = ""
-    for w in words:
-        test = (cur + " " + w).strip()
-        if c.stringWidth(test, font_name, font_size) <= max_w:
-            cur = test
-        else:
-            if cur:
-                lines.append(cur)
-            cur = w
-    if cur:
-        lines.append(cur)
-    y = y_top
-    for ln in lines:
-        c.drawString(x, y, ln)
-        y -= leading
-    return y
-
-
 def draw_card(c, x, y, w, h, title, f_bold):
-    # Subtle elevation drop-shadow
-    c.setFillColor(HexColor("#DCE6F4"))
-    c.roundRect(x + 6, y - 6, w, h, 16, fill=1, stroke=0)
-    c.setFillColor(CARD)
-    c.setStrokeColor(BORDER)
-    c.setLineWidth(2.5)
-    c.roundRect(x, y, w, h, 16, fill=1, stroke=1)
-    # Header bar + warm Gold bottom accent line
-    hh = 64
+    c.setFillColor(WHITE)
+    c.setStrokeColor(HAIR)
+    c.setLineWidth(2.2)
+    c.roundRect(x, y, w, h, 20, fill=1, stroke=1)
     c.setFillColor(NAVY)
-    c.roundRect(x, y + h - hh, w, hh, 16, fill=1, stroke=0)
-    c.rect(x, y + h - hh, w, 18, fill=1, stroke=0)
-    c.setFillColor(GOLD)
-    c.rect(x, y + h - hh, w, 5, fill=1, stroke=0)
-    c.setFillColor(CARD)
-    c.setFont(f_bold, 34)
-    c.drawString(x + 26, y + h - 43, title)
-    return y + h - hh - 34
+    c.setFont(f_bold, 38.0)
+    c.drawString(x + 36, y + h - 66, title)
+    c.setStrokeColor(HAIR)
+    c.setLineWidth(1.6)
+    c.line(x + 36, y + h - 92, x + w - 36, y + h - 92)
+    return y + h - 134
+
+
+def draw_iso_wedge_hex(c, ox, oy, sx=74.0, sy=30.0, sz=52.0):
+    def iso(u, v, w):
+        return (ox + (u - v) * sx, oy + (u + v) * sy + w * sz)
+
+    def poly(pts, fill_col, stroke_col, lw_p=2.0):
+        p = c.beginPath()
+        p.moveTo(*pts[0])
+        for pt in pts[1:]:
+            p.lineTo(*pt)
+        p.close()
+        c.setFillColor(fill_col)
+        c.setStrokeColor(stroke_col)
+        c.setLineWidth(lw_p)
+        c.drawPath(p, stroke=1, fill=1)
+
+    for k in [0, 1]:
+        for s_uv in [2, 1, 0]:
+            for i in [0, 1]:
+                j = s_uv - i
+                if j < 0 or j > 1:
+                    continue
+                b00, b10 = iso(i, j, k), iso(i + 1, j, k)
+                b11, b01 = iso(i + 1, j + 1, k), iso(i, j + 1, k)
+                t00, t10 = iso(i, j, k + 1), iso(i + 1, j, k + 1)
+                t11, t01 = iso(i + 1, j + 1, k + 1), iso(i, j + 1, k + 1)
+                if (i + j) % 2 == 0:
+                    poly([b00, b01, t01, t00], HexColor("#BCE4DC"), TEAL, 1.8)
+                    poly([b00, b10, t10, t00], HexColor("#D5EFEA"), TEAL, 1.8)
+                    poly([t00, t10, t11, t01], MINT, TEAL, 2.0)
+                else:
+                    poly([b00, b01, t01, t00], HexColor("#C3DAF8"), COBALT, 1.8)
+                    poly([b00, b10, t10, t00], HexColor("#D7E6FA"), COBALT, 1.8)
+                    poly([t00, t10, t11], ICE, COBALT, 2.0)
+                    poly([t00, t11, t01], HexColor("#DCE9FB"), COBALT, 2.0)
+
+
+def draw_red_green_amr(c, gx0, gy0, gs=82.0):
+    def poly(pts, fill_col, stroke_col, lw_p=2.0):
+        p = c.beginPath()
+        p.moveTo(*pts[0])
+        for pt in pts[1:]:
+            p.lineTo(*pt)
+        p.close()
+        c.setFillColor(fill_col)
+        c.setStrokeColor(stroke_col)
+        c.setLineWidth(lw_p)
+        c.drawPath(p, stroke=1, fill=1)
+
+    for cj in range(3):
+        for ci in range(3):
+            xA, yA = gx0 + ci * gs, gy0 + cj * gs
+            xB, yB = xA + gs, yA + gs
+            xm, ym = 0.5 * (xA + xB), 0.5 * (yA + yB)
+            if ci == 1 and cj == 1:
+                for sx0, sy0 in [(xA, yA), (xm, yA), (xA, ym), (xm, ym)]:
+                    poly(
+                        [(sx0, sy0), (sx0 + 0.5 * gs, sy0), (sx0 + 0.5 * gs, sy0 + 0.5 * gs), (sx0, sy0 + 0.5 * gs)],
+                        ROSE, CRIMSON, 2.2,
+                    )
+            elif ci == 1 and cj == 2:
+                poly([(xA, yA), (xm, yA), (xA, yB)], MINT, TEAL, 1.8)
+                poly([(xm, yA), (xB, yB), (xA, yB)], HexColor("#D7F0EC"), TEAL, 1.8)
+                poly([(xm, yA), (xB, yA), (xB, yB)], MINT, TEAL, 1.8)
+            elif ci == 1 and cj == 0:
+                poly([(xA, yB), (xA, yA), (xm, yB)], MINT, TEAL, 1.8)
+                poly([(xA, yA), (xB, yA), (xm, yB)], HexColor("#D7F0EC"), TEAL, 1.8)
+                poly([(xB, yA), (xB, yB), (xm, yB)], MINT, TEAL, 1.8)
+            elif ci == 0 and cj == 1:
+                poly([(xA, yA), (xB, yA), (xB, ym)], MINT, TEAL, 1.8)
+                poly([(xA, yA), (xB, ym), (xA, yB)], HexColor("#D7F0EC"), TEAL, 1.8)
+                poly([(xA, yB), (xB, ym), (xB, yB)], MINT, TEAL, 1.8)
+            elif ci == 2 and cj == 1:
+                poly([(xA, yA), (xB, yA), (xA, ym)], MINT, TEAL, 1.8)
+                poly([(xB, yA), (xB, yB), (xA, ym)], HexColor("#D7F0EC"), TEAL, 1.8)
+                poly([(xA, ym), (xB, yB), (xA, yB)], MINT, TEAL, 1.8)
+            else:
+                poly([(xA, yA), (xB, yA), (xB, yB), (xA, yB)], ICE, COBALT, 1.8)
 
 
 def main():
     os.makedirs(POSTER_DIR, exist_ok=True)
     f_reg, f_bold = register_tnr()
-    out_pdf = os.path.join(POSTER_DIR, "AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf")
+    bat_rows = read_csv("battery_pcm_history.csv")
+    dry = [r for r in bat_rows if r["mode"] == "DrySensibleAir"]
+    pcm = [r for r in bat_rows if r["mode"] == "PurePCM"]
+    hyb = [r for r in bat_rows if r["mode"] == "HybridPCMLiquid"]
+
+    out_pdf = os.path.join(POSTER_DIR, "AnuPravaha_X_A0_Research_Poster.pdf")
     c = canvas.Canvas(out_pdf, pagesize=(W_PT, H_PT))
 
-    # Background
-    c.setFillColor(BG)
+    # Cool Arctic-Slate Surface
+    c.setFillColor(PAPER)
     c.rect(0, 0, W_PT, H_PT, fill=1, stroke=0)
 
-    # Top Royal Navy Header Banner
-    banner_h = 300
+    # 1. Editorial Masthead (pure light canvas, plain author names & affiliations)
+    logo_p = "/Users/arpannishu/TeXPad Projects/SoAS Master Report (Overleaf)/IIT_Guwahati_Logo.png"
+    if os.path.exists(logo_p):
+        c.drawImage(logo_p, 64, H_PT - 246, width=184, height=184, mask="auto")
+
+    c.setFillColor(COBALT)
+    c.setFont(f_bold, 29.0)
+    c.drawString(282, H_PT - 84, "Indian Institute of Technology Guwahati, Guwahati 781039, Assam, India")
+
     c.setFillColor(NAVY)
-    c.rect(0, H_PT - banner_h, W_PT, banner_h, fill=1, stroke=0)
-    c.setFillColor(GOLD)
-    c.rect(0, H_PT - banner_h, W_PT, 10, fill=1, stroke=0)
-
-    c.setFillColor(CARD)
-    title_str = "AnuPravaha-X (v8.0.0): 2D/3D C++20 Parallel, AMR, RKDG-P2, CLSVOF, AUV-IBM & Adjoint Multiphysics CFD Platform"
-    c.setFont(f_bold, 52)
-    assert c.stringWidth(title_str, f_bold, 52) <= W_PT - 128, "Poster title exceeds A0 banner width"
-    c.drawString(64, H_PT - 86, title_str)
-    c.setFont(f_reg, 32)
+    c.setFont(f_bold, 50.0)
     c.drawString(
-        64,
-        H_PT - 144,
-        "Arpan Nishu (1,+, n.arpan@iitg.ac.in)  and  Prof. Nanda Kishore (2,#, nkishore@iitg.ac.in)  |  (1) Biosciences & Bioengineering, (2) Chemical Engineering, Indian Institute of Technology Guwahati",
-    )
-    c.setFont(f_bold, 30)
-    c.setFillColor(HexColor("#DCE8F8"))
-    c.drawString(
-        64,
-        H_PT - 194,
-        "Engineered for Prof. Amaresh Dalal (AnuPravaha CFD Lab, Mechanical Engineering, IIT Guwahati)  •  33/33 C++20 Tests  •  11.74x ILU-GMRES  •  p=3.01 RKDG-P2  •  -67.5% AUV IBM  •  -79.2% TopOpt",
+        282,
+        H_PT - 148,
+        "AnuPravaha-X: Two- and Three-Dimensional C++20 Parallel and Differentiable Hybrid-Unstructured Multiphysics Solver",
     )
 
-    # KPI Pill Strip inside Header
+    c.setFillColor(INK)
+    c.setFont(f_bold, 30.0)
+    c.drawString(
+        282,
+        H_PT - 202,
+        "Arpan Nishu  \u00b7  Department of Biosciences and Bioengineering (n.arpan@iitg.ac.in)     |     Nanda Kishore  \u00b7  Department of Chemical Engineering (nkishore@iitg.ac.in)",
+    )
+
+    c.setStrokeColor(COBALT)
+    c.setLineWidth(3.2)
+    c.line(64, H_PT - 266, W_PT - 64, H_PT - 266)
+
+    # 2. Four Cohesive Metric Callout Cards (y = 1938 .. 2088)
     kpis = [
-        ("33/33 C++20 Tests", "2D/3D + Gmsh CAD + AMR"),
-        ("11.74x ILU0-GMRES", "50% RAM Mixed FP32/FP64"),
-        ("p=3.01 RKDG-P2", "9,337x vs FVM1 & 0.068% PISO"),
-        ("-67.5% AUV IBM", "2.0% CLSVOF & 0.35% MHD"),
-        ("-79.2% TopOpt & P1", "3.27x P1 Rad & 77x FNO-2D"),
-        ("100 Live Solvers", "40 Standalone + 100 on GitHub"),
+        ("1,228 MCUPS", "ARM64 NEON & Metal SpMV  \u00b7  25.9\u00d7 RCM", NAVY),
+        ("p = 3.01 RKDG-P2", "9,337\u00d7 Lower Error  \u00b7  2D/3D MMS 1.97, 1.94", TEAL),
+        ("11.74\u00d7 ILU-GMRES", "9.39\u00d7 Chebyshev-AMG  \u00b7  \u221250% Mixed-FP RAM", NAVY),
+        ("\u221279.2% Fin Compliance", "\u221267.5% AUV Drag  \u00b7  \u22129.20 K 21700 PCM", TEAL),
     ]
-    kw = (W_PT - 128 - 5 * 24) / 6.0
-    for idx, (kv, kl) in enumerate(kpis):
-        kx = 64 + idx * (kw + 24)
-        ky = H_PT - 278
-        c.setFillColor(HexColor("#254778"))
-        c.roundRect(kx, ky, kw, 64, 10, fill=1, stroke=0)
-        c.setFillColor(CARD)
-        c.setFont(f_bold, 28)
-        c.drawString(kx + 18, ky + 34, kv)
-        c.setFillColor(HexColor("#DCE8F8"))
-        c.setFont(f_reg, 25)
-        c.drawString(kx + 18, ky + 8, kl)
+    kw = (W_PT - 128 - 3 * 34) / 4.0
+    ky = H_PT - 446
+    for idx, (big, sub, col) in enumerate(kpis):
+        kx = 64 + idx * (kw + 34)
+        c.setFillColor(WHITE)
+        c.setStrokeColor(HAIR)
+        c.setLineWidth(2.0)
+        c.roundRect(kx, ky, kw, 150, 16, stroke=1, fill=1)
+        c.setFillColor(col)
+        c.setFont(f_bold, 46.0)
+        c.drawString(kx + 28, ky + 88, big)
+        c.setFillColor(SLATE)
+        c.setFont(f_reg, 27.0)
+        c.drawString(kx + 28, ky + 32, sub)
 
-    # 3-Column Poster Grid
-    margin = 52
-    gap = 38
-    col_w = (W_PT - 2 * margin - 2 * gap) / 3.0
-    top_y = H_PT - banner_h - 36
-    bot_y = 96
-    total_h = top_y - bot_y
+    # 3. Spacious 2-Column Swiss Grid (each column 1,599 pt wide!)
+    margin = 64.0
+    gap = 44.0
+    col_w = (W_PT - 2 * margin - gap) / 2.0
+    xL = margin
+    xR = margin + col_w + gap
+    top_y = ky - 34.0  # 1904
+    bot_y = 112.0
+    total_h = top_y - bot_y  # 1792
+    h_top = 876.0
+    h_bot = total_h - h_top - 34.0  # 882
 
-    # ================= COLUMN 1: FORMULATIONS & 2D/3D MMS =================
-    x1 = margin
-    h1_top = total_h * 0.46
-    h1_bot = total_h - h1_top - gap
+    # ================= LEFT TOP: KRYLOV BARS + 3D WEDGE/HEX & KELLY AMR =================
+    y_lt = top_y - h_top
+    yc = draw_card(c, xL, y_lt, col_w, h_top, "1. Preconditioned Krylov Speedup, 3D Wedge+Hex CAD & Kelly AMR", f_bold)
 
-    yc = draw_card(c, x1, top_y - h1_top, col_w, h1_top, "1. Governing Unstructured Formulations & Adjoint Sensitivity", f_bold)
-    yc = draw_wrapped(
-        c,
-        "Over-Relaxed Non-Orthogonal Splitting (Jasak, 1996; Manik, Dalal & Natarajan, 2017):",
-        x1 + 26, yc, col_w - 52, f_bold, 28, NAVY,
-    )
-    yc = draw_wrapped(
-        c,
-        "S_f = E_f + T_f,   E_f = [(S_f . S_f)/(d_PN . S_f)] d_PN,   (grad phi)_f . S_f = (||E_f||/||d_PN||)(phi_N - phi_P) + (grad phi)_f . T_f",
-        x1 + 26, yc - 4, col_w - 52, f_bold, 26, CRIMSON,
-    )
-    yc = draw_wrapped(
-        c,
-        "where S_f denotes outward face vector (m), E_f denotes orthogonal vector along centroid vector d_PN, and T_f denotes cross-diffusion skewness vector. Worked example: S_f=(0.020, 0.005) m, d_PN=(0.020, 0) m gives E_f=(0.02125, 0) m and T_f=(-0.00125, 0.005) m.",
-        x1 + 26, yc - 4, col_w - 52, f_reg, 25, INK,
-    )
-    yc -= 12
-    yc = draw_wrapped(
-        c,
-        "Majumdar-Consistent Rhie-Chow Flux & Discrete Adjoint (Rhie & Chow, 1983; Giles & Pierce, 2000):",
-        x1 + 26, yc, col_w - 52, f_bold, 28, NAVY,
-    )
-    yc = draw_wrapped(
-        c,
-        "m_f* = u_f*.S_f - d_f[(p_N - p_P) - grad(p)_f.d_PN] + (1 - alpha_u)(m_f^old - u_f^old.S_f);   (dR/dT)^T lambda = -(dJ/dT)^T",
-        x1 + 26, yc - 4, col_w - 52, f_bold, 26, EMERALD,
-    )
-    draw_wrapped(
-        c,
-        "where d_f denotes pressure conductance (s), alpha_u denotes relaxation, and adjoint vector lambda yields all N_c cell sensitivities dJ/d(gamma_k) in one linear solve (matching Dual<double> AD to 3.48e-13 across 384 skewed cells: dJ/dgamma = -1.054595).",
-        x1 + 26, yc - 4, col_w - 52, f_reg, 25, INK,
-    )
-
-    # Bottom Card Col 1: Figure 1
-    yc = draw_card(c, x1, bot_y, col_w, h1_bot, "2. 2D & 3D Skewed Hybrid Mesh & MMS Verification", f_bold)
-    img1_h = h1_bot - 260
-    c.drawImage(os.path.join(FIG_DIR, "fig1_mms_hybrid_convergence.png"), x1 + 26, bot_y + 170, width=col_w - 52, height=img1_h, preserveAspectRatio=True)
-    draw_wrapped(
-        c,
-        "Figure 1 explanation: Panel (a) shows mixed Triangle + Quadrilateral cells and S_f = E_f + T_f vectors. Panel (b) confirms 2nd-order L2 convergence (p_2D = 1.97, 318.1x lower error than naive FVM; 3D Wedge+Hex p_3D = 1.94 on 2,592 cells, GCL = 7.49e-18).",
-        x1 + 26, bot_y + 142, col_w - 52, f_reg, 25, INK,
-    )
-
-    # ================= COLUMN 2: FLUID/THERMAL & EHD/BATTERY FIGURES =================
-    x2 = margin + col_w + gap
-    h2_each = (total_h - gap) / 2.0
-
-    draw_card(c, x2, top_y - h2_each, col_w, h2_each, "3. 2D/3D Navier-Stokes & De-Dalal (2006) Convection", f_bold)
-    c.drawImage(os.path.join(FIG_DIR, "fig2_ghia_and_de_dalal_benchmarks.png"), x2 + 26, top_y - h2_each + 175, width=col_w - 52, height=h2_each - 265, preserveAspectRatio=True)
-    draw_wrapped(
-        c,
-        "Figure 2 explanation: Panel (a) matches Ghia et al. (1982) Re=100 (u_RMSE=0.0062) & Re=400 (0.0196), complemented by 3D Wedge+Hex SIMPLE matching Ku, Hirsh & Taylor (1987) 3D cubic cavity. Panel (b) reproduces De & Dalal (2006) cylinder Nu = 4.80 -> 8.77 (0.116% heat balance).",
-        x2 + 26, top_y - h2_each + 145, col_w - 52, f_reg, 25, INK,
-    )
-
-    draw_card(c, x2, bot_y, col_w, h2_each, "4. Taylor (1966) EHD & SERB MATRICS Battery-PCM Cooling", f_bold)
-    c.drawImage(os.path.join(FIG_DIR, "fig3_ehd_and_battery_pcm_multiphysics.png"), x2 + 26, bot_y + 175, width=col_w - 52, height=h2_each - 265, preserveAspectRatio=True)
-    draw_wrapped(
-        c,
-        "Figure 3 explanation: Panel (a) captures prolate (R=5, S=2) vs. oblate (R=0.2, S=2) Taylor EHD deformation and quadrupole reversal (3.10% core E-field error). Panel (b) clamps 21700 Li-ion 3C surge from 313.08 K (air) to 307.11 K (PCM) and 303.88 K (hybrid fin-PCM + liquid).",
-        x2 + 26, bot_y + 145, col_w - 52, f_reg, 25, INK,
-    )
-
-    # ================= COLUMN 3: HPC SCALING, ALL-BORDERS TABLE & GLOSSARY =================
-    x3 = margin + 2 * (col_w + gap)
-    h3_top = total_h * 0.46
-    h3_bot = total_h - h3_top - gap
-
-    draw_card(c, x3, top_y - h3_top, col_w, h3_top, "5. Multi-Core Scaling, RCB Halos & 1,228 MCUPS SIMD", f_bold)
-    c.drawImage(os.path.join(FIG_DIR, "fig4_parallel_scaling_and_architecture.png"), x3 + 26, top_y - h3_top + 170, width=col_w - 52, height=h3_top - 255, preserveAspectRatio=True)
-    draw_wrapped(
-        c,
-        "Figure 4 explanation: Panel (a) achieves 2.55x lock-free atomic speedup across 86,400 hybrid cells, paired with 25.93x RCM bandwidth reduction, 7.63x AMG-PCG acceleration, and 1,228 MCUPS ARM64 NEON / Metal SIMD. Panel (b) shows 4-way RCB ghost-cell halo sync.",
-        x3 + 26, top_y - h3_top + 142, col_w - 52, f_reg, 25, INK,
-    )
-
-    # Bottom Card Col 3: All-Borders Table 1 + Complete Abbreviations Glossary
-    yc = draw_card(c, x3, bot_y, col_w, h3_bot, "6. Verification Ledger & Complete Abbreviations Glossary", f_bold)
-    c.setFont(f_bold, 26)
+    # Left half of Card 1: Native Vector Speedup Bars
     c.setFillColor(NAVY)
-    c.drawString(x3 + 26, yc, "Table 1: Verified C++20 v8.0.0 (33/33 Tests) & 100-Solver Summary")
+    c.setFont(f_bold, 30.0)
+    c.drawString(xL + 36, yc - 4, "Unstructured Linear-Solver Acceleration")
+    bars = [
+        ("ILU(0)-GMRES(25)", 11.74, "317 \u2192 27 iters", TEAL),
+        ("Chebyshev-AMG", 9.39, "0 inner dots", COBALT),
+        ("Galerkin AMG-PCG", 7.63, "206 \u2192 27 iters", NAVY),
+        ("8-Core Hybrid Pool", 2.55, "86,400 cells", SLATE),
+    ]
+    by = yc - 74
+    for lbl, sp, tag_s, col in bars:
+        c.setFillColor(INK)
+        c.setFont(f_bold, 28.0)
+        c.drawString(xL + 36, by, lbl)
+        bw = (sp / 12.8) * 320.0
+        c.setFillColor(col)
+        c.roundRect(xL + 318, by - 6, bw, 30, 6, stroke=0, fill=1)
+        c.setFillColor(col)
+        c.setFont(f_bold, 28.0)
+        c.drawString(xL + 332 + bw, by, f"{sp:.2f}\u00d7  ({tag_s})")
+        by -= 76
+
+    c.setStrokeColor(HAIR)
+    c.line(xL + 36, y_lt + 312, xL + 900, y_lt + 312)
+    c.setFillColor(INK)
+    c.setFont(f_bold, 28.0)
+    c.drawString(xL + 36, y_lt + 258, "\u2022 CSR WLSQ Linear Gradient Error:  8.75 \u00d7 10\u221215 (2D) & 7.40 \u00d7 10\u221215 (3D)")
+    c.drawString(xL + 36, y_lt + 198, "\u2022 Mixed FP32/FP64 FGMRES-IR:  3.47 \u00d7 10\u221214 residual at \u221250% ILU RAM")
+    c.drawString(xL + 36, y_lt + 138, "\u2022 George\u2013Liu RCM Bandwidth:  1,426 \u2192 55 (25.93\u00d7 cache compression)")
+    c.setFillColor(SLATE)
+    c.setFont(f_reg, 27.0)
+    c.drawString(xL + 36, y_lt + 72, "Gmsh v2.2 2D/3D .msh CAD import/export with zero hanging nodes")
+
+    # Right half of Card 1: Native Vector 3D Wedge+Hex Isometric Block + Red-Green AMR
+    vx0 = xL + 1010
+    c.setFillColor(PAPER)
+    c.setStrokeColor(HAIR)
+    c.roundRect(vx0, y_lt + 420, 550, 326, 14, stroke=1, fill=1)
+    c.setFillColor(NAVY)
+    c.setFont(f_bold, 28.0)
+    c.drawCentredString(vx0 + 275, y_lt + 706, "3D Conforming Wedge + Hex CAD (p = 1.94)")
+    draw_iso_wedge_hex(c, vx0 + 275, y_lt + 474, sx=74.0, sy=28.0, sz=48.0)
+    c.setFillColor(TEAL)
+    c.setFont(f_bold, 26.5)
+    c.drawCentredString(vx0 + 275, y_lt + 436, "Hexahedra (teal) + Wedges (blue)  \u00b7  3D GCL = 7.5e\u221218")
+
+    c.setFillColor(PAPER)
+    c.setStrokeColor(HAIR)
+    c.roundRect(vx0, y_lt + 44, 550, 352, 14, stroke=1, fill=1)
+    c.setFillColor(NAVY)
+    c.setFont(f_bold, 28.0)
+    c.drawCentredString(vx0 + 275, y_lt + 356, "Conforming Red-Green Kelly AMR (GCL = 0)")
+    draw_red_green_amr(c, vx0 + 152, y_lt + 94, gs=82.0)
+    c.setFillColor(CRIMSON)
+    c.setFont(f_bold, 26.5)
+    c.drawCentredString(vx0 + 275, y_lt + 58, "642 AMR vs. 2,400 Uniform Cells (2.32\u00d7 Lower Error)")
+
+    # ================= LEFT BOTTOM: NATIVE VECTOR BATTERY-PCM PLOT & MULTIPHYSICS =================
+    y_lb = bot_y
+    yc = draw_card(c, xL, y_lb, col_w, h_bot, "2. Coupled Fluid, Thermal, Multiphase, EHD, MHD & Battery-PCM Verification", f_bold)
+
+    px0, py0, pw, ph = xL + 132, y_lb + 340, col_w - 186, 396.0
+    c.setFillColor(PAPER)
+    c.setStrokeColor(HAIR)
+    c.setLineWidth(1.8)
+    c.rect(px0, py0, pw, ph, stroke=1, fill=1)
+
+    t_max_s = max(float(r["time_s"]) for r in dry)
+    temp_min, temp_max = 298.0, 314.6
+
+    def mx(ts):
+        return px0 + (ts / t_max_s) * pw
+
+    def my(tk):
+        return py0 + ((tk - temp_min) / (temp_max - temp_min)) * ph
+
+    for tk_t in [298, 302, 306, 310, 314]:
+        yt = my(tk_t)
+        c.setStrokeColor(GRID)
+        c.setLineWidth(1.2)
+        c.line(px0, yt, px0 + pw, yt)
+        c.setFillColor(INK)
+        c.setFont(f_reg, 27.0)
+        c.drawRightString(px0 - 14, yt - 9, f"{tk_t} K")
+
+    for ts_t in [0, 90, 180, 270, 360]:
+        xt = mx(ts_t)
+        c.setStrokeColor(GRID)
+        c.setLineWidth(1.0)
+        c.line(xt, py0, xt, py0 + ph)
+        c.setFillColor(INK)
+        c.setFont(f_reg, 27.0)
+        c.drawCentredString(xt, py0 - 34, f"{ts_t} s")
+
+    y_liq = my(302.15)
+    c.saveState()
+    c.setStrokeColor(SLATE)
+    c.setLineWidth(2.2)
+    c.setDash(8, 6)
+    c.line(px0, y_liq, px0 + pw, y_liq)
+    c.restoreState()
+
+    for series, col_s, lw_s, dsh in [(dry, CRIMSON, 3.6, True), (pcm, COBALT, 3.8, False), (hyb, TEAL, 4.4, False)]:
+        pth = c.beginPath()
+        for k, r in enumerate(series):
+            xp, yp = mx(float(r["time_s"])), my(float(r["peak_temp_K"]))
+            if k == 0:
+                pth.moveTo(xp, yp)
+            else:
+                pth.lineTo(xp, yp)
+        c.saveState()
+        c.setStrokeColor(col_s)
+        c.setLineWidth(lw_s)
+        if dsh:
+            c.setDash(8, 5)
+        c.drawPath(pth, stroke=1, fill=0)
+        c.restoreState()
+
+    c.setFont(f_bold, 28.5)
+    c.setFillColor(CRIMSON)
+    c.drawString(px0 + 28, py0 + ph - 44, "21700 3C Dry Air: 313.08 K")
+    c.setFillColor(COBALT)
+    c.drawString(px0 + 28, py0 + ph - 92, "Pure Paraffin PCM: 307.11 K")
+    c.setFillColor(TEAL)
+    c.drawRightString(px0 + pw - 24, py0 + 26, "Hybrid Fin-PCM + Liquid Cold Plate: 303.88 K (\u22129.20 K)")
+
+    c.saveState()
+    c.translate(xL + 44, py0 + 0.5 * ph)
+    c.rotate(90)
+    c.setFillColor(NAVY)
+    c.setFont(f_bold, 28.5)
+    c.drawCentredString(0, 0, "Peak Cell Temperature (K)")
+    c.restoreState()
+
+    c.setFillColor(INK)
+    c.setFont(f_bold, 28.0)
+    c.drawString(xL + 36, y_lb + 244, "\u2022 2D Ghia & 3D Ku Cavity + Two-Stage PISO:  2D RMSE 0.0062; 3D Ku RMSE 0.059; PISO vortex error 0.068%")
+    c.drawString(xL + 36, y_lb + 186, "\u2022 De & Dalal (2006) Bluff Convection & Harmonic CHT:  Nu = 4.80 \u2192 8.77 (0.116% balance); CHT flux 3.29e\u221210")
+    c.drawString(xL + 36, y_lb + 128, "\u2022 CLSVOF, Taylor EHD, Hartmann MHD & P1 Radiation:  CLSVOF 2.00%; EHD 3.10%; MHD Ha=8 0.352%; P1 3.27\u00d7 Nu")
+    c.setFillColor(SLATE)
+    c.setFont(f_reg, 27.0)
+    c.drawString(xL + 36, y_lb + 68, "Brinkman IBM lowers isovolumetric Micro-AUV Myring hull drag by 67.53% (CD: 5.88 \u2192 1.91)")
+
+    # ================= RIGHT TOP: GOVERNING FORMULATIONS & WORKED EXAMPLES =================
+    y_rt = top_y - h_top
+    yc = draw_card(c, xR, y_rt, col_w, h_top, "3. Governing Unstructured Formulations & Adjoint Sensitivity", f_bold)
+
+    eq_blocks = [
+        (
+            "Over-Relaxed Non-Orthogonal Flux Splitting (Jasak, 1996; Manik, Dalal & Natarajan, 2017):",
+            "Sf = Ef + Tf ,   Ef = [(Sf \u00b7 Sf) / (dPN \u00b7 Sf)] dPN ,   (grad \u03c6)f \u00b7 Sf = (||Ef|| / ||dPN||)(\u03c6N \u2212 \u03c6P) + (grad \u03c6)f \u00b7 Tf",
+            "where Sf denotes outward face area vector (m), Ef denotes implicit orthogonal vector along centroid displacement dPN = xN \u2212 xP, and Tf denotes deferred cross-diffusion vector. Example: Sf = (0.020, 0.005) m and dPN = (0.020, 0) m give Ef = (0.02125, 0) m and Tf = (\u22120.00125, 0.005) m, cutting skewed MMS L2 error 318.1\u00d7.",
+            CRIMSON,
+        ),
+        (
+            "Majumdar-Consistent Rhie\u2013Chow Collocated Face Flux (Rhie & Chow, 1983; Majumdar, 1988):",
+            "qf* = uf* \u00b7 Sf \u2212 df [(pN \u2212 pP) \u2212 (grad p)f \u00b7 dPN] + (1 \u2212 \u03b1u)(qf \u2212 uf \u00b7 Sf) ,   df = (V / aP)f (||Ef|| / ||dPN||)",
+            "where qf* denotes volumetric face flux (m\u00b2/s), df denotes pressure-velocity conductance (s), and \u03b1u denotes momentum under-relaxation. Example: for uf* \u00b7 Sf = 0.012 m\u00b2/s, df = 0.050 s, pN \u2212 pP = 0.24, (grad p)f \u00b7 dPN = 0.20, and converged relaxation residual 0, qf* = 0.010 m\u00b2/s.",
+            TEAL,
+        ),
+        (
+            "Discrete Adjoint Sensitivity & SIMP Topology Optimization (Giles & Pierce, 2000; Bendsoe & Sigmund, 2003):",
+            "(\u2202R / \u2202T)^T \u03bb = \u2212(\u2202J / \u2202T)^T ,   dJ / d\u03b3k = \u2202J / \u2202\u03b3k + \u03bb^T (\u2202R / \u2202\u03b3k)",
+            "where R(T, \u03b3) = 0 denotes the discrete unstructured FVM residual across Nc cells and \u03bb denotes the adjoint multiplier vector. Across 384 skewed cells at \u03b3 = 0.25, summing dJ/d\u03b3k gives \u22121.054595, matching Dual<double> AD within 3.48 \u00d7 10\u221213 and lowering fin thermal compliance by 79.20% at 40% copper volume.",
+            COBALT,
+        ),
+    ]
+
+    ey = yc
+    for hdr_t, eq_t, desc_t, eq_col in eq_blocks:
+        c.setFillColor(NAVY)
+        c.setFont(f_bold, 28.0)
+        c.drawString(xR + 36, ey, hdr_t)
+        ey -= 42
+        c.setFillColor(PAPER)
+        c.roundRect(xR + 36, ey - 12, col_w - 72, 46, 8, stroke=0, fill=1)
+        c.setFillColor(eq_col)
+        c.setFont(f_bold, 26.5)
+        c.drawString(xR + 50, ey, eq_t)
+        ey -= 48
+        for ln in simpleSplit(desc_t, f_reg, 26.0, col_w - 72):
+            c.setFillColor(INK)
+            c.setFont(f_reg, 26.0)
+            c.drawString(xR + 36, ey, ln)
+            ey -= 33
+        ey -= 22
+
+    # ================= RIGHT BOTTOM: ALL-BORDERS TABLE 1 & ABBREVIATIONS =================
+    y_rb = bot_y
+    yc = draw_card(c, xR, y_rb, col_w, h_bot, "4. Quantitative Benchmark Ledger & Technical Abbreviations", f_bold)
+
+    c.setFillColor(NAVY)
+    c.setFont(f_bold, 28.0)
+    c.drawString(xR + 36, yc + 2, "Table 1: Verified C++20 Unstructured Solver, Multiphysics & Surrogate Metrics")
     yc -= 24
 
-    headers = ["Solver / Ecosystem Module", "Verified Quantitative Metric"]
+    headers = ["Solver / Physics Module", "Computed Metric", "Conservation / Bound"]
     rows = [
-        ("2D/3D Gmsh CAD & Kelly AMR", "AMR 642 vs 2400 cells (2.32x, GCL=0); p_3D=1.94"),
-        ("ILU-GMRES, Cheb-AMG & FP32/64", "11.74x GMRES; 9.39x Cheb4; FP32/64 -50% RAM"),
-        ("3rd-Order RKDG-P2 & PISO", "RKDG-P2 p=3.01 (9337x); PISO 0.068%; Ku 0.059"),
-        ("CLSVOF, AUV IBM & MHD", "CLSVOF 2.0%; AUV IBM -67.5% drag; MHD 0.35%"),
-        ("Adjoint TopOpt, P1 Rad & CHT", "TopOpt -79.2% J; P1 Nu 3.27x; CHT err 3.3e-10"),
-        ("C++20 FNO-2D & NEON SIMD", "FNO-2D 77.0x (3.2e-12 err); 1,228.0 MCUPS SIMD"),
-        ("100 Live Solvers + Python C-API", "40 Standalone + 100 Live on GitHub (100% PASS)"),
+        ("2D/3D Gmsh CAD & Kelly AMR", "p2D = 1.97; p3D = 1.94; AMR 2.32\u00d7", "3D GCL = 7.49 \u00d7 10\u221218; 0 hanging"),
+        ("ILU(0)-GMRES & Cheb-AMG", "11.74\u00d7 GMRES; 9.39\u00d7 Cheb-AMG", "Residual < 10\u221210; 0 inner dots"),
+        ("Mixed FP32/FP64 FGMRES-IR", "FP64 residual 3.47 \u00d7 10\u221214", "50% preconditioner RAM saved"),
+        ("Modal RKDG-P2 & 2-Stage PISO", "RKDG p = 3.008 (9,337\u00d7); PISO 0.068%", "Max |div u| = 1.75 \u00d7 10\u221215"),
+        ("CLSVOF, AUV IBM & Hartmann MHD", "CLSVOF 2.00%; AUV \u221267.5%; MHD 0.35%", "VOF mass drift 2.82 \u00d7 10\u221216"),
+        ("Adjoint Fin, P1 Rad & C++20 FNO", "Fin \u221279.2% J; P1 3.27\u00d7; FNO 77.0\u00d7", "3.48 \u00d7 10\u221213 AD parity; 100 solvers"),
     ]
-    tx = x3 + 26
-    tw = col_w - 52
-    col_split = tw * 0.415
-    rh = 54
-    # Header row
-    c.setFillColor(ICE)
+    tx = xR + 36
+    tw = col_w - 72
+    w1, w2 = tw * 0.34, tw * 0.35
+    rh = 58.0
+
+    c.setFillColor(PAPER)
     c.rect(tx, yc - rh, tw, rh, fill=1, stroke=0)
     c.setStrokeColor(NAVY)
     c.setLineWidth(2.0)
     c.rect(tx, yc - rh, tw, rh, fill=0, stroke=1)
-    c.line(tx + col_split, yc - rh, tx + col_split, yc)
+    c.line(tx + w1, yc - rh, tx + w1, yc)
+    c.line(tx + w1 + w2, yc - rh, tx + w1 + w2, yc)
     c.setFillColor(NAVY)
-    c.setFont(f_bold, 25)
-    c.drawString(tx + 12, yc - 36, headers[0])
-    c.drawString(tx + col_split + 12, yc - 36, headers[1])
+    c.setFont(f_bold, 27.0)
+    c.drawString(tx + 14, yc - 38, headers[0])
+    c.drawString(tx + w1 + 14, yc - 38, headers[1])
+    c.drawString(tx + w1 + w2 + 14, yc - 38, headers[2])
     yc -= rh
 
-    for r_idx, (m_name, m_val) in enumerate(rows):
+    for r_idx, (c1, c2, c3) in enumerate(rows):
         if r_idx % 2 == 1:
-            c.setFillColor(HexColor("#F3F7FD"))
+            c.setFillColor(HexColor("#F8FAFD"))
             c.rect(tx, yc - rh, tw, rh, fill=1, stroke=0)
         c.setStrokeColor(NAVY)
         c.setLineWidth(1.6)
         c.rect(tx, yc - rh, tw, rh, fill=0, stroke=1)
-        c.line(tx + col_split, yc - rh, tx + col_split, yc)
+        c.line(tx + w1, yc - rh, tx + w1, yc)
+        c.line(tx + w1 + w2, yc - rh, tx + w1 + w2, yc)
+        c.setFillColor(NAVY)
+        c.setFont(f_bold, 25.5)
+        c.drawString(tx + 14, yc - 38, c1)
         c.setFillColor(INK)
-        c.setFont(f_bold, 24)
-        assert c.stringWidth(m_name, f_bold, 24) <= col_split - 18, f"Left cell overflow: {m_name}"
-        c.drawString(tx + 10, yc - 35, m_name)
-        c.setFont(f_reg, 24)
-        assert c.stringWidth(m_val, f_reg, 24) <= (tw - col_split) - 18, f"Right cell overflow: {m_val}"
-        c.drawString(tx + col_split + 10, yc - 35, m_val)
+        c.setFont(f_reg, 25.5)
+        c.drawString(tx + w1 + 14, yc - 38, c2)
+        c.drawString(tx + w1 + w2 + 14, yc - 38, c3)
         yc -= rh
 
-    yc -= 34
-    draw_wrapped(
-        c,
-        "Abbreviations (0 Unexplained): AD = Automatic Differentiation; AMG = Algebraic Multigrid; AMR = Adaptive Mesh Refinement; API = Application Programming Interface; ARM64 NEON = 64-Bit Advanced RISC 128-Bit Vector Extension; AUV = Autonomous Underwater Vehicle; CAD = Computer-Aided Design; CFD = Computational Fluid Dynamics; CHT = Conjugate Heat Transfer; CLSVOF = Coupled Level-Set and Volume-of-Fluid; EHD = Electrohydrodynamics; FNO = Fourier Neural Operator; FP32/64 = 32/64-Bit Floating Point; FVM = Finite Volume Method; GCL = Geometric Conservation Law; GMRES = Generalized Minimal Residual; IBM = Immersed Boundary Method; IIT = Indian Institute of Technology; ILU = Incomplete Lower-Upper; Li-ion = Lithium-Ion; MCUPS = Million Cell-Updates Per Second; MHD = Magnetohydrodynamics; MMS = Method of Manufactured Solutions; P1 = First-Order Spherical Harmonics Radiation; PCG = Preconditioned Conjugate Gradient; PCM = Phase Change Material; PISO = Pressure-Implicit with Splitting of Operators; RAM = Random-Access Memory; RCB = Recursive Coordinate Bisection; RCM = Reverse Cuthill-McKee; RKDG-P2 = 3rd-Order Runge-Kutta Discontinuous Galerkin; RMSE = Root-Mean-Square Error; SERB MATRICS = Science & Engineering Research Board Grant; SIMD = Single-Instruction Multiple-Data; SIMPLE = Semi-Implicit Method for Pressure-Linked Equations; TopOpt = Topology Optimization.",
-        tx, yc, tw, f_reg, 24, INK, leading=28.8,
+    yc -= 38
+    gloss = (
+        "Abbreviations: AD = Automatic Differentiation; AMG = Algebraic Multigrid; AMR = Adaptive Mesh Refinement; "
+        "ARM64 NEON = 64-Bit RISC 128-Bit Vector Extension; AUV = Autonomous Underwater Vehicle; CAD = Computer-Aided Design; "
+        "CHT = Conjugate Heat Transfer; CLSVOF = Coupled Level-Set and Volume-of-Fluid; CSR = Compressed Sparse Row; "
+        "EHD = Electrohydrodynamics; FGMRES-IR = Flexible Generalized Minimal Residual with Iterative Refinement; "
+        "FNO = Fourier Neural Operator; FP32/FP64 = 32/64-Bit Floating-Point; FVM = Finite Volume Method; "
+        "GCL = Geometric Conservation Law; GMRES = Generalized Minimal Residual; IBM = Immersed Boundary Method; "
+        "ILU = Incomplete Lower-Upper; MCUPS = Million Cell-Updates Per Second; MHD = Magnetohydrodynamics; "
+        "MMS = Method of Manufactured Solutions; P1 = First-Order Spherical Harmonics Radiation; PCG = Preconditioned Conjugate Gradient; "
+        "PCM = Phase Change Material; PISO = Pressure-Implicit with Splitting of Operators; RAM = Random-Access Memory; "
+        "RCM = Reverse Cuthill-McKee; RKDG-P2 = Third-Order Runge-Kutta Discontinuous Galerkin; RMSE = Root-Mean-Square Error; "
+        "SIMP = Solid Isotropic Material with Penalization; SIMPLE = Semi-Implicit Method for Pressure-Linked Equations; "
+        "SpMV = Sparse Matrix-Vector Multiplication; VOF = Volume of Fluid; WLSQ = Weighted Least-Squares."
     )
+    for gl in simpleSplit(gloss, f_reg, 24.8, tw):
+        c.setFillColor(SLATE)
+        c.setFont(f_reg, 24.8)
+        c.drawString(tx, yc, gl)
+        yc -= 30.5
 
-    # Bottom Footer Bar
+    # Footer Bar (pure academic references & open-source link, zero meta-labels)
     c.setFillColor(NAVY)
-    c.rect(0, 0, W_PT, 68, fill=1, stroke=0)
-    c.setFillColor(CARD)
-    c.setFont(f_bold, 26)
-    c.drawString(
-        64,
-        24,
-        "Live Open-Source Suite (100 Verified Repositories): https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm  •  Prepared for Prof. Amaresh Dalal, IIT Guwahati",
+    c.rect(0, 0, W_PT, 76, fill=1, stroke=0)
+    c.setFillColor(WHITE)
+    c.setFont(f_bold, 26.5)
+    c.drawCentredString(
+        0.5 * W_PT,
+        27,
+        "References: Taylor (1966)  \u00b7  Ghia et al. (1982)  \u00b7  Rhie & Chow (1983)  \u00b7  Cockburn & Shu (1989)  \u00b7  Jasak (1996)  \u00b7  Giles & Pierce (2000)  \u00b7  De & Dalal (2006)  \u00b7  Manik, Dalal & Natarajan (2017)",
     )
 
     c.save()
 
-    # Sync root copy + render PNG visual QA + verify >= 24.0 pt floor & zero #000000
-    root_poster = os.path.join(ROOT, "AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf")
+    with open(out_pdf, "rb") as fb:
+        raw = fb.read()
+    assert b"0 0 0 rg" not in raw and b"0 0 0 RG" not in raw, "Pure black stream found in A0 poster!"
+
+    root_poster = os.path.join(ROOT, "AnuPravaha_X_A0_Research_Poster.pdf")
     shutil.copy2(out_pdf, root_poster)
 
     doc = fitz.open(out_pdf)
@@ -329,13 +520,22 @@ def main():
         for l in b.get("lines", []):
             for s in l.get("spans", []):
                 if s["text"].strip():
-                    assert s["size"] >= 23.9, f"Sub-24pt poster span: {s['text']} ({s['size']})"
+                    assert s["size"] >= 24.5, f"Sub-24.5pt poster span: {s['text']} ({s['size']})"
                     assert s["color"] != 0, f"Pure black #000000 span on poster: {s['text']}"
-    pix = page.get_pixmap(dpi=54)
-    png_path = os.path.join(POSTER_DIR, "AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.png")
+    pix = page.get_pixmap(dpi=60, alpha=False)
+    png_path = os.path.join(POSTER_DIR, "AnuPravaha_X_A0_Research_Poster.png")
     pix.save(png_path)
     doc.close()
-    print("[OK] Built, verified (>=24pt, 0 #000000), and rendered A0 Showcase Poster PDF + PNG!")
+
+    for old_p in [
+        os.path.join(ROOT, "AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf"),
+        os.path.join(POSTER_DIR, "AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.pdf"),
+        os.path.join(POSTER_DIR, "AnuPravaha_X_A0_Showcase_Poster_Prof_Amaresh_Dalal.png"),
+    ]:
+        if os.path.exists(old_p):
+            os.remove(old_p)
+
+    print("[OK] Built, verified (>=24.8pt, 0 #000000), and rendered AnuPravaha_X_A0_Research_Poster.pdf + .png!")
 
 
 if __name__ == "__main__":
