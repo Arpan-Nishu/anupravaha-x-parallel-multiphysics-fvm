@@ -110,7 +110,7 @@
         {
           "label": "2D and 3D hybrid mesh core",
           "pct": 100,
-          "metric": "GCL = 7.5e−18",
+          "metric": "GCL = 7.5×10⁻¹⁸",
           "status": "done",
           "detail": "Triangles, quads, wedges, hexahedra"
         },
@@ -158,7 +158,7 @@
       "explanation": "Panel (a) pairs 3D hexahedra and wedges (p = 1.94) with Kelly AMR (0 hanging nodes, 2.32× error cut); Panel (b) maps the 5-stage C++20 pipeline.",
       "tiles": [
         {
-          "value": "7.5e−18",
+          "value": "7.5×10⁻¹⁸",
           "label": "3D Wedge+Hex GCL"
         },
         {
@@ -192,7 +192,7 @@
           "label": "3D Wedge+Hex order"
         },
         {
-          "value": "8.7e−15",
+          "value": "8.7×10⁻¹⁵",
           "label": "WLSQ linear error"
         }
       ],
@@ -313,7 +313,7 @@
           "label": "PISO decay error"
         },
         {
-          "value": "3.3e−10",
+          "value": "3.3×10⁻¹⁰",
           "label": "CHT flux balance"
         }
       ],
@@ -440,7 +440,7 @@
       "pairs": [
         {
           "q": "How do you prevent singular least-squares gradient matrices on boundary corner triangles?",
-          "a": "A corner triangle shares only one interior face neighbor, making face-only 2×2 normal matrices rank-deficient. Assembling WLSQ over vertex-sharing cell stencils provides 8 to 14 neighbors everywhere and reaches 8.75e−15 linear error."
+          "a": "A corner triangle shares only one interior face neighbor, making face-only 2×2 normal matrices rank-deficient. Assembling WLSQ over vertex-sharing cell stencils provides 8 to 14 neighbors everywhere and reaches 8.75×10⁻¹⁵ linear error."
         },
         {
           "q": "Why does 8-thread unstructured FVM speedup saturate at 2.55× on unified-memory processors?",

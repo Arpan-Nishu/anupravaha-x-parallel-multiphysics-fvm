@@ -1416,7 +1416,7 @@ def build_fig8():
     draw_arrow_2d(c, 304, 184, 316, 184, COBALT, lw=1.8, head=5.0)
 
     bot_cards = [
-        (12, 14, 216, 102, CRIMSON, ROSE_FILL, "4. Coupled Multiphysics", "SIMPLE & PISO (0.068% err)", "CLSVOF | EHD | Battery PCM", "MHD (0.35%) | P1 Rad | AUV-IBM"),
+        (12, 14, 216, 102, CRIMSON, ROSE_FILL, "4. Coupled Multiphysics", "SIMPLE & PISO (0.068% err)", "CLSVOF | EHD | Battery PCM", None),
         (244, 14, 212, 102, SLATE, SLATE_FILL, "5. Adjoint, C-ABI & FNO", "Discrete Adjoint Sensitivity", "Fin Optimization (\u221279.2%)", "C++20 FNO-2D (77\u00d7) | 100 Solvers"),
     ]
     for cx, cy, cw, ch, hdr_c, bg_c, t0, l1, l2, l3 in bot_cards:
@@ -1434,9 +1434,20 @@ def build_fig8():
         c.setFont("TNR", 14.0)
         c.drawCentredString(cx + 0.5 * cw, cy + 56, l1)
         c.drawCentredString(cx + 0.5 * cw, cy + 34, l2)
-        c.setFillColor(NAVY if hdr_c == SLATE else hdr_c)
-        c.setFont("TNR-B", 14.0)
-        c.drawCentredString(cx + 0.5 * cw, cy + 11, l3)
+        if l3 is not None:
+            c.setFillColor(NAVY if hdr_c == SLATE else hdr_c)
+            c.setFont("TNR-B", 14.0)
+            c.drawCentredString(cx + 0.5 * cw, cy + 11, l3)
+        else:
+            draw_tokens_centred(
+                c,
+                cx + 0.5 * cw,
+                cy + 11,
+                [("MHD (0.35%) | P", 0), ("1", -2.2), (" Rad | AUV-IBM", 0)],
+                font="TNR-B",
+                size=14.0,
+                color=CRIMSON,
+            )
 
     c.saveState()
     c.setStrokeColor(TEAL)
@@ -1599,7 +1610,15 @@ def build_graphical_abstract():
     c.setFont("TNR-B", 17.0)
     c.drawString(x2 + 22, cy + 112, "Ghia RMSE: 0.0062  \u00b7  PISO: 0.068%")
     c.drawString(x2 + 22, cy + 80, "CLSVOF \u0394p: 2.00%  \u00b7  MHD: 0.35%")
-    c.drawString(x2 + 22, cy + 48, "De\u2013Dalal Nu: 8.77  \u00b7  P1 Rad: 3.27\u00d7")
+    draw_tokens(
+        c,
+        x2 + 22,
+        cy + 48,
+        [("De\u2013Dalal Nu: 8.77  \u00b7  P", 0), ("1", -2.5), (" Rad: 3.27\u00d7", 0)],
+        font="TNR-B",
+        size=17.0,
+        color=INK,
+    )
     c.setFillColor(SLATE)
     c.setFont("TNR", 16.5)
     c.drawString(x2 + 22, cy + 12, "Taylor EHD core field within 3.10%")
@@ -1614,7 +1633,16 @@ def build_graphical_abstract():
 
     c.setFillColor(PANEL_BG)
     c.roundRect(x3 + 22, cy + 148, cw - 44, 138, 8, stroke=0, fill=1)
-    draw_iso_wedge_hex_block(c, x3 + 160, cy + 166, sx=40.0, sy=16.5, sz=26.5)
+    draw_iso_wedge_hex_block(c, x3 + 160, cy + 172, sx=38.0, sy=15.5, sz=24.5)
+    draw_tokens_centred(
+        c,
+        x3 + 160,
+        cy + 154,
+        [("Hex + Wedge  \u00b7  3D GCL = 7.5 \u00d7 10", 0), ("\u221218", 4.0)],
+        font="TNR-B",
+        size=14.2,
+        color=COBALT,
+    )
 
     c.setFillColor(TEAL)
     c.setFont("TNR-B", 27.5)

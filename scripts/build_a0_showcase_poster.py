@@ -9,6 +9,7 @@ zero #000000 pure black, plain author names, and zero meta-labels).
 
 import csv
 import os
+import re
 import shutil
 
 import fitz
@@ -53,6 +54,38 @@ def register_tnr():
         pdfmetrics.registerFont(TTFont("TNR-Bold", bld))
         return "TNR", "TNR-Bold"
     return "Times-Roman", "Times-Bold"
+
+
+_MATH_TOKEN_RE = re.compile(r"(\^\{[^{}]+\}|_\{[^{}]+\})")
+
+
+def parse_math_tokens(text, sub_dy=-5.0, sup_dy=7.5):
+    tokens = []
+    for part in _MATH_TOKEN_RE.split(text):
+        if not part:
+            continue
+        if part.startswith("^{") and part.endswith("}"):
+            tokens.append((part[2:-1], sup_dy))
+        elif part.startswith("_{") and part.endswith("}"):
+            tokens.append((part[2:-1], sub_dy))
+        else:
+            tokens.append((part, 0.0))
+    return tokens
+
+
+def draw_math_str(c, x, y, text, font, size, color, sub_dy=-5.0, sup_dy=7.5, centred=False):
+    tokens = parse_math_tokens(text, sub_dy=sub_dy, sup_dy=sup_dy)
+    c.setFillColor(color)
+    c.setFont(font, size)
+    if centred:
+        total_w = sum(c.stringWidth(t, font, size) for t, _ in tokens)
+        cx = x - 0.5 * total_w
+    else:
+        cx = x
+    for txt, dy in tokens:
+        c.drawString(cx, y + dy, txt)
+        cx += c.stringWidth(txt, font, size)
+    return cx
 
 
 def draw_card(c, x, y, w, h, title, f_bold):
@@ -255,11 +288,21 @@ def main():
 
     c.setStrokeColor(HAIR)
     c.line(xL + 36, y_lt + 312, xL + 900, y_lt + 312)
-    c.setFillColor(INK)
-    c.setFont(f_bold, 28.0)
-    c.drawString(xL + 36, y_lt + 258, "\u2022 CSR WLSQ Linear Gradient Error:  8.75 \u00d7 10\u221215 (2D) & 7.40 \u00d7 10\u221215 (3D)")
-    c.drawString(xL + 36, y_lt + 198, "\u2022 Mixed FP32/FP64 FGMRES-IR:  3.47 \u00d7 10\u221214 residual at \u221250% ILU RAM")
-    c.drawString(xL + 36, y_lt + 138, "\u2022 George\u2013Liu RCM Bandwidth:  1,426 \u2192 55 (25.93\u00d7 cache compression)")
+    draw_math_str(
+        c, xL + 36, y_lt + 258,
+        "\u2022 CSR WLSQ Linear Gradient Error:  8.75 \u00d7 10^{\u221215} (2D) & 7.40 \u00d7 10^{\u221215} (3D)",
+        f_bold, 28.0, INK,
+    )
+    draw_math_str(
+        c, xL + 36, y_lt + 198,
+        "\u2022 Mixed FP32/FP64 FGMRES-IR:  3.47 \u00d7 10^{\u221214} residual at \u221250% ILU RAM",
+        f_bold, 28.0, INK,
+    )
+    draw_math_str(
+        c, xL + 36, y_lt + 138,
+        "\u2022 George\u2013Liu RCM Bandwidth:  1,426 \u2192 55 (25.93\u00d7 cache compression)",
+        f_bold, 28.0, INK,
+    )
     c.setFillColor(SLATE)
     c.setFont(f_reg, 27.0)
     c.drawString(xL + 36, y_lt + 72, "Gmsh v2.2 2D/3D .msh CAD import/export with zero hanging nodes")
@@ -273,9 +316,11 @@ def main():
     c.setFont(f_bold, 28.0)
     c.drawCentredString(vx0 + 275, y_lt + 706, "3D Conforming Wedge + Hex CAD (p = 1.94)")
     draw_iso_wedge_hex(c, vx0 + 275, y_lt + 474, sx=74.0, sy=28.0, sz=48.0)
-    c.setFillColor(TEAL)
-    c.setFont(f_bold, 26.5)
-    c.drawCentredString(vx0 + 275, y_lt + 436, "Hexahedra (teal) + Wedges (blue)  \u00b7  3D GCL = 7.5e\u221218")
+    draw_math_str(
+        c, vx0 + 275, y_lt + 436,
+        "Hex (teal) + Wedge (blue)  \u00b7  3D GCL = 7.5 \u00d7 10^{\u221218}",
+        f_bold, 26.5, TEAL, centred=True,
+    )
 
     c.setFillColor(PAPER)
     c.setStrokeColor(HAIR)
@@ -365,14 +410,26 @@ def main():
     c.drawCentredString(0, 0, "Peak Cell Temperature (K)")
     c.restoreState()
 
-    c.setFillColor(INK)
-    c.setFont(f_bold, 28.0)
-    c.drawString(xL + 36, y_lb + 244, "\u2022 2D Ghia & 3D Ku Cavity + Two-Stage PISO:  2D RMSE 0.0062; 3D Ku RMSE 0.059; PISO vortex error 0.068%")
-    c.drawString(xL + 36, y_lb + 186, "\u2022 De & Dalal (2006) Bluff Convection & Harmonic CHT:  Nu = 4.80 \u2192 8.77 (0.116% balance); CHT flux 3.29e\u221210")
-    c.drawString(xL + 36, y_lb + 128, "\u2022 CLSVOF, Taylor EHD, Hartmann MHD & P1 Radiation:  CLSVOF 2.00%; EHD 3.10%; MHD Ha=8 0.352%; P1 3.27\u00d7 Nu")
-    c.setFillColor(SLATE)
-    c.setFont(f_reg, 27.0)
-    c.drawString(xL + 36, y_lb + 68, "Brinkman IBM lowers isovolumetric Micro-AUV Myring hull drag by 67.53% (CD: 5.88 \u2192 1.91)")
+    draw_math_str(
+        c, xL + 36, y_lb + 244,
+        "\u2022 2D Ghia & 3D Ku Cavity + Two-Stage PISO:  2D RMSE 0.0062; 3D Ku RMSE 0.059; PISO vortex error 0.068%",
+        f_bold, 28.0, INK,
+    )
+    draw_math_str(
+        c, xL + 36, y_lb + 186,
+        "\u2022 De & Dalal (2006) Bluff Convection & Harmonic CHT:  Nu = 4.80 \u2192 8.77 (0.116% balance); CHT flux 3.29 \u00d7 10^{\u221210}",
+        f_bold, 28.0, INK,
+    )
+    draw_math_str(
+        c, xL + 36, y_lb + 128,
+        "\u2022 CLSVOF, Taylor EHD, Hartmann MHD & P_{1} Radiation:  CLSVOF 2.00%; EHD 3.10%; MHD Ha = 8 0.352%; P_{1} 3.27\u00d7 Nu",
+        f_bold, 28.0, INK,
+    )
+    draw_math_str(
+        c, xL + 36, y_lb + 68,
+        "Brinkman IBM lowers isovolumetric Micro-AUV Myring hull drag by 67.53% (C_{D}: 5.88 \u2192 1.91)",
+        f_reg, 27.0, SLATE,
+    )
 
     # ================= RIGHT TOP: GOVERNING FORMULATIONS & WORKED EXAMPLES =================
     y_rt = top_y - h_top
@@ -381,42 +438,49 @@ def main():
     eq_blocks = [
         (
             "Over-Relaxed Non-Orthogonal Flux Splitting (Jasak, 1996; Manik, Dalal & Natarajan, 2017):",
-            "Sf = Ef + Tf ,   Ef = [(Sf \u00b7 Sf) / (dPN \u00b7 Sf)] dPN ,   (grad \u03c6)f \u00b7 Sf = (||Ef|| / ||dPN||)(\u03c6N \u2212 \u03c6P) + (grad \u03c6)f \u00b7 Tf",
-            "where Sf denotes outward face area vector (m), Ef denotes implicit orthogonal vector along centroid displacement dPN = xN \u2212 xP, and Tf denotes deferred cross-diffusion vector. Example: Sf = (0.020, 0.005) m and dPN = (0.020, 0) m give Ef = (0.02125, 0) m and Tf = (\u22120.00125, 0.005) m, cutting skewed MMS L2 error 318.1\u00d7.",
+            "S_{f} = E_{f} + T_{f} ,   E_{f} = [(S_{f} \u00b7 S_{f}) / (d_{PN} \u00b7 S_{f})] d_{PN} ,   (grad \u03c6)_{f} \u00b7 S_{f} = (||E_{f}|| / ||d_{PN}||)(\u03c6_{N} \u2212 \u03c6_{P}) + (grad \u03c6)_{f} \u00b7 T_{f}",
+            [
+                "where S_{f} denotes outward face area vector (m), E_{f} denotes implicit orthogonal vector along centroid displacement d_{PN} = x_{N} \u2212 x_{P},",
+                "and T_{f} denotes deferred cross-diffusion vector. Example: S_{f} = (0.020, 0.005) m and d_{PN} = (0.020, 0) m give E_{f} = (0.02125, 0) m",
+                "and T_{f} = (\u22120.00125, 0.005) m, cutting skewed MMS L_{2} error 318.1\u00d7.",
+            ],
             CRIMSON,
         ),
         (
             "Majumdar-Consistent Rhie\u2013Chow Collocated Face Flux (Rhie & Chow, 1983; Majumdar, 1988):",
-            "qf* = uf* \u00b7 Sf \u2212 df [(pN \u2212 pP) \u2212 (grad p)f \u00b7 dPN] + (1 \u2212 \u03b1u)(qf \u2212 uf \u00b7 Sf) ,   df = (V / aP)f (||Ef|| / ||dPN||)",
-            "where qf* denotes volumetric face flux (m\u00b2/s), df denotes pressure-velocity conductance (s), and \u03b1u denotes momentum under-relaxation. Example: for uf* \u00b7 Sf = 0.012 m\u00b2/s, df = 0.050 s, pN \u2212 pP = 0.24, (grad p)f \u00b7 dPN = 0.20, and converged relaxation residual 0, qf* = 0.010 m\u00b2/s.",
+            "q_{f}* = u_{f}* \u00b7 S_{f} \u2212 d_{f} [(p_{N} \u2212 p_{P}) \u2212 (grad p)_{f} \u00b7 d_{PN}] + (1 \u2212 \u03b1_{u})(q_{f} \u2212 u_{f} \u00b7 S_{f}) ,   d_{f} = (V / a_{P})_{f} (||E_{f}|| / ||d_{PN}||)",
+            [
+                "where q_{f}* denotes volumetric face flux (m\u00b2/s), d_{f} denotes pressure-velocity conductance (s), and \u03b1_{u} denotes momentum under-relaxation.",
+                "Example: for u_{f}* \u00b7 S_{f} = 0.012 m\u00b2/s, d_{f} = 0.050 s, p_{N} \u2212 p_{P} = 0.24, (grad p)_{f} \u00b7 d_{PN} = 0.20, and converged residual 0, q_{f}* = 0.010 m\u00b2/s.",
+            ],
             TEAL,
         ),
         (
             "Discrete Adjoint Sensitivity & SIMP Topology Optimization (Giles & Pierce, 2000; Bendsoe & Sigmund, 2003):",
-            "(\u2202R / \u2202T)^T \u03bb = \u2212(\u2202J / \u2202T)^T ,   dJ / d\u03b3k = \u2202J / \u2202\u03b3k + \u03bb^T (\u2202R / \u2202\u03b3k)",
-            "where R(T, \u03b3) = 0 denotes the discrete unstructured FVM residual across Nc cells and \u03bb denotes the adjoint multiplier vector. Across 384 skewed cells at \u03b3 = 0.25, summing dJ/d\u03b3k gives \u22121.054595, matching Dual<double> AD within 3.48 \u00d7 10\u221213 and lowering fin thermal compliance by 79.20% at 40% copper volume.",
+            "(\u2202R / \u2202T)^{T} \u03bb = \u2212(\u2202J / \u2202T)^{T} ,   dJ / d\u03b3_{k} = \u2202J / \u2202\u03b3_{k} + \u03bb^{T} (\u2202R / \u2202\u03b3_{k})",
+            [
+                "where R(T, \u03b3) = 0 denotes the discrete unstructured FVM residual across N_{c} cells and \u03bb denotes the adjoint multiplier vector.",
+                "Across 384 skewed cells at \u03b3 = 0.25, summing dJ/d\u03b3_{k} gives \u22121.054595, matching Dual<double> AD within 3.48 \u00d7 10^{\u221213} and",
+                "lowering fin thermal compliance by 79.20% at 40% copper volume.",
+            ],
             COBALT,
         ),
     ]
 
     ey = yc
-    for hdr_t, eq_t, desc_t, eq_col in eq_blocks:
+    for hdr_t, eq_t, desc_lines, eq_col in eq_blocks:
         c.setFillColor(NAVY)
         c.setFont(f_bold, 28.0)
         c.drawString(xR + 36, ey, hdr_t)
-        ey -= 42
+        ey -= 44
         c.setFillColor(PAPER)
-        c.roundRect(xR + 36, ey - 12, col_w - 72, 46, 8, stroke=0, fill=1)
-        c.setFillColor(eq_col)
-        c.setFont(f_bold, 26.5)
-        c.drawString(xR + 50, ey, eq_t)
-        ey -= 48
-        for ln in simpleSplit(desc_t, f_reg, 26.0, col_w - 72):
-            c.setFillColor(INK)
-            c.setFont(f_reg, 26.0)
-            c.drawString(xR + 36, ey, ln)
-            ey -= 33
-        ey -= 22
+        c.roundRect(xR + 36, ey - 14, col_w - 72, 50, 8, stroke=0, fill=1)
+        draw_math_str(c, xR + 48, ey, eq_t, f_bold, 26.0, eq_col, sub_dy=-4.8, sup_dy=7.2)
+        ey -= 50
+        for ln in desc_lines:
+            draw_math_str(c, xR + 36, ey, ln, f_reg, 25.8, INK, sub_dy=-4.6, sup_dy=7.0)
+            ey -= 34
+        ey -= 20
 
     # ================= RIGHT BOTTOM: ALL-BORDERS TABLE 1 & ABBREVIATIONS =================
     y_rb = bot_y
@@ -429,12 +493,12 @@ def main():
 
     headers = ["Solver / Physics Module", "Computed Metric", "Conservation / Bound"]
     rows = [
-        ("2D/3D Gmsh CAD & Kelly AMR", "p2D = 1.97; p3D = 1.94; AMR 2.32\u00d7", "3D GCL = 7.49 \u00d7 10\u221218; 0 hanging"),
-        ("ILU(0)-GMRES & Cheb-AMG", "11.74\u00d7 GMRES; 9.39\u00d7 Cheb-AMG", "Residual < 10\u221210; 0 inner dots"),
-        ("Mixed FP32/FP64 FGMRES-IR", "FP64 residual 3.47 \u00d7 10\u221214", "50% preconditioner RAM saved"),
-        ("Modal RKDG-P2 & 2-Stage PISO", "RKDG p = 3.008 (9,337\u00d7); PISO 0.068%", "Max |div u| = 1.75 \u00d7 10\u221215"),
-        ("CLSVOF, AUV IBM & Hartmann MHD", "CLSVOF 2.00%; AUV \u221267.5%; MHD 0.35%", "VOF mass drift 2.82 \u00d7 10\u221216"),
-        ("Adjoint Fin, P1 Rad & C++20 FNO", "Fin \u221279.2% J; P1 3.27\u00d7; FNO 77.0\u00d7", "3.48 \u00d7 10\u221213 AD parity; 100 solvers"),
+        ("2D/3D Gmsh CAD & Kelly AMR", "p_{2D} = 1.97; p_{3D} = 1.94; AMR 2.32\u00d7", "3D GCL = 7.49 \u00d7 10^{\u221218}; 0 hanging"),
+        ("ILU(0)-GMRES & Cheb-AMG", "11.74\u00d7 GMRES; 9.39\u00d7 Cheb-AMG", "Residual < 10^{\u221210}; 0 inner dots"),
+        ("Mixed FP32/FP64 FGMRES-IR", "FP64 residual 3.47 \u00d7 10^{\u221214}", "50% preconditioner RAM saved"),
+        ("Modal RKDG-P2 & 2-Stage PISO", "RKDG p = 3.008 (9,337\u00d7); PISO 0.068%", "Max |div u| = 1.75 \u00d7 10^{\u221215}"),
+        ("CLSVOF, AUV IBM & Hartmann MHD", "CLSVOF 2.00%; AUV \u221267.5%; MHD 0.35%", "VOF mass drift 2.82 \u00d7 10^{\u221216}"),
+        ("Adjoint Fin, P_{1} Rad & C++20 FNO", "Fin \u221279.2% J; P_{1} 3.27\u00d7; FNO 77.0\u00d7", "3.48 \u00d7 10^{\u221213} AD parity; 100 solvers"),
     ]
     tx = xR + 36
     tw = col_w - 72
@@ -464,13 +528,9 @@ def main():
         c.rect(tx, yc - rh, tw, rh, fill=0, stroke=1)
         c.line(tx + w1, yc - rh, tx + w1, yc)
         c.line(tx + w1 + w2, yc - rh, tx + w1 + w2, yc)
-        c.setFillColor(NAVY)
-        c.setFont(f_bold, 25.5)
-        c.drawString(tx + 14, yc - 38, c1)
-        c.setFillColor(INK)
-        c.setFont(f_reg, 25.5)
-        c.drawString(tx + w1 + 14, yc - 38, c2)
-        c.drawString(tx + w1 + w2 + 14, yc - 38, c3)
+        draw_math_str(c, tx + 14, yc - 38, c1, f_bold, 25.5, NAVY, sub_dy=-4.5, sup_dy=7.0)
+        draw_math_str(c, tx + w1 + 14, yc - 38, c2, f_reg, 25.5, INK, sub_dy=-4.5, sup_dy=7.0)
+        draw_math_str(c, tx + w1 + w2 + 14, yc - 38, c3, f_reg, 25.5, INK, sub_dy=-4.5, sup_dy=7.0)
         yc -= rh
 
     yc -= 38

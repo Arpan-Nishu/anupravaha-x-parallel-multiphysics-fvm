@@ -300,7 +300,7 @@ def main() -> None:
         })
 
     pdf_toc = [
-        [1, "Title Page \u2014 Arpan Nishu & Nanda Kishore", 1],
+        [1, "Title Page: Arpan Nishu & Nanda Kishore", 1],
         [1, "Contents", 2],
     ]
     for idx, item in enumerate(manifest, start=1):

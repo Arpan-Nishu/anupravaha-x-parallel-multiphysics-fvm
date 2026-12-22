@@ -464,7 +464,7 @@
           <text x="96" y="82" text-anchor="middle" fill="#183153" font-size="13.5">2D Tri+Quad &amp; 3D Wedge+Hex</text>
           <text x="96" y="106" text-anchor="middle" fill="#183153" font-size="13.5">Gmsh .msh v2.2 CAD I/O</text>
           <text x="96" y="130" text-anchor="middle" fill="#183153" font-size="13.5">Red-Green Kelly AMR</text>
-          <text x="96" y="160" text-anchor="middle" fill="#1B365D" font-size="14" font-weight="bold">25.93x RCM | GCL = 0</text>
+          <text x="96" y="160" text-anchor="middle" fill="#1B365D" font-size="14" font-weight="bold">25.93&times; RCM | GCL = 0</text>
         </g>
 
         <g class="arch-node" onclick="selectStage(1)">
@@ -472,19 +472,19 @@
           <rect x="204" y="26" width="176" height="34" rx="10" fill="#1E56A0" />
           <text x="292" y="48" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="bold">2. FVM &amp; RKDG-P2</text>
           <text x="292" y="82" text-anchor="middle" fill="#183153" font-size="13.5">Pre-Inverted CSR WLSQ</text>
-          <text x="292" y="106" text-anchor="middle" fill="#183153" font-size="13.5">Jasak S_f = E_f + T_f</text>
+          <text x="292" y="106" text-anchor="middle" fill="#183153" font-size="13.5">Jasak S<tspan dy="3" font-size="12">f</tspan><tspan dy="-3"> = E</tspan><tspan dy="3" font-size="12">f</tspan><tspan dy="-3"> + T</tspan><tspan dy="3" font-size="12">f</tspan></text>
           <text x="292" y="130" text-anchor="middle" fill="#183153" font-size="13.5">Modal Legendre SSP-RK3</text>
-          <text x="292" y="160" text-anchor="middle" fill="#1E56A0" font-size="14" font-weight="bold">p = 3.01 (9,337x vs FVM1)</text>
+          <text x="292" y="160" text-anchor="middle" fill="#1E56A0" font-size="14" font-weight="bold">p = 3.01 (9,337&times; vs FVM1)</text>
         </g>
 
         <g class="arch-node" onclick="selectStage(2)">
           <rect id="stRect2" x="400" y="26" width="176" height="154" rx="10" fill="#E7F5F2" stroke="#0D7468" stroke-width="2" />
           <rect x="400" y="26" width="176" height="34" rx="10" fill="#0D7468" />
           <text x="488" y="48" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="bold">3. Krylov, AMG &amp; SIMD</text>
-          <text x="488" y="82" text-anchor="middle" fill="#183153" font-size="13.5">ILU(0)-GMRES(25) (11.7x)</text>
-          <text x="488" y="106" text-anchor="middle" fill="#183153" font-size="13.5">Sync-Free Cheb4-AMG (9.4x)</text>
-          <text x="488" y="130" text-anchor="middle" fill="#183153" font-size="13.5">FP32/FP64 FGMRES-IR (-50%)</text>
-          <text x="488" y="160" text-anchor="middle" fill="#0D7468" font-size="14" font-weight="bold">1,228+ MCUPS NEON/Metal</text>
+          <text x="488" y="82" text-anchor="middle" fill="#183153" font-size="13.5">ILU(0)-GMRES(25) (11.7&times;)</text>
+          <text x="488" y="106" text-anchor="middle" fill="#183153" font-size="13.5">Sync-Free Cheb4-AMG (9.4&times;)</text>
+          <text x="488" y="130" text-anchor="middle" fill="#183153" font-size="13.5">FP32/FP64 FGMRES-IR (&minus;50%)</text>
+          <text x="488" y="160" text-anchor="middle" fill="#0D7468" font-size="14" font-weight="bold">1,228 MCUPS NEON/Metal</text>
         </g>
 
         <g class="arch-node" onclick="selectStage(3)">
@@ -493,8 +493,8 @@
           <text x="684" y="48" text-anchor="middle" fill="#FFFFFF" font-size="14.5" font-weight="bold">4. Multiphysics Core</text>
           <text x="684" y="82" text-anchor="middle" fill="#183153" font-size="13.5">2D/3D SIMPLE &amp; 2-Stage PISO</text>
           <text x="684" y="106" text-anchor="middle" fill="#183153" font-size="13.5">CLSVOF | Taylor EHD | PCM</text>
-          <text x="684" y="130" text-anchor="middle" fill="#183153" font-size="13.5">Hartmann MHD | P1 Rad | CHT</text>
-          <text x="684" y="160" text-anchor="middle" fill="#8A2438" font-size="14" font-weight="bold">-67.5% Micro-AUV IBM Drag</text>
+          <text x="684" y="130" text-anchor="middle" fill="#183153" font-size="13.5">Hartmann MHD | P<tspan dy="3" font-size="12">1</tspan><tspan dy="-3"> Rad | CHT</tspan></text>
+          <text x="684" y="160" text-anchor="middle" fill="#8A2438" font-size="14" font-weight="bold">&minus;67.5% Micro-AUV IBM Drag</text>
         </g>
 
         <g class="arch-node" onclick="selectStage(4)">
@@ -660,32 +660,32 @@ const STAGES = [
   {
     name: "Stage 1: 2D/3D Hybrid CAD Topology, Conforming Kelly AMR & RCM Ordering",
     files: "include/anupravaha/{mesh.hpp, mesh3d.hpp, gmsh_io_3d_flow.hpp, amr_dg_mhd_rad.hpp}",
-    eq: "sum_{f in dOmega_P} S_f = 0 (GCL);   eta_K^2 = (h_K / 24) sum_f ||[grad u . n_f]||^2 A_f",
-    metric: "2D & Kelly AMR GCL = 0.0 (2.32x error cut, 642 vs 2,400 cells); 3D Wedge+Hex GCL = 7.49e-18; RCM 25.93x bandwidth cut"
+    eq: "&Sigma;<sub>f &isin; &part;&Omega;<sub>P</sub></sub> S<sub>f</sub> = 0 (GCL); &nbsp; &eta;<sub>K</sub><sup>2</sup> = (h<sub>K</sub> / 24) &Sigma;<sub>f</sub> ||[&nabla;u &middot; n<sub>f</sub>]||<sup>2</sup> A<sub>f</sub>",
+    metric: "2D &amp; Kelly AMR GCL = 0.0 (2.32&times; error cut, 642 vs. 2,400 cells); 3D Wedge+Hex GCL = 7.49 &times; 10<sup>&minus;18</sup>; RCM 25.93&times; bandwidth cut"
   },
   {
     name: "Stage 2: Pre-Inverted CSR WLSQ Gradients, Jasak Splitting & 3rd-Order Modal RKDG-P2",
     files: "src/{gradient.cpp, fvm_scalar.cpp, mit_frontier.cpp, amr_dg_mhd_rad.cpp}",
-    eq: "grad(phi)_P = G_P^{-1} sum_Q w_PQ dx_PQ (phi_Q - phi_P);   u_h(x,t) = sum_{l=0}^2 u_i^{(l)}(t) P_l(xi)",
-    metric: "2D WLSQ linear error 8.75e-15 (3D: 7.40e-15); 2D MMS p = 1.97 (318.1x); Modal RKDG-P2 p = 3.008 (9,336.6x vs FVM1)"
+    eq: "&nabla;&phi;<sub>P</sub> = G<sub>P</sub><sup>&minus;1</sup> &Sigma;<sub>Q</sub> w<sub>PQ</sub> &Delta;x<sub>PQ</sub> (&phi;<sub>Q</sub> &minus; &phi;<sub>P</sub>); &nbsp; u<sub>h</sub>(x,t) = &Sigma;<sub>l=0</sub><sup>2</sup> u<sub>i</sub><sup>(l)</sup>(t) P<sub>l</sub>(&xi;)",
+    metric: "2D WLSQ linear error 8.75 &times; 10<sup>&minus;15</sup> (3D: 7.40 &times; 10<sup>&minus;15</sup>); 2D MMS p = 1.97 (318.1&times;); Modal RKDG-P2 p = 3.008 (9,336.6&times; vs. FVM1)"
   },
   {
     name: "Stage 3: Preconditioned Krylov (ILU0-GMRES, Cheb4-AMG, FP32/64) & Hardware SIMD/GPU",
     files: "src/{linalg.cpp, amg_adjoint.cpp, krylov_piso_cht.cpp, clsvof_ibm_fno.cpp} + hpc/metal_gpu_spmv.mm",
-    eq: "A M_{ILU0}^{-1} u = b;   x_{k+1} = x_k + omega_k M^{-1}(b - A x_k);   FP32-ILU0 + FP64 FGMRES-IR",
-    metric: "ILU(0)-GMRES 11.74x (317->27); Sync-Free Cheb4-AMG 9.39x (0 inner dots); FP32/64 -50% RAM at 3.47e-14; 1,228-1,910 MCUPS SIMD"
+    eq: "A M<sub>ILU0</sub><sup>&minus;1</sup> u = b; &nbsp; x<sub>k+1</sub> = x<sub>k</sub> + &omega;<sub>k</sub> M<sup>&minus;1</sup>(b &minus; A x<sub>k</sub>); &nbsp; FP32-ILU0 + FP64 FGMRES-IR",
+    metric: "ILU(0)-GMRES 11.74&times; (317 &rarr; 27); Sync-Free Cheb4-AMG 9.39&times; (0 inner dots); FP32/64 &minus;50% RAM at 3.47 &times; 10<sup>&minus;14</sup>; 1,228 MCUPS SIMD"
   },
   {
-    name: "Stage 4: Lab-Aligned Coupled Multiphysics (SIMPLE, PISO, CLSVOF, EHD, PCM, MHD, P1, AUV-IBM)",
+    name: "Stage 4: Coupled Multiphysics (SIMPLE, PISO, CLSVOF, EHD, PCM, MHD, P1, AUV-IBM)",
     files: "src/{navier_stokes.cpp, multiphysics.cpp, gmsh_io_3d_flow.cpp, clsvof_ibm_fno.cpp, amr_dg_mhd_rad.cpp}",
-    eq: "2D/3D Rhie-Chow SIMPLE + 2-Stage PISO + Young-Laplace CSF + Taylor EHD + Brent PCM + Hartmann MHD + Marshak P1",
-    metric: "PISO 0.068% vortex err; De-Dalal 0.116% closure; CLSVOF 2.00%; Micro-AUV IBM -67.53% drag; MHD Ha=8 0.352%; P1 3.27x Nu"
+    eq: "2D/3D Rhie&ndash;Chow SIMPLE + 2-Stage PISO + Young&ndash;Laplace CSF + Taylor EHD + Brent PCM + Hartmann MHD + Marshak P<sub>1</sub>",
+    metric: "PISO 0.068% vortex err; De&ndash;Dalal 0.116% closure; CLSVOF 2.00%; Micro-AUV IBM &minus;67.53% drag; MHD Ha = 8 0.352%; P<sub>1</sub> 3.27&times; Nu"
   },
   {
-    name: "Stage 5: Unstructured Discrete Adjoint, SIMP Fin TopOpt, C++20 FNO-2D & Python C-ABI",
+    name: "Stage 5: Unstructured Discrete Adjoint, SIMP Fin Optimization, C++20 FNO-2D & Python C-ABI",
     files: "src/{amg_adjoint.cpp, clsvof_ibm_fno.cpp, c_api.cpp} + python/anupravaha_py/__init__.py",
-    eq: "(dR/dT)^T lambda = -(dJ/dT)^T;   k(rho_e) = k_min + rho_e^p (k_cu - k_min);   v(x) = sigma(W u + F^{-1}(R . F u))",
-    metric: "Discrete Adjoint matches Dual<double> AD to 3.48e-13; SIMP Fin TopOpt -79.20% compliance (40% Cu); C++20 FNO-2D 77.0x speedup"
+    eq: "(&part;R/&part;T)<sup>T</sup> &lambda; = &minus;(&part;J/&part;T)<sup>T</sup>; &nbsp; k(&rho;<sub>e</sub>) = k<sub>min</sub> + &rho;<sub>e</sub><sup>p</sup> (k<sub>cu</sub> &minus; k<sub>min</sub>); &nbsp; v(x) = &sigma;(W u + F<sup>&minus;1</sup>(R &middot; F u))",
+    metric: "Discrete Adjoint matches Dual&lt;double&gt; AD to 3.48 &times; 10<sup>&minus;13</sup>; SIMP Fin &minus;79.20% compliance (40% Cu); C++20 FNO-2D 77.0&times; speedup"
   }
 ];
 
@@ -707,21 +707,21 @@ const FIGURES = [
   ["Overview", "Graphical_Abstract.png", "System Overview: Hybrid Mesh & Krylov, Multiphysics & 3D CAD/Adjoint",
    "Native vector overview summarizing 1,228 MCUPS ARM64 NEON/Metal SpMV, 11.74× ILU(0)-GMRES, 21700 3C battery-PCM clamping (313.1 K to 303.9 K), 3D conforming wedge-hexahedron CAD, Red-Green Kelly AMR, and −79.2% Discrete-Adjoint fin optimization."],
   ["Fig. 8", "fig8_exascale_architecture_3d_cad_amr_pipeline.png", "3D Wedge+Hex CAD, Kelly AMR & 5-Stage Unstructured Pipeline",
-   "Panel (a) shows conforming 3D hexahedron + triangular-prism wedge topology (GCL = 7.49e-18, p_3D = 1.94) alongside Red-Green Kelly AMR closure (2.32x error cut, GCL = 0). Panel (b) maps the 5-stage C++20 solver architecture from Gmsh CAD/RCM to Discrete-Adjoint TopOpt and FNO-2D."],
+   "Panel (a) shows conforming 3D hexahedron + triangular-prism wedge topology (GCL = 7.49 × 10⁻¹⁸, p = 1.94) alongside Red-Green Kelly AMR closure (2.32× error cut, GCL = 0). Panel (b) maps the 5-stage C++20 solver architecture from Gmsh CAD/RCM to Discrete-Adjoint optimization and FNO-2D."],
   ["Fig. 1", "fig1_mms_hybrid_convergence.png", "Skewed Hybrid Tri+Quad Mesh & 2nd-Order MMS Convergence",
-   "Panel (a) illustrates mixed triangle-quadrilateral topology and Jasak's over-relaxed split S_f = E_f + T_f. Panel (b) proves p = 1.97 second-order convergence (318.1x lower error than naive uncorrected FVM across 216 to 13,824 cells)."],
-  ["Fig. 2", "fig2_ghia_and_de_dalal_benchmarks.png", "Ghia Lid-Driven Cavity & De-Dalal (2006) Square-Cylinder Convection",
+   "Panel (a) illustrates mixed triangle-quadrilateral topology and Jasak's over-relaxed split Sf = Ef + Tf. Panel (b) proves p = 1.97 second-order convergence (318.1× lower error than naive uncorrected FVM across 216 to 13,824 cells)."],
+  ["Fig. 2", "fig2_ghia_and_de_dalal_benchmarks.png", "Ghia Lid-Driven Cavity & De–Dalal (2006) Square-Cylinder Convection",
    "Panel (a) matches Re = 100 (RMSE 0.0062) and Re = 400 (0.0196) cavity profiles against Ghia et al. (1982). Panel (b) reproduces De & Dalal (2006) heated square-cylinder Nusselt growth from 4.80 to 8.77 (0.116% heat-flux balance)."],
   ["Fig. 3", "fig3_ehd_and_battery_pcm_multiphysics.png", "Taylor (1966) Leaky-Dielectric EHD & 21700 Battery Hybrid PCM",
-   "Panel (a) validates prolate (R=5, S=2) and oblate (R=0.2, S=2) droplet deformation against Taylor (1966). Panel (b) clamps 21700 Li-ion 3C surge peak temperature from 313.08 K (dry air) to 303.88 K (-9.20 K hybrid PCM + liquid cooling)."],
+   "Panel (a) validates prolate (R = 5, S = 2) and oblate (R = 0.2, S = 2) droplet deformation against Taylor (1966). Panel (b) clamps 21700 Li-ion 3C surge peak temperature from 313.08 K (dry air) to 303.88 K (−9.20 K hybrid PCM + liquid cooling)."],
   ["Fig. 4", "fig4_parallel_scaling_and_architecture.png", "Multi-Core C++20 Strong Scaling & 4-Way RCB Ghost-Cell Halos",
-   "Panel (a) benchmarks lock-free atomic thread scaling up to 2.55x (43.0 MCUPS full FVM sweeps; 1,228+ MCUPS NEON/Metal SIMD) on 86,400 skewed cells. Panel (b) shows 4-way Recursive Coordinate Bisection ghost-cell halo exchange."],
-  ["Fig. 5", "fig5_v6_gmres_piso_cht_3d_benchmarks.png", "High-Peclet ILU(0)-GMRES (11.74x) & Unsteady PISO Vortex Decay",
-   "Panel (a) shows right-preconditioned ILU(0)-GMRES(25) converging in 27 iterations vs 317 for Jacobi-GMRES across 1,176 skewed cells. Panel (b) matches analytical Taylor-Green viscous kinetic-energy decay within 0.068% (div = 1.75e-15)."],
-  ["Fig. 6", "fig6_v7_clsvof_auv_ibm_adjoint_topopt.png", "Balanced-Force CLSVOF Capillary Jump & Adjoint Fin TopOpt (-79.2%)",
-   "Panel (a) matches Young-Laplace delta_p = sigma/R within 2.00% across R = 0.16 to 0.35 m (2.82e-16 VOF drift). Panel (b) cuts heated-plate thermal compliance by 79.20% at 40% copper alongside -67.53% Micro-AUV Myring IBM hull drag."],
+   "Panel (a) benchmarks lock-free atomic thread scaling up to 2.55× (43.0 MCUPS full FVM sweeps; 1,228 MCUPS NEON/Metal SIMD) on 86,400 skewed cells. Panel (b) shows 4-way Recursive Coordinate Bisection ghost-cell halo exchange."],
+  ["Fig. 5", "fig5_v6_gmres_piso_cht_3d_benchmarks.png", "High-Péclet ILU(0)-GMRES (11.74×) & Unsteady PISO Vortex Decay",
+   "Panel (a) shows right-preconditioned ILU(0)-GMRES(25) converging in 27 iterations vs. 317 for Jacobi-GMRES across 1,176 skewed cells. Panel (b) matches analytical Taylor–Green viscous kinetic-energy decay within 0.068% (divergence = 1.75 × 10⁻¹⁵)."],
+  ["Fig. 6", "fig6_v7_clsvof_auv_ibm_adjoint_topopt.png", "Balanced-Force CLSVOF Capillary Jump & Adjoint Fin Optimization (−79.2%)",
+   "Panel (a) matches Young–Laplace Δp = σ/R within 2.00% across R = 0.16 to 0.35 m (2.82 × 10⁻¹⁶ VOF drift). Panel (b) cuts heated-plate thermal compliance by 79.20% at 40% copper alongside −67.53% Micro-AUV Myring IBM hull drag."],
   ["Fig. 7", "fig7_v8_mhd_hartmann_and_dg_p2_amr.png", "Hartmann Liquid-Metal MHD (0.35% Err) & 3rd-Order Modal RKDG-P2",
-   "Panel (a) matches analytical hyperbolic Hartmann profiles across Ha = 0, 4, 8 within 0.352%. Panel (b) demonstrates p = 3.008 modal Legendre RKDG-P2 convergence (9,336.6x lower L2 error than 1st-order FVM)."]
+   "Panel (a) matches analytical hyperbolic Hartmann profiles across Ha = 0, 4, 8 within 0.352%. Panel (b) demonstrates p = 3.008 modal Legendre RKDG-P2 convergence (9,336.6× lower L2 error than 1st-order FVM)."]
 ];
 
 function resolveFigSrc(fname) {
@@ -1169,7 +1169,7 @@ function renderRepos() {
   tb.innerHTML = REPOS.filter(r => repoMatchesCat(r[0], activeCat) && r.join(" ").toLowerCase().includes(ql))
     .map(r => {
       const n = parseInt(r[0], 10);
-      const isStandalone = n <= 49;
+      const isStandalone = n <= 58;
       const url = isStandalone
         ? `https://github.com/Arpan-Nishu/${r[1]}`
         : `https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/tree/main/companion_solvers/${r[1]}`;
@@ -1279,9 +1279,9 @@ function render3DLoop() {
 }
 render3DLoop();
 
-document.querySelectorAll(".cat-pill").forEach(btn => {
+document.querySelectorAll("#catPills .cat-pill").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("#catPills .cat-pill").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     activeCat = btn.dataset.cat;
     renderRepos();

@@ -173,7 +173,14 @@ def test_compiled_1col_and_2col_manuscripts_and_prose_hygiene():
     full_1col_txt = "\n".join(pg.get_text("text") for pg in doc)
     assert "AnuPravaha" in p1_text and "Arpan Nishu" in p1_text and "Nanda Kishore" in p1_text
     assert "Abstract" not in p1_text, "Page 1 must be dedicated title/author cover page"
-    assert "Abstract" in p2_text and "Index Terms" in p2_text, "Abstract & Index Terms must start on Page 2"
+    assert "Abstract" in p2_text and "Index Terms" in p2_text and "interpolation." in p2_text, (
+        "Complete Abstract & Index Terms must fit together on Page 2"
+    )
+    assert "?" not in full_1col_txt, "Undefined citation or reference [?] found in 1-col manuscript"
+    norm_1col = re.sub(r"\s+", " ", full_1col_txt)
+    assert "WLSQ" in norm_1col and "100-Package Solver Suite" in norm_1col, (
+        "Table I and Table V must render completely without bottom clipping"
+    )
     for bad in BANNED_META_PHRASES:
         assert bad not in full_1col_txt.lower(), f"Banned meta/role phrase '{bad}' in 1-col manuscript"
 
@@ -193,7 +200,10 @@ def test_compiled_1col_and_2col_manuscripts_and_prose_hygiene():
     doc2 = fitz.open(REPORT_2COL_PDF)
     assert len(doc2) >= 5
     full_2col_txt = "\n".join(pg.get_text("text") for pg in doc2)
+    last_2col_txt = doc2[-1].get_text("text")
     assert "Arpan Nishu" in full_2col_txt and "Nanda Kishore" in full_2col_txt
+    assert "?" not in full_2col_txt, "Undefined citation or reference [?] found in 2-col IEEE manuscript"
+    assert "[31]" in last_2col_txt, "References must conclude the final page of 2-col IEEE manuscript (zero float dump)"
     for bad in BANNED_META_PHRASES:
         assert bad not in full_2col_txt.lower(), f"Banned phrase '{bad}' in 2-col IEEE manuscript"
     doc2.close()
@@ -209,10 +219,10 @@ def test_compiled_1col_and_2col_manuscripts_and_prose_hygiene():
 
     # Enforce <= 34 words per prose sentence in LaTeX source
     tex_src = open(os.path.join(ROOT, "report", "AnuPravaha_X_IEEEtran.tex"), encoding="utf-8").read()
-    clean = re.sub(r"\\begin\{(table|equation|tabularx|IEEEkeywords)\}.*?\\end\{\1\}", " ", tex_src, flags=re.S)
-    clean = re.sub(r"\\begin\{figure\}\[!htbp\].*?\\textbf\{Figure explanation:\}", "Figure explanation:", clean, flags=re.S)
+    clean = re.sub(r"\\begin\{(table|longtable|equation|tabularx|IEEEkeywords)\}.*?\\end\{\1\}", " ", tex_src, flags=re.S)
+    clean = re.sub(r"\\begin\{figure\}\[!htbp\].*?\\figexplain\{", "Figure explanation: ", clean, flags=re.S)
     clean = re.sub(
-        r"\\(title|iitgauthors|maketitle|bibliographystyle|bibliography|documentclass|input|label|centering|end\{figure\}|begin\{document\}|end\{document\}|section|subsection)\b(\{[^}]*\})?",
+        r"\\(title|iitgauthors|maketitle|bibliographystyle|bibliography|documentclass|input|label|centering|FloatBarrier|end\{figure\}|begin\{document\}|end\{document\}|section|subsection)\b(\{[^}]*\})?",
         " ",
         clean,
     )
@@ -274,6 +284,9 @@ def test_100_repo_ecosystem_c_api_docx_slides_poster_combined_pdf_and_checksums(
     with zipfile.ZipFile(docx_root, "r") as zf:
         doc_xml = zf.read("word/document.xml").decode("utf-8")
         assert "Arpan Nishu" in doc_xml and "Nanda Kishore" in doc_xml
+        import xml.etree.ElementTree as ET
+        docx_plain = "".join(ET.fromstring(doc_xml).itertext())
+        assert "^" not in docx_plain and "e-0" not in docx_plain, "Raw ASCII exponent or scientific float in DOCX"
         for bad in BANNED_META_PHRASES:
             assert bad not in doc_xml.lower(), f"Banned phrase '{bad}' in DOCX"
         for name in zf.namelist():

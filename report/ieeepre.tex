@@ -34,11 +34,11 @@
 \pretocmd{\maketitle}{\color{iitgnavy}}{}{}
 \apptocmd{\maketitle}{\color{docink}\clearpage}{}{}
 \def\abstract{\normalfont
-  \bgroup\par\centering{\large\bfseries\upshape\color{iitgnavy}\abstractname}\par\addvspace{0.35\baselineskip}\egroup\normalfont\normalsize\color{docink}\@IEEEgobbleleadPARNLSP}
-\def\endabstract{\par\addvspace{0.6\baselineskip}\normalfont\normalsize}
+  \bgroup\par\centering{\large\bfseries\upshape\color{iitgnavy}\abstractname}\par\addvspace{0.25\baselineskip}\egroup\normalfont\normalsize\color{docink}\@IEEEgobbleleadPARNLSP}
+\def\endabstract{\par\addvspace{0.35\baselineskip}\normalfont\normalsize}
 \def\IEEEkeywords{\normalfont
-  \bgroup\par\addvspace{0.4\baselineskip}\centering{\large\bfseries\upshape\color{iitgnavy}\IEEEkeywordsname}\par\addvspace{0.3\baselineskip}\egroup\normalfont\normalsize\upshape\color{docink}\noindent\@IEEEgobbleleadPARNLSP}
-\def\endIEEEkeywords{\par\addvspace{0.8\baselineskip}\normalfont\normalsize}
+  \bgroup\par\addvspace{0.25\baselineskip}\centering{\large\bfseries\upshape\color{iitgnavy}\IEEEkeywordsname}\par\addvspace{0.20\baselineskip}\egroup\normalfont\normalsize\upshape\color{docink}\noindent\@IEEEgobbleleadPARNLSP}
+\def\endIEEEkeywords{\par\normalfont\normalsize\clearpage}
 \def\section{\@startsection{section}{1}{\z@}{3.0ex plus 1.0ex minus 1.0ex}%
   {0.8ex plus 0.6ex minus 0ex}{\normalfont\large\bfseries\upshape\centering\color{iitgnavy}}}%
 \def\subsection{\@startsection{subsection}{2}{\z@}{2.6ex plus 1.0ex minus 0.8ex}%
@@ -49,15 +49,22 @@
 \renewcommand{\figurename}{Fig.}
 \long\def\@makecaption#1#2{%
   \ifx\@captype\@IEEEtablestring%
-    \bgroup\par\@IEEEtabletopskipstrut\noindent{\normalfont\normalsize\color{docink}\textbf{\color{iitgnavy}#1:}\nobreakspace #2}\par\addvspace{0.5\baselineskip}\egroup%
+    \bgroup\par\@IEEEtabletopskipstrut\setlength{\baselineskip}{17.4pt}\noindent{\normalfont\normalsize\color{docink}\textbf{\color{iitgnavy}#1:}\nobreakspace #2}\par\addvspace{0.30\baselineskip}\egroup%
     \@IEEEtablecaptionsepspace
   \else
     \@IEEEfigurecaptionsepspace
-    \bgroup\par\noindent{\normalfont\normalsize\color{docink}\textbf{\color{iitgnavy}#1:}\nobreakspace #2}\par\egroup%
+    \bgroup\par\setlength{\baselineskip}{17.2pt}\noindent{\normalfont\normalsize\color{docink}\textbf{\color{iitgnavy}#1:}\nobreakspace #2}\par\egroup%
   \fi}
+\def\LT@makecaption#1#2#3{%
+  \LT@mcol\LT@cols l{\hbox to\z@{\parbox[t]\LTcapwidth{%
+    \setlength{\baselineskip}{17.6pt}%
+    \noindent{\normalfont\normalsize\color{docink}\textbf{\color{iitgnavy}#1{#2:}}\nobreakspace #3}%
+    \endgraf\vskip 5pt}\hss}}}
+\newcommand{\figexplain}[1]{%
+  \par\vspace{3pt}\bgroup\setlength{\baselineskip}{17.2pt}\noindent{\normalfont\normalsize\color{docink}\textbf{Figure explanation:} #1}\par\egroup}
 \makeatother
 
-\setlength{\floatsep}{26pt plus 6pt minus 4pt}
-\setlength{\textfloatsep}{26pt plus 6pt minus 4pt}
-\setlength{\intextsep}{24pt plus 6pt minus 4pt}
-\setlength{\abovecaptionskip}{10pt}
+\setlength{\floatsep}{16pt plus 4pt minus 3pt}
+\setlength{\textfloatsep}{18pt plus 4pt minus 3pt}
+\setlength{\intextsep}{16pt plus 4pt minus 3pt}
+\setlength{\abovecaptionskip}{4pt}

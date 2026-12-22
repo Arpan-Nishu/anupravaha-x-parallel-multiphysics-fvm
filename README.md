@@ -11,7 +11,7 @@
 - **GitHub Release (`v8.0.0` Combined PDF, 1-Col & 2-Col IEEE Manuscripts, Word DOCX, Slides & A0 Poster):** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/releases/tag/v8.0.0
 - **Hosted Interactive 3D & Multiphysics Studio (GitHub Pages):** https://arpan-nishu.github.io/anupravaha-x-parallel-multiphysics-fvm/
 - **99 Companion Solvers inside GitHub:** https://github.com/Arpan-Nishu/anupravaha-x-parallel-multiphysics-fvm/tree/main/companion_solvers
-- **Standalone Public GitHub Repositories (`anupravaha-01..49`):** https://github.com/Arpan-Nishu?tab=repositories
+- **Standalone Public GitHub Repositories (`anupravaha-01..58`):** https://github.com/Arpan-Nishu?tab=repositories
 
 ---
 
@@ -97,7 +97,7 @@
 | `46` | `anupravaha-46-cahn-hilliard-phase-field-coalescence` | Semi-Implicit Convex-Splitting Cahn-Hilliard Phase-Field Droplet Coalescence Solver |
 | `47` | `anupravaha-47-poisson-boltzmann-electroosmotic-flow` | Poisson-Boltzmann Electric-Double-Layer & Electroosmotic Microchannel FVM Solver |
 | `48` | `anupravaha-48-darcy-brinkman-forchheimer-porous-fvm` | Darcy-Brinkman-Forchheimer Porous-Media Channel Flow & Drag FVM Solver |
-| `49` | `anupravaha-49-awesome-unstructured-multiphysics-cfd` | Awesome Unstructured Multiphysics CFD, Exascale HPC & MIT-SciML 50-Repository Index Hub |
+| `49` | `anupravaha-49-awesome-unstructured-multiphysics-cfd` | Awesome Unstructured Multiphysics CFD, Exascale HPC & SciML 100-Repository Index Hub |
 | `50` | `anupravaha-50-schnerr-sauer-hydro-cavitation-cfd` | Schnerr-Sauer Bubble-Dynamics Hydro-Turbine Runner Venturi Cavitation Solver |
 | `51` | `anupravaha-51-rohsenow-zuber-nucleate-boiling-chf` | Rohsenow Nucleate Boiling & Zuber Hydrodynamic Critical Heat Flux (CHF) Solver |
 | `52` | `anupravaha-52-stefan-ice-frost-accretion-moving-front` | Exact Neumann-Stefan Moving Solidification & Ice-Accretion Front FVM Verification |
